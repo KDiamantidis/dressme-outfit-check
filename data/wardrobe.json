@@ -1,0 +1,15 @@
+{
+  "note": "Placeholder wardrobe. Replace by running: python scripts/import_wardrobe.py",
+  "items": [
+    {"id": "top-white-tee", "name": "White cotton t-shirt", "type": "top", "color": "white", "style": "basic, clean", "formality": 2, "warmth": 1, "image": null},
+    {"id": "top-black-shirt", "name": "Black button-up shirt", "type": "top", "color": "black", "style": "slim, smart", "formality": 4, "warmth": 2, "image": null},
+    {"id": "top-navy-knit", "name": "Navy merino knit sweater", "type": "top", "color": "navy", "style": "fine knit, smart casual", "formality": 3, "warmth": 3, "image": null},
+    {"id": "bottom-dark-jeans", "name": "Dark indigo slim jeans", "type": "bottom", "color": "dark blue", "style": "slim, raw denim", "formality": 3, "warmth": 2, "image": null},
+    {"id": "bottom-black-chinos", "name": "Black chinos", "type": "bottom", "color": "black", "style": "tapered, smart", "formality": 4, "warmth": 2, "image": null},
+    {"id": "shoes-white-sneakers", "name": "White leather sneakers", "type": "shoes", "color": "white", "style": "minimal leather sneakers", "formality": 2, "warmth": 1, "image": null},
+    {"id": "shoes-black-boots", "name": "Black Chelsea boots", "type": "shoes", "color": "black", "style": "leather boots, smart", "formality": 4, "warmth": 3, "image": null},
+    {"id": "outer-black-wool-coat", "name": "Black wool overcoat", "type": "outerwear", "color": "black", "style": "long, tailored", "formality": 4, "warmth": 5, "image": null},
+    {"id": "outer-denim-jacket", "name": "Washed denim jacket", "type": "outerwear", "color": "light blue", "style": "casual, classic", "formality": 2, "warmth": 2, "image": null},
+    {"id": "acc-grey-scarf", "name": "Grey wool scarf", "type": "accessory", "color": "grey", "style": "soft wool", "formality": 3, "warmth": 4, "image": null}
+  ]
+}

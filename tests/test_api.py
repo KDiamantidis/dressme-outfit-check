@@ -1,0 +1,102 @@
+import io
+import json
+
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from app import agent
+from app.main import app
+
+client = TestClient(app)
+
+FORM = {"venue": "Blå", "city": "Oslo", "date": "2026-12-12", "start": "23:00", "end": "03:00",
+        "outfit_text": "grey hoodie"}
+
+
+def events_of(res):
+    return [json.loads(line[6:]) for line in res.text.splitlines() if line.startswith("data: ")]
+
+
+def fake_run_check(session, emit):
+    emit({"type": "step", "text": "Finding the venue…"})
+    session.final = object()
+    payload = {"session_id": session.id, "answer": {"fit_score": 70}, "tool_calls": 3}
+    emit({"type": "result", "data": payload})
+    return payload
+
+
+def test_check_streams_events(monkeypatch):
+    monkeypatch.setattr(agent, "run_check", fake_run_check)
+    res = client.post("/api/check", data=FORM)
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/event-stream")
+    ev = events_of(res)
+    assert [e["type"] for e in ev] == ["start", "step", "result", "done"]
+
+
+def test_check_errors_are_friendly(monkeypatch):
+    def boom(session, emit):
+        raise RuntimeError("secret internal detail")
+
+    monkeypatch.setattr(agent, "run_check", boom)
+    ev = events_of(client.post("/api/check", data=FORM))
+    err = [e for e in ev if e["type"] == "error"][0]
+    assert "secret" not in err["text"] and "try again" in err["text"]
+
+
+def test_validation():
+    assert client.post("/api/check", data={**FORM, "outfit_text": ""}).status_code == 400
+    assert client.post("/api/check", data={**FORM, "start": "11pm"}).status_code == 400
+    bad = client.post("/api/check", data={**FORM, "outfit_text": ""},
+                      files={"photo": ("x.jpg", b"not an image", "image/jpeg")})
+    assert bad.status_code == 400 and "could not read" in bad.json()["error"]
+    txt = client.post("/api/check", data=FORM, files={"photo": ("x.txt", b"hello", "text/plain")})
+    assert txt.status_code == 400
+
+
+def test_photo_upload_is_resized(monkeypatch):
+    seen = {}
+
+    def capture(session, emit):
+        seen["img"] = session.request.image_jpeg
+        return fake_run_check(session, emit)
+
+    monkeypatch.setattr(agent, "run_check", capture)
+    buf = io.BytesIO()
+    Image.new("RGB", (3000, 2000), (10, 20, 30)).save(buf, format="PNG")
+    res = client.post("/api/check", data={**FORM, "outfit_text": ""}, files={"photo": ("o.png", buf.getvalue(), "image/png")})
+    assert res.status_code == 200
+    img = Image.open(io.BytesIO(seen["img"]))
+    assert img.format == "JPEG" and max(img.size) == 1024
+
+
+def test_rate_limit(monkeypatch):
+    monkeypatch.setattr(agent, "run_check", fake_run_check)
+    codes = [client.post("/api/check", data=FORM).status_code for _ in range(4)]  # limit is 3 in tests
+    assert codes == [200, 200, 200, 429]
+    assert "come back tomorrow" in client.post("/api/check", data=FORM).json()["error"]
+
+
+def test_chat_needs_valid_session():
+    res = client.post("/api/chat", json={"session_id": "nope", "message": "hi"})
+    assert res.status_code == 404
+
+
+def test_chat_streams_reply(monkeypatch):
+    monkeypatch.setattr(agent, "run_check", fake_run_check)
+    ev = events_of(client.post("/api/check", data=FORM))
+    sid = [e for e in ev if e["type"] == "result"][0]["data"]["session_id"]
+
+    def fake_followup(session, message, emit):
+        out = {"reply": f"You asked: {message}", "updated_fit_score": None, "items": {}}
+        emit({"type": "reply", "data": out})
+        return out
+
+    monkeypatch.setattr(agent, "run_followup", fake_followup)
+    ev = events_of(client.post("/api/chat", json={"session_id": sid, "message": "boots?"}))
+    assert [e for e in ev if e["type"] == "reply"][0]["data"]["reply"] == "You asked: boots?"
+
+
+def test_wardrobe_endpoint():
+    items = client.get("/api/wardrobe").json()["items"]
+    assert len(items) >= 5 and {"id", "name", "type"} <= set(items[0])
