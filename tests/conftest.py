@@ -36,5 +36,6 @@ def isolated_env(tmp_path, monkeypatch):
 
     monkeypatch.setattr(llm, "get_client", no_real_gemini)
     llm._no_thinking.clear()
+    llm._last.model = None
     yield
     config.get_settings.cache_clear()

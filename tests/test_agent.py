@@ -243,3 +243,78 @@ def test_followup_one_call_or_two_with_a_tool(monkeypatch):
     out = agent.run_followup(s, "and the shoes?", lambda e: None)
     assert len(seen) == 2 and seen[-1]["config"].tool_config.function_calling_config.mode == "NONE"
     assert out["updated_fit_score"] is None
+
+
+def _only_text(contents):
+    return all(p.text is not None and not p.function_call and not p.thought_signature
+               for c in contents for p in c.parts)
+
+
+def test_model_out_of_quota_mid_check_restarts_on_next_model(monkeypatch):
+    from app.http import QuotaError
+
+    fake_tools(monkeypatch)
+    seen = []
+
+    def fake_generate(contents, config, *, model="main", chain=None, **kw):
+        seen.append({"chain": chain, "contents": list(contents)})
+        n = len(seen)
+        if n == 1:
+            agent.llm._last.model = "m1"
+            return resp(types.Part(function_call=types.FunctionCall(name="search_wardrobe", id="c1",
+                        args={"needs": [{"slot": "shoes"}]}), thought_signature=b"m1-thinking"))
+        if n == 2:
+            assert chain == ["m1"]  # pinned: the conversation holds m1's thinking data
+            raise QuotaError("m1 out of quota")
+        agent.llm._last.model = "m2"
+        return resp(text(json.dumps(FINAL)))
+
+    monkeypatch.setattr(agent.llm, "generate", fake_generate)
+    events = []
+    s = make_session()
+    payload = agent.run_check(s, events.append)
+
+    assert [x["chain"] for x in seen] == [None, ["m1"], None]
+    restart = seen[2]["contents"]
+    assert len(restart) == 1 and "Research already done" in restart[0].parts[0].text
+    assert _only_text(restart)  # no thinking data from the old model
+    assert any(e.get("text") == "Switching to a backup AI model…" for e in events)
+    assert payload["answer"]["verdict"] == FINAL["verdict"]
+    assert _only_text(s.contents)  # chat history kept as plain text
+
+
+def test_quota_on_first_call_is_left_to_the_model_chain(monkeypatch):
+    import pytest
+
+    from app.http import QuotaError
+
+    fake_tools(monkeypatch)
+
+    def all_out(contents, config, *, model="main", chain=None, **kw):
+        assert chain is None  # full chain: llm.generate walks the fallbacks itself
+        raise QuotaError("every model is out")
+
+    monkeypatch.setattr(agent.llm, "generate", all_out)
+    with pytest.raises(QuotaError):
+        agent.run_check(make_session(), lambda e: None)
+
+
+def test_followup_after_check_sends_text_only_history(monkeypatch):
+    fake_tools(monkeypatch)
+    seen = scripted_llm(monkeypatch, [resp(WARDROBE_CALL), resp(text(json.dumps(FINAL))),
+                                      resp(text(json.dumps({"reply": "Yes.", "updated_fit_score": -1,
+                                                            "wardrobe_item_ids": []})))])
+    s = make_session()
+    agent.run_check(s, lambda e: None)
+    agent.run_followup(s, "is it ok?", lambda e: None)
+    followup_contents = seen[2]["contents"]
+    assert [c.role for c in followup_contents] == ["user", "model", "user"]
+    assert _only_text(followup_contents)
+    assert len(s.contents) == 4
+
+
+def test_main_change_rule_is_in_prompt_and_schema():
+    assert "exactly ONE change with ONE linked wardrobe item" in agent.system_prompt()
+    assert "ONE linked wardrobe item" in agent.FINAL_NUDGE
+    schema = json.dumps(agent.FinalAnswer.model_json_schema())
+    assert "Never two changes" in schema

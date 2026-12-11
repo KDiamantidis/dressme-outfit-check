@@ -156,6 +156,14 @@ def _count(kind: Kind, seconds: float, name: str | None = None) -> None:
                 counter["models"][name] = counter["models"].get(name, 0) + 1
 
 
+_last = threading.local()
+
+
+def last_model() -> str | None:
+    """Name of the model that answered the last successful call in this thread."""
+    return getattr(_last, "model", None)
+
+
 # ---- calls ----------------------------------------------------------------------------
 
 def _is_thinking_rejection(exc: Exception) -> bool:
@@ -194,6 +202,7 @@ def generate(
                 resp = get_client().models.generate_content(model=name, contents=contents, config=cfg)
                 took = time.perf_counter() - t0
                 _count(model, took, name)
+                _last.model = name
                 usage = getattr(resp, "usage_metadata", None)
                 log.info("gemini %s (%s) took %.1fs, tokens=%s", model, name, took,
                          getattr(usage, "total_token_count", None))

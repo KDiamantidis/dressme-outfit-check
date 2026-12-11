@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 
 from app import llm
 from app.config import ROOT_DIR
-from app.http import ExternalError
+from app.http import ExternalError, QuotaError
 from app.tools import baseline as baseline_mod
 from app.tools import outfit as outfit_mod
 from app.tools import venue as venue_mod
@@ -50,9 +50,10 @@ Emit = Callable[[dict], None]
 # ---- answer schemas -------------------------------------------------------------
 
 class MainChange(BaseModel):
-    change: str = Field(description="One clear instruction, e.g. 'Swap the white sneakers for your black Chelsea boots'")
+    change: str = Field(description="Exactly ONE change about ONE item, e.g. 'Swap the white sneakers for your black "
+                        "Chelsea boots'. Never two changes; other ideas go in alternatives")
     why: str
-    wardrobe_item_id: str = Field(description="Id of the wardrobe item to use, or empty string if none")
+    wardrobe_item_id: str = Field(description="Id of the ONE wardrobe item this change uses, or empty string if none")
 
 
 class Alternative(BaseModel):
@@ -164,6 +165,8 @@ Then:
 Rules:
 - Only talk about clothes. Never describe or judge the person's body, face, age, gender or identity.
 - Only recommend wardrobe items that appeared in search_wardrobe results, using their exact ids.
+- main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect).
+  Never combine two changes in it ("add a coat and swap the shoes" is two). Put other ideas in alternatives.
 - Be specific and honest. Base the score on the crowd profile, the outfit and the weather.
 - Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise or when using baseline_style.
 - If a research step failed, say what is missing in the evidence.
@@ -426,7 +429,16 @@ def _parse(resp: types.GenerateContentResponse, schema: type[BaseModel]) -> Base
         return None
 
 
-def _reason(
+class _ModelSwitch(Exception):
+    """The pinned main model ran out of quota in the middle of a conversation."""
+
+
+def _text(role: str, text: str) -> types.Content:
+    return types.Content(role=role, parts=[types.Part.from_text(text=text)])
+
+
+def _reason_once(
+    base: list[types.Content],
     session: Session,
     emit: Emit,
     schema: type[BaseModel],
@@ -435,21 +447,33 @@ def _reason(
     max_calls: int,
     tool_budget: int,
     nudge: str,
-) -> BaseModel:
-    """Main-model loop. Each call may run tools or answer; the last allowed call must answer."""
+) -> tuple[BaseModel, list[types.Content]]:
+    """Main-model loop from `base`. Each call may run tools or answer; the last allowed call must answer.
+
+    The first call may use any model in the chain. After that the conversation holds that model's
+    turns (with its thinking data), so later calls are pinned to the same model. If the pinned model
+    runs out of quota, _ModelSwitch is raised and the caller restarts from `base` on the next model.
+    """
+    contents = list(base)
     used_tools = 0
+    pinned: str | None = None
     for call_no in range(1, max_calls + 1):
         force = call_no == max_calls or used_tools >= tool_budget
-        contents = session.contents
-        if force:
-            contents = contents + [types.Content(role="user", parts=[types.Part.from_text(text=nudge)])]
-        resp = llm.generate(contents, _config(schema, tools, force_answer=force), model="main")
+        send = contents + [_text("user", nudge)] if force else contents
+        try:
+            resp = llm.generate(send, _config(schema, tools, force_answer=force), model="main",
+                                chain=[pinned] if pinned else None)
+        except QuotaError as exc:
+            if pinned:
+                raise _ModelSwitch(pinned) from exc
+            raise
+        pinned = pinned or llm.last_model()
         content = resp.candidates[0].content if resp.candidates and resp.candidates[0].content else None
         calls = [p.function_call for p in (content.parts or [])] if content else []
         calls = [c for c in calls if c]
 
         if calls and not force:
-            session.contents.append(content)
+            contents.append(content)
             parts = []
             for fc in calls:
                 if used_tools >= tool_budget:
@@ -459,26 +483,53 @@ def _reason(
                     result = run_tool(session, fc.name, dict(fc.args or {}), emit)
                 parts.append(types.Part(function_response=types.FunctionResponse(
                     id=fc.id, name=fc.name, response=_jsonable(result))))
-            session.contents.append(types.Content(role="user", parts=parts))
+            contents.append(types.Content(role="user", parts=parts))
             if call_no < max_calls:
                 emit({"type": "step", "text": "Putting it all together…"})
             continue
 
         answer = _parse(resp, schema)
         if answer is not None:
-            if force:
-                session.contents.append(types.Content(role="user", parts=[types.Part.from_text(text=nudge)]))
-            session.contents.append(types.Content(role="model", parts=[types.Part.from_text(text=answer.model_dump_json())]))
-            return answer
+            return answer, contents
         log.warning("main model gave no valid answer on call %d; forcing a final answer", call_no)
         if force:
             break
     raise ExternalError("The stylist could not write a valid answer.")
 
 
+def _reason(
+    base: list[types.Content],
+    session: Session,
+    emit: Emit,
+    schema: type[BaseModel],
+    tools: list[types.Tool],
+    *,
+    max_calls: int,
+    tool_budget: int,
+    nudge: str,
+) -> BaseModel:
+    """Run the reasoning; if the model runs out of quota mid-way, start again from `base` on the next model.
+
+    `base` holds only plain text (research findings / earlier answers), never another model's
+    thinking data, so any model can take over.
+    """
+    try:
+        answer, _ = _reason_once(base, session, emit, schema, tools,
+                                 max_calls=max_calls, tool_budget=tool_budget, nudge=nudge)
+        return answer
+    except _ModelSwitch as switch:
+        log.warning("main model %s ran out of quota mid-check; restarting the reasoning on the next model", switch)
+        emit({"type": "step", "text": "Switching to a backup AI model…"})
+        remaining = max(0, MAX_TOOL_CALLS + MAX_FOLLOWUP_TOOL_CALLS - session.tool_calls)
+        answer, _ = _reason_once(base, session, emit, schema, tools,
+                                 max_calls=max_calls, tool_budget=min(tool_budget, remaining), nudge=nudge)
+        return answer
+
+
 FINAL_NUDGE = (
     "Now give the final answer as JSON. Use only wardrobe ids from the search results. "
-    "Give exactly one main change and 2-3 alternatives. Put concrete numbers in evidence."
+    "main_change must be exactly ONE change with ONE linked wardrobe item; put every other idea in "
+    "alternatives (2-3). Put concrete numbers in evidence."
 )
 FOLLOWUP_NUDGE = (
     "Answer my last question as JSON. Use only wardrobe ids from search results. "
@@ -553,15 +604,17 @@ def run_check(session: Session, emit: Emit) -> dict:
     t_research = time.perf_counter() - t0
 
     emit({"type": "step", "text": "Comparing your outfit with the crowd and the weather…"})
-    session.contents = [types.Content(role="user", parts=[types.Part.from_text(text=user_brief(req, findings))])]
+    brief = user_brief(req, findings)
     answer = _reason(
-        session, emit, FinalAnswer, CHECK_TOOLS,
+        [_text("user", brief)], session, emit, FinalAnswer, CHECK_TOOLS,
         max_calls=MAX_MAIN_CALLS,
         tool_budget=max(0, MAX_TOOL_CALLS - session.tool_calls),
         nudge=FINAL_NUDGE,
     )
     assert isinstance(answer, FinalAnswer)
     session.final = answer
+    # The chat history is kept as plain text, so any model can continue it (no thinking data).
+    session.contents = [_text("user", brief), _text("model", answer.model_dump_json())]
     total_ms = int((time.perf_counter() - t0) * 1000)
     log.info(
         "check done in %.1fs (research %.1fs) | gemini main=%d (%.1fs) fast=%d (%.1fs) | tools=%d",
@@ -578,13 +631,14 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
     t0 = time.perf_counter()
     usage = llm.start_usage()
     session.chat_turns += 1
-    session.contents.append(types.Content(role="user", parts=[types.Part.from_text(text=message[:1000])]))
+    question = _text("user", message[:1000])
     emit({"type": "step", "text": "Thinking about your question…"})
     ans = _reason(
-        session, emit, FollowUpAnswer, FOLLOWUP_TOOLS,
+        session.contents + [question], session, emit, FollowUpAnswer, FOLLOWUP_TOOLS,
         max_calls=MAX_FOLLOWUP_MAIN_CALLS, tool_budget=MAX_FOLLOWUP_TOOL_CALLS, nudge=FOLLOWUP_NUDGE,
     )
     assert isinstance(ans, FollowUpAnswer)
+    session.contents += [question, _text("model", ans.model_dump_json())]
     all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe()}
     ids = [i for i in ans.wardrobe_item_ids if i in all_items]
     score = ans.updated_fit_score if 0 <= ans.updated_fit_score <= 100 else None
