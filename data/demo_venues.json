@@ -1,0 +1,6 @@
+{
+  "note": "Demo venues for scripts/prewarm.py. Replace with the final Trondheim and Thessaloniki venues.",
+  "venues": [
+    {"venue": "Blå", "city": "Oslo"}
+  ]
+}
