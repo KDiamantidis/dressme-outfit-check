@@ -18,27 +18,17 @@ import json
 import logging
 import threading
 import time
-import uuid
-from dataclasses import dataclass, field
-from typing import Any, Callable, Literal
+from typing import Any, Callable
 
 from google.genai import types
 from pydantic import BaseModel
 
 from app import llm
-from app.answer import (  # noqa: F401 - re-exported for callers and tests
-    Alternative,
-    FinalAnswer,
-    FollowUpAnswer,
-    MainChange,
-    WeatherBlock,
-    clean_answer,
-    evidence_confidence,
-    score_guide,
-)
+from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, score_guide
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.prompts import FINAL_NUDGE, FOLLOWUP_NUDGE, system_prompt  # noqa: F401 - re-exported
+from app.sessions import CheckRequest, Session, get_session, new_session  # noqa: F401 - re-exported
 from app.tools import baseline as baseline_mod
 from app.tools import outfit as outfit_mod
 from app.tools import venue as venue_mod
@@ -52,66 +42,9 @@ MAX_TOOL_CALLS = 8  # research steps + agent tool calls, per check
 MAX_MAIN_CALLS = 3  # GEMINI_MODEL calls per check
 MAX_FOLLOWUP_MAIN_CALLS = 2
 MAX_FOLLOWUP_TOOL_CALLS = 3
-SESSION_TTL_SECONDS = 3600
-MAX_SESSIONS = 300
 
 Emit = Callable[[dict], None]
-
-
-# ---- session ----------------------------------------------------------------------
-
-@dataclass
-class CheckRequest:
-    venue: str
-    city: str
-    date: str  # YYYY-MM-DD
-    start_time: str  # HH:MM
-    end_time: str  # HH:MM
-    outfit_text: str = ""
-    image_jpeg: bytes | None = None
-    wardrobe: str = wardrobe_mod.DEFAULT_WARDROBE  # "men", "women" or "mine"
-    notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
-
-
-@dataclass
-class Session:
-    id: str
-    request: CheckRequest
-    contents: list[types.Content] = field(default_factory=list)
-    facts: dict[str, Any] = field(default_factory=dict)  # tool results we show in the UI
-    final: FinalAnswer | None = None
-    tool_calls: int = 0
-    chat_turns: int = 0
-    timings: list[dict] = field(default_factory=list)
-    created: float = field(default_factory=time.time)
-    lock: threading.Lock = field(default_factory=threading.Lock)
-    quota_hits: list[str] = field(default_factory=list)  # tools that failed because Gemini was out of quota
-
-
-_sessions: dict[str, Session] = {}
-_count_lock = threading.Lock()
-_sessions_lock = threading.Lock()
-
-
-def new_session(req: CheckRequest) -> Session:
-    s = Session(id=uuid.uuid4().hex, request=req)
-    with _sessions_lock:
-        now = time.time()
-        for sid in [k for k, v in _sessions.items() if now - v.created > SESSION_TTL_SECONDS]:
-            del _sessions[sid]
-        if len(_sessions) >= MAX_SESSIONS:
-            oldest = min(_sessions.values(), key=lambda v: v.created)
-            del _sessions[oldest.id]
-        _sessions[s.id] = s
-    return s
-
-
-def get_session(session_id: str) -> Session | None:
-    with _sessions_lock:
-        s = _sessions.get(session_id)
-    if s and time.time() - s.created > SESSION_TTL_SECONDS:
-        return None
-    return s
+_count_lock = threading.Lock()  # guards per-session counters (tools run in threads)
 
 
 # ---- tool declarations (only what the agent may still call) ----------------------

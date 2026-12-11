@@ -62,6 +62,7 @@ def health() -> dict:
 
 @app.get("/api/wardrobe")
 def wardrobe(set: str = DEFAULT_WARDROBE) -> dict:  # noqa: A002 - query name
+    """A demo wardrobe ('men' or 'women') for the side panel."""
     name = set if set in WARDROBE_SETS else DEFAULT_WARDROBE
     return {"wardrobe": name, "items": [i.model_dump() for i in load_wardrobe(wardrobe=name)]}
 
@@ -98,6 +99,7 @@ def error_code(exc: Exception) -> str:
 
 
 def sse(event: dict) -> str:
+    """One Server-Sent Event line."""
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
@@ -149,6 +151,7 @@ SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
 def bad_request(msg: str, status: int = 400, code: str = "input") -> JSONResponse:
+    """A JSON error the page can show; `code` picks the page state."""
     return JSONResponse({"error": msg, "code": code}, status_code=status)
 
 
@@ -164,6 +167,7 @@ async def check(
     wardrobe: str = Form(DEFAULT_WARDROBE),
     photo: UploadFile | None = File(None),
 ):
+    """Start an outfit check; streams research steps and the result (SSE)."""
     try:
         form = validate_check(venue, city, date, start, end, outfit_text)
     except InputError as exc:
@@ -220,6 +224,7 @@ class ChatIn(BaseModel):
 
 @app.post("/api/chat")
 def chat(body: ChatIn):
+    """A follow-up question about the last check (SSE)."""
     session = agent.get_session(body.session_id)
     if session is None or session.final is None:
         return bad_request("This chat has expired. Please run a new outfit check.", 404)
@@ -246,6 +251,7 @@ def chat(body: ChatIn):
 
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
+    """The single page."""
     return FileResponse(STATIC_DIR / "index.html")
 
 

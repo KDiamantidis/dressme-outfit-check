@@ -97,6 +97,7 @@ Rules:
 
 
 def confidence_for(photos_with_people: int) -> Literal["high", "medium", "low"]:
+    """6+ photos with guests = high, 3-5 = medium, fewer = low."""
     if photos_with_people >= 6:
         return "high"
     if photos_with_people >= MIN_PEOPLE_PHOTOS:

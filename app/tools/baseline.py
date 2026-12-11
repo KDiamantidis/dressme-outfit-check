@@ -34,6 +34,7 @@ Only clothing. Be honest when unsure, and keep it general."""
 
 
 def baseline_style(city: str, venue_type: str, *, use_cache: bool = True) -> BaselineStyle:
+    """Typical style for this venue type in this city (general knowledge, cached)."""
     key = f"baseline:{city.strip().lower()}:{venue_type.strip().lower()}"
     if use_cache and (cached := db.get_cached_profile(key)):
         return BaselineStyle.model_validate(cached)

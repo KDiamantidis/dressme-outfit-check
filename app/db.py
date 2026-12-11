@@ -67,6 +67,7 @@ def conn() -> sqlite3.Connection:
 # ---- venue profile cache -------------------------------------------------
 
 def get_cached_profile(place_id: str, now: float | None = None) -> dict | None:
+    """A cached profile younger than 7 days, or None."""
     now = now or time.time()
     with _lock:
         row = conn().execute(
@@ -78,6 +79,7 @@ def get_cached_profile(place_id: str, now: float | None = None) -> dict | None:
 
 
 def save_profile(place_id: str, profile: dict) -> None:
+    """Cache our derived profile (never Google photos or review texts)."""
     with _lock:
         c = conn()
         c.execute(
@@ -139,6 +141,7 @@ def log_request(
     outcome: str = "ok",
     detail: str | None = None,
 ) -> None:
+    """One line per check or chat: no images, no personal data."""
     with _lock:
         c = conn()
         c.execute(
@@ -161,6 +164,7 @@ def log_request(
 # ---- small key/value state (e.g. exhausted Gemini models) ------------------------
 
 def set_meta(key: str, value: str) -> None:
+    """Store a small key/value pair."""
     with _lock:
         c = conn()
         c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", (key, value))
@@ -168,12 +172,14 @@ def set_meta(key: str, value: str) -> None:
 
 
 def get_meta_prefix(prefix: str) -> dict[str, str]:
+    """All key/value pairs whose key starts with `prefix` (prefix removed)."""
     with _lock:
         rows = conn().execute("SELECT key, value FROM meta WHERE key LIKE ?", (prefix + "%",)).fetchall()
     return {k[len(prefix):]: v for k, v in rows}
 
 
 def delete_meta(key: str) -> None:
+    """Remove one key/value pair."""
     with _lock:
         c = conn()
         c.execute("DELETE FROM meta WHERE key = ?", (key,))

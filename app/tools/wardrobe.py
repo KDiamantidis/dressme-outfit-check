@@ -70,6 +70,7 @@ def wardrobe_path(name: str | None) -> Path:
 
 
 def load_wardrobe(path: Path | None = None, *, wardrobe: str | None = None) -> list[WardrobeItem]:
+    """Items of a wardrobe file (cached until the file changes)."""
     p = path or (wardrobe_path(wardrobe) if wardrobe else WARDROBE_PATH)
     return list(_load(str(p), _mtime(p)))
 
@@ -105,6 +106,7 @@ def _color_match(item_color: str, wanted: list[str]) -> bool:
 
 
 def score_item(item: WardrobeItem, need: Need) -> tuple[float, list[str]]:
+    """Plain, explainable score of one item for one need, with reasons."""
     score, why = 1.0, []
     if need.target_formality is not None:
         gap = abs(item.formality - need.target_formality)

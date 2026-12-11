@@ -78,4 +78,5 @@ FOLLOWUP_NUDGE = (
 
 
 def system_prompt() -> str:
+    """The main model's system prompt, with the style guide."""
     return SYSTEM_TEMPLATE.format(style_guide=style_guide())

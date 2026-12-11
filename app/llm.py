@@ -47,6 +47,7 @@ class LLMConfigError(RuntimeError):
 
 
 def get_client() -> genai.Client:
+    """The shared Gemini client."""
     global _client
     if _client is None:
         s = get_settings()
@@ -57,6 +58,7 @@ def get_client() -> genai.Client:
 
 
 def model_name(kind: Kind = "main") -> str:
+    """The primary model for 'main' or 'fast' (fast falls back to main)."""
     s = get_settings()
     name = (s.gemini_model_fast or s.gemini_model) if kind == "fast" else s.gemini_model
     if not name:
@@ -106,6 +108,7 @@ def _cooldown_until(exc: Exception, now: datetime | None = None) -> datetime:
 
 
 def mark_exhausted(name: str, until: datetime) -> None:
+    """Remember (in SQLite) that a model is out of quota until `until`."""
     log.warning("gemini model %s is out of quota until %s", name, until.isoformat(timespec="minutes"))
     db.set_meta(EXHAUSTED_PREFIX + name, until.isoformat())
 
@@ -134,6 +137,7 @@ def thinking_config(kind: Kind = "main") -> types.ThinkingConfig | None:
 
 
 def image_part(jpeg_bytes: bytes) -> types.Part:
+    """A JPEG as a Gemini content part."""
     return types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg")
 
 

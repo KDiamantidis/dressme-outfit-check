@@ -1,0 +1,79 @@
+"""In-memory sessions: one per outfit check, kept for follow-up questions (1 hour, max 300).
+
+Sessions live in memory, so the app runs with ONE worker process (see Dockerfile).
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any
+
+from google.genai import types
+
+from app.answer import FinalAnswer
+from app.tools.wardrobe import DEFAULT_WARDROBE
+
+SESSION_TTL_SECONDS = 3600
+MAX_SESSIONS = 300
+
+
+@dataclass
+class CheckRequest:
+    """What the user asked: where, when, what they wear, which wardrobe."""
+
+    venue: str
+    city: str
+    date: str  # YYYY-MM-DD
+    start_time: str  # HH:MM
+    end_time: str  # HH:MM
+    outfit_text: str = ""
+    image_jpeg: bytes | None = None  # dropped as soon as the research is done
+    wardrobe: str = DEFAULT_WARDROBE  # "men", "women" or "mine"
+    notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
+
+
+@dataclass
+class Session:
+    """One check and its follow-up chat."""
+
+    id: str
+    request: CheckRequest
+    contents: list[types.Content] = field(default_factory=list)  # chat history, plain text only
+    facts: dict[str, Any] = field(default_factory=dict)  # tool results we show in the UI
+    final: FinalAnswer | None = None
+    tool_calls: int = 0
+    chat_turns: int = 0
+    timings: list[dict] = field(default_factory=list)
+    created: float = field(default_factory=time.time)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+    quota_hits: list[str] = field(default_factory=list)  # tools that failed because Gemini was out of quota
+
+
+_sessions: dict[str, Session] = {}
+_sessions_lock = threading.Lock()
+
+
+def new_session(req: CheckRequest) -> Session:
+    """Create and store a session; drops expired ones and, if full, the oldest."""
+    s = Session(id=uuid.uuid4().hex, request=req)
+    with _sessions_lock:
+        now = time.time()
+        for sid in [k for k, v in _sessions.items() if now - v.created > SESSION_TTL_SECONDS]:
+            del _sessions[sid]
+        if len(_sessions) >= MAX_SESSIONS:
+            oldest = min(_sessions.values(), key=lambda v: v.created)
+            del _sessions[oldest.id]
+        _sessions[s.id] = s
+    return s
+
+
+def get_session(session_id: str) -> Session | None:
+    """The live session, or None if unknown or expired."""
+    with _sessions_lock:
+        s = _sessions.get(session_id)
+    if s and time.time() - s.created > SESSION_TTL_SECONDS:
+        return None
+    return s

@@ -16,6 +16,7 @@ _client: httpx.Client | None = None
 
 
 def get_client() -> httpx.Client:
+    """The shared httpx client (default timeouts, follows redirects)."""
     global _client
     if _client is None:
         _client = httpx.Client(timeout=DEFAULT_TIMEOUT, follow_redirects=True)
