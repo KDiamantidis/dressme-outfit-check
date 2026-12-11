@@ -1,0 +1,62 @@
+# Overnight progress
+
+Started Sat 12 Dec 2026, 00:40 Oslo time. Plan: overnight run (Phase 1 quality, Phase 2 look and docs,
+Phase 3 real runs after 09:00).
+
+| # | Task | Status | What changed | What is left |
+|---|------|--------|--------------|--------------|
+| 0 | Read code, run tests | done | 79 tests passed at the start | — |
+| 1.0 | Independent reviewer, round 1 | done | Strict judge + senior engineer review (read only). Findings fixed in 1.1–1.3 (list below) | — |
+| 1.2a | Wardrobe gaps | done | Women: black beaded evening dress, rainbow midi skirt (Pixabay), black silk blouse (no photo). Men: navy wool overcoat (no photo). **9 of 20** Pixabay requests used (3 downloads, 6 searches); 1 photo rejected (visible brand label). No clean coat or blouse photo exists in the results, so those 2 items show as a color swatch | Men's dress shirt already existed (pale pink); no white one found |
+| 1.1 | Robustness | done | See "Robustness" below. +95 tests | — |
+| 1.2b | Answer quality + offline evaluation | done | Guardrails in code (`app/answer.py`), better prompt (`app/prompts.py`), 8 scenarios (`evals/`), runner `scripts/run_evals.py` (stub / replay / real) | Real-model run in Phase 3 |
+
+## Robustness (1.1)
+
+- **Form checks** (`app/validation.py`): impossible times (25:99), same start and end, past dates
+  (yesterday allowed for time zones), more than a year ahead; more than 16 days ahead is allowed with a
+  clear "no weather" note. Text is cleaned (control characters, Unicode NFC) and cut; Greek and Norwegian kept.
+- **Photos** (`app/images.py`): transparent PNG → white background (was black), palette PNG, CMYK,
+  rotated EXIF, truncated files, decompression bombs (> 80 MP), and a clear **HEIC** message.
+  HEIC decoding would need `pillow-heif` (a native ~10 MB wheel): not added; iPhones already send JPG to
+  web forms, so a clear message is enough.
+- **Outfit step**: no more silent failure. Unreadable photo (no garments) → clear message, no main-model
+  call wasted. Gemini quota → "quota" state. If the user also wrote text, the model uses their words.
+- **Wrong city**: if the Places match is more than 60 km from the city typed (Open-Meteo geocoding, only
+  when the city is not in the address), the page warns and confidence drops to low.
+- **Every tool**: one failed step (any exception) never crashes the check; it is shown and the agent
+  continues. A crowd profile is **not cached** when most venue photos failed to download.
+- **Gemini**: time limit per call (fast 45 s, main 60 s, was 90 s), 1 retry on 5xx, then the next model
+  in the chain; a final non-quota failure is no longer reported as "quota".
+- **Security**: rate limit uses the proxy-added X-Forwarded-For entry (`TRUSTED_PROXY_HOPS`, default 1),
+  so visitors cannot fake their IP. New global cap `MAX_CHECKS_PER_DAY` (default 300). httpx URL logging
+  silenced (Place Photo URLs carry the key). `.dockerignore` keeps personal wardrobe photos out of the image.
+- **Errors have codes** (`input`, `limit`, `quota`, `error`) so the page can show the right state.
+
+## Answer quality (1.2)
+
+Guardrails in code (`app/answer.py`), applied to every answer:
+- exactly one main change: "wear the coat **and** swap the shoes" is split, the second part becomes an alternative
+- alternatives: real ids only, never the main item, no duplicates, max 3
+- **score follows the evidence**: the formality gap (outfit vs crowd) sets a band
+  (same level 75–95, one step under 50–74, two under 25–49 …). The top of the band is a hard limit;
+  the model may go up to 15 below it for a clear other reason (shorts on a rainy winter night)
+- confidence never above the evidence (photos with guests; wrong city or baseline → low)
+- no invented weather when there is no forecast; fit notes only for worn photos
+- evidence starts with lines built from facts, with numbers ("7 of 10 venue photos show guests' clothing",
+  "Formality: your outfit 2/5, this crowd 3/5")
+
+Prompt: scoring rubric, kind tone (no "ugly/sloppy/wrong"), "trust the user's own words", concrete main change.
+
+**Offline evaluation** (`python scripts/run_evals.py`): 8 scenarios with the real cached crowd profiles:
+casual at VOG CLUB, the same outfit at Work-Work, dressy outfit at Work-Work, flat-lay photo, venue with
+1 of 10 people photos, freezing night (-14 °C), rain, summer venue photos. Each answer is checked twice:
+RAW (the model's own answer: measures the prompt) and FINAL (after guardrails: must always pass).
+Stub run (hand-written answers with 3 planted mistakes): all FINAL checks pass, the 3 mistakes are caught.
+Results: `evals/results/stub.md`. It also runs in `pytest`.
+
+## Notes
+
+- Gemini: no real calls before 09:00 Oslo. All tests mock Gemini (a guard in `tests/conftest.py` fails any real call).
+- BoxLite: nothing created or changed.
+- Commits go through a script that runs all tests first and refuses `.env`, SQLite and cache files.

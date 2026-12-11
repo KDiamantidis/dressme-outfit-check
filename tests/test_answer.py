@@ -71,7 +71,7 @@ def test_high_score_for_big_gap_is_pulled_down():
     f = facts(score_guide=score_guide({"overall_formality": 2}, {"formality": 4}))
     a = answer(fit_score=85)
     notes = clean_answer(a, f, IDS)
-    assert a.fit_score == 54  # top of 25-49 + 5 margin
+    assert a.fit_score == 49  # the top of the band is a hard limit
     assert any("score 85" in n for n in notes)
 
 
@@ -79,7 +79,14 @@ def test_low_score_for_perfect_match_is_pulled_up():
     f = facts(score_guide=score_guide({"overall_formality": 3}, {"formality": 3}))
     a = answer(fit_score=20)
     clean_answer(a, f, IDS)
-    assert a.fit_score == 70
+    assert a.fit_score == 60  # 75-95 band, at most 15 below
+
+
+def test_lower_score_for_another_reason_is_allowed():
+    f = facts(score_guide=score_guide({"overall_formality": 2}, {"formality": 2}))  # band 75-95
+    a = answer(fit_score=65)  # e.g. shorts on a rainy winter night
+    clean_answer(a, f, IDS)
+    assert a.fit_score == 65
 
 
 def test_score_inside_band_is_kept():

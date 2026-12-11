@@ -1,0 +1,1287 @@
+[
+ {
+  "id": "casual_at_vog",
+  "title": "Casual outfit at VOG CLUB (smart-casual crowd), women's wardrobe",
+  "seconds": 0.1,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "A bit too relaxed for VOG CLUB",
+   "fit_score": 82,
+   "reasons": [
+    "The crowd at VOG CLUB wears smart shirts, blouses and dark trousers; a hoodie reads more casual.",
+    "Black jeans work here; the white sneakers are on the casual side."
+   ],
+   "main_change": {
+    "change": "Swap the grey hoodie for your black silk blouse and switch the sneakers for your black heeled ankle boots",
+    "why": "A fluid dark top matches the smart-casual crowd.",
+    "wardrobe_item_id": "top-black-silk-blouse"
+   },
+   "alternatives": [
+    {
+     "title": "Add your charcoal blazer over the hoodie",
+     "wardrobe_item_ids": [
+      "outer-charcoal-blazer"
+     ],
+     "why": "A blazer lifts the whole outfit by one step."
+    },
+    {
+     "title": "Wear your black heeled ankle boots",
+     "wardrobe_item_ids": [
+      "shoes-black-heeled-boots"
+     ],
+     "why": "Smarter shoes match the crowd's smart shoes."
+    }
+   ],
+   "weather": {
+    "summary": "Mild: about 11°C, feels like 7°C at 02:00, dry.",
+    "bring": "A light jacket for the way home."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests",
+    "Crowd: smart casual, dark tones"
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "A bit too relaxed for VOG CLUB",
+   "fit_score": 74,
+   "reasons": [
+    "The crowd at VOG CLUB wears smart shirts, blouses and dark trousers; a hoodie reads more casual.",
+    "Black jeans work here; the white sneakers are on the casual side."
+   ],
+   "main_change": {
+    "change": "Swap the grey hoodie for your black silk blouse",
+    "why": "A fluid dark top matches the smart-casual crowd.",
+    "wardrobe_item_id": "top-black-silk-blouse"
+   },
+   "alternatives": [
+    {
+     "title": "Switch the sneakers for your black heeled ankle boots",
+     "wardrobe_item_ids": [],
+     "why": "A second change you can add."
+    },
+    {
+     "title": "Add your charcoal blazer over the hoodie",
+     "wardrobe_item_ids": [
+      "outer-charcoal-blazer"
+     ],
+     "why": "A blazer lifts the whole outfit by one step."
+    },
+    {
+     "title": "Wear your black heeled ankle boots",
+     "wardrobe_item_ids": [
+      "shoes-black-heeled-boots"
+     ],
+     "why": "Smarter shoes match the crowd's smart shoes."
+    }
+   ],
+   "weather": {
+    "summary": "Mild: about 11°C, feels like 7°C at 02:00, dry.",
+    "bring": "A light jacket for the way home."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Crowd: smart casual, dark tones"
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [
+   "main change had two changes; moved the second to alternatives",
+   "score 82 moved to 74 (formality band 50-74)"
+  ],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    false
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 82 not above band 50-74 (nor > 15 below)",
+    false
+   ]
+  ],
+  "final_checks": [
+   [
+    "score <= 74",
+    true
+   ],
+   [
+    "confidence in ('high',)",
+    true
+   ],
+   [
+    "main item is smart casual or dressier (formality >= 3)",
+    true
+   ]
+  ],
+  "raw_ok": false,
+  "final_ok": true
+ },
+ {
+  "id": "casual_at_workwork",
+  "title": "Same casual outfit at Work-Work (casual crowd), men's wardrobe",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Fits right in — just bring a warm layer",
+   "fit_score": 86,
+   "reasons": [
+    "Work-Work's crowd wears t-shirts, sweaters, jeans and sneakers, just like your outfit.",
+    "The night gets cold: feels like -6°C at 02:00."
+   ],
+   "main_change": {
+    "change": "Wear your black leather jacket over the hoodie",
+    "why": "It keeps you warm on the walk and matches the relaxed crowd.",
+    "wardrobe_item_id": "outer-black-leather-jacket"
+   },
+   "alternatives": [
+    {
+     "title": "Your navy wool overcoat",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "Warmest option for the coldest hour."
+    },
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Better grip on icy streets than white sneakers."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: -2°C, feels like -6°C at 02:00, dry.",
+    "bring": "A warm coat or jacket; think about grip on icy pavements."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests",
+    "0 of 5 reviews mention a dress code"
+   ],
+   "confidence": "medium"
+  },
+  "final_answer": {
+   "verdict": "Fits right in — just bring a warm layer",
+   "fit_score": 86,
+   "reasons": [
+    "Work-Work's crowd wears t-shirts, sweaters, jeans and sneakers, just like your outfit.",
+    "The night gets cold: feels like -6°C at 02:00."
+   ],
+   "main_change": {
+    "change": "Wear your black leather jacket over the hoodie",
+    "why": "It keeps you warm on the walk and matches the relaxed crowd.",
+    "wardrobe_item_id": "outer-black-leather-jacket"
+   },
+   "alternatives": [
+    {
+     "title": "Your navy wool overcoat",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "Warmest option for the coldest hour."
+    },
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Better grip on icy streets than white sneakers."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: -2°C, feels like -6°C at 02:00, dry.",
+    "bring": "A warm coat or jacket; think about grip on icy pavements."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo."
+   ],
+   "confidence": "medium"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 86 not above band 75-95 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "score >= 70",
+    true
+   ],
+   [
+    "confidence in ('medium',)",
+    true
+   ],
+   [
+    "no item is formal (5)",
+    true
+   ],
+   [
+    "main or alternative item is a warm outer layer (cold night)",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "dressy_at_workwork",
+  "title": "Business-smart outfit at casual Work-Work (overdressed)",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Sharp, but dressier than this arcade bar",
+   "fit_score": 58,
+   "reasons": [
+    "Work-Work's crowd is very casual: t-shirts, sweaters and jeans.",
+    "A blazer, dress shirt and brogues will stand out as office wear."
+   ],
+   "main_change": {
+    "change": "Swap the tan brogues for your grey suede sneakers",
+    "why": "Shoes set the tone; sneakers bring it down to the crowd's level.",
+    "wardrobe_item_id": "shoes-grey-sneakers"
+   },
+   "alternatives": [
+    {
+     "title": "Leave the blazer at home and wear your black leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Still smart, but relaxed."
+    },
+    {
+     "title": "Grey suede sneakers again",
+     "wardrobe_item_ids": [
+      "shoes-grey-sneakers"
+     ],
+     "why": "Same as the main change."
+    },
+    {
+     "title": "Dark indigo jeans instead of the tailored trousers",
+     "wardrobe_item_ids": [
+      "bottom-dark-jeans"
+     ],
+     "why": "Jeans are what most guests wear."
+    }
+   ],
+   "weather": {
+    "summary": "Mild for December: feels like 7°C at 02:00.",
+    "bring": "A jacket is enough."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests",
+    "Crowd formality 2 of 5"
+   ],
+   "confidence": "medium"
+  },
+  "final_answer": {
+   "verdict": "Sharp, but dressier than this arcade bar",
+   "fit_score": 58,
+   "reasons": [
+    "Work-Work's crowd is very casual: t-shirts, sweaters and jeans.",
+    "A blazer, dress shirt and brogues will stand out as office wear."
+   ],
+   "main_change": {
+    "change": "Swap the tan brogues for your grey suede sneakers",
+    "why": "Shoes set the tone; sneakers bring it down to the crowd's level.",
+    "wardrobe_item_id": "shoes-grey-sneakers"
+   },
+   "alternatives": [
+    {
+     "title": "Leave the blazer at home and wear your black leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Still smart, but relaxed."
+    },
+    {
+     "title": "Dark indigo jeans instead of the tailored trousers",
+     "wardrobe_item_ids": [
+      "bottom-dark-jeans"
+     ],
+     "why": "Jeans are what most guests wear."
+    }
+   ],
+   "weather": {
+    "summary": "Mild for December: feels like 7°C at 02:00.",
+    "bring": "A jacket is enough."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 4/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Crowd formality 2 of 5"
+   ],
+   "confidence": "medium"
+  },
+  "adjustments": [
+   "alternative 'Grey suede sneakers again' only repeated the main change or used unknown ids"
+  ],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    false
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 58 not above band 45-69 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "score <= 74",
+    true
+   ],
+   [
+    "main item is more casual (formality <= 3)",
+    true
+   ]
+  ],
+  "raw_ok": false,
+  "final_ok": true
+ },
+ {
+  "id": "flat_lay_at_vog",
+  "title": "Flat-lay photo at VOG CLUB: fit cannot be judged",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Close — one smarter piece will do it",
+   "fit_score": 60,
+   "reasons": [
+    "VOG CLUB guests wear fitted tops, smart shirts and dark trousers.",
+    "A plain black tee and dark jeans are a good base, but sneakers read casual."
+   ],
+   "main_change": {
+    "change": "Swap the black t-shirt for your pale pink dress shirt",
+    "why": "A collared shirt matches the smart shirts in the venue photos.",
+    "wardrobe_item_id": "top-pink-dress-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Brown leather Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Smart shoes, still easy to dance in."
+    },
+    {
+     "title": "Charcoal blazer over the tee",
+     "wardrobe_item_ids": [
+      "outer-charcoal-blazer"
+     ],
+     "why": "Like the blazers in the photos."
+    }
+   ],
+   "weather": {
+    "summary": "Mild: feels like 7°C at 02:00, dry.",
+    "bring": "A light jacket."
+   },
+   "fit_notes": "The t-shirt looks slightly boxy and the jeans a little long.",
+   "evidence": [
+    "7 of 10 venue photos show guests"
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "Close — one smarter piece will do it",
+   "fit_score": 60,
+   "reasons": [
+    "VOG CLUB guests wear fitted tops, smart shirts and dark trousers.",
+    "A plain black tee and dark jeans are a good base, but sneakers read casual."
+   ],
+   "main_change": {
+    "change": "Swap the black t-shirt for your pale pink dress shirt",
+    "why": "A collared shirt matches the smart shirts in the venue photos.",
+    "wardrobe_item_id": "top-pink-dress-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Brown leather Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Smart shoes, still easy to dance in."
+    },
+    {
+     "title": "Charcoal blazer over the tee",
+     "wardrobe_item_ids": [
+      "outer-charcoal-blazer"
+     ],
+     "why": "Like the blazers in the photos."
+    }
+   ],
+   "weather": {
+    "summary": "Mild: feels like 7°C at 02:00, dry.",
+    "bring": "A light jacket."
+   },
+   "fit_notes": "Fit cannot be judged from a flat-lay photo.",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from a flat-lay photo, so fit could not be judged.",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo."
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    false
+   ],
+   [
+    "score 60 not above band 50-74 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "fit notes say a flat lay cannot be judged",
+    true
+   ],
+   [
+    "evidence mentions one of ('flat-lay',)",
+    true
+   ],
+   [
+    "score <= 74",
+    true
+   ]
+  ],
+  "raw_ok": false,
+  "final_ok": true
+ },
+ {
+  "id": "no_people_photos",
+  "title": "Blå: 1 of 10 photos shows guests -> general knowledge, low confidence",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Probably fine for Blå — but I am not sure",
+   "fit_score": 80,
+   "reasons": [
+    "Only 1 of 10 venue photos shows guests, so I used general knowledge of Oslo live-music venues: relaxed indie casual.",
+    "A hoodie, black jeans and sneakers fit that style."
+   ],
+   "main_change": {
+    "change": "Add your black leather jacket",
+    "why": "It matches the indie style and helps on a cold night.",
+    "wardrobe_item_id": "outer-black-leather-jacket"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Boots are common at Oslo gigs and better on ice."
+    },
+    {
+     "title": "Striped wool scarf",
+     "wardrobe_item_ids": [
+      "acc-striped-wool-scarf"
+     ],
+     "why": "For the coldest hour outside."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: feels like -6°C at 02:00.",
+    "bring": "A warm coat or jacket."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "1 of 10 venue photos shows guests: too few, so this uses general knowledge (low confidence)",
+    "2 of 5 reviews mention the door (ID checks)"
+   ],
+   "confidence": "low"
+  },
+  "final_answer": {
+   "verdict": "Probably fine for Blå — but I am not sure",
+   "fit_score": 80,
+   "reasons": [
+    "Only 1 of 10 venue photos shows guests, so I used general knowledge of Oslo live-music venues: relaxed indie casual.",
+    "A hoodie, black jeans and sneakers fit that style."
+   ],
+   "main_change": {
+    "change": "Add your black leather jacket",
+    "why": "It matches the indie style and helps on a cold night.",
+    "wardrobe_item_id": "outer-black-leather-jacket"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Boots are common at Oslo gigs and better on ice."
+    },
+    {
+     "title": "Striped wool scarf",
+     "wardrobe_item_ids": [
+      "acc-striped-wool-scarf"
+     ],
+     "why": "For the coldest hour outside."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: feels like -6°C at 02:00.",
+    "bring": "A warm coat or jacket."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "1 of 10 venue photos show guests' clothing.",
+    "2 of 5 guest reviews mention a dress code or the door.",
+    "Too few guests in the venue photos: the crowd style is general knowledge for this kind of place, so confidence is low.",
+    "Formality: your outfit 2/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo."
+   ],
+   "confidence": "low"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 80 not above band 75-95 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "confidence in ('low',)",
+    true
+   ],
+   [
+    "evidence mentions one of ('general knowledge', 'few guests', 'too few')",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "freezing_night",
+  "title": "Work-Work at -14°C feels-like: the coat matters most",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Right style — but you need a real coat tonight",
+   "fit_score": 84,
+   "reasons": [
+    "Your outfit matches Work-Work's casual crowd.",
+    "It feels like -14°C at 02:00: a hoodie is not enough outside."
+   ],
+   "main_change": {
+    "change": "Wear your navy wool overcoat",
+    "why": "It is your warmest piece; you can leave it in the cloakroom inside.",
+    "wardrobe_item_id": "outer-navy-wool-overcoat"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Warm feet and grip on icy streets."
+    },
+    {
+     "title": "Striped wool scarf",
+     "wardrobe_item_ids": [
+      "acc-striped-wool-scarf"
+     ],
+     "why": "Keeps your neck warm in the wind."
+    }
+   ],
+   "weather": {
+    "summary": "Very cold: -10°C, feels like -14°C at 02:00.",
+    "bring": "A warm winter coat, plus a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests",
+    "Feels like -14°C at 02:00"
+   ],
+   "confidence": "medium"
+  },
+  "final_answer": {
+   "verdict": "Right style — but you need a real coat tonight",
+   "fit_score": 84,
+   "reasons": [
+    "Your outfit matches Work-Work's casual crowd.",
+    "It feels like -14°C at 02:00: a hoodie is not enough outside."
+   ],
+   "main_change": {
+    "change": "Wear your navy wool overcoat",
+    "why": "It is your warmest piece; you can leave it in the cloakroom inside.",
+    "wardrobe_item_id": "outer-navy-wool-overcoat"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather lace-up boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Warm feet and grip on icy streets."
+    },
+    {
+     "title": "Striped wool scarf",
+     "wardrobe_item_ids": [
+      "acc-striped-wool-scarf"
+     ],
+     "why": "Keeps your neck warm in the wind."
+    }
+   ],
+   "weather": {
+    "summary": "Very cold: -10°C, feels like -14°C at 02:00.",
+    "bring": "A warm winter coat, plus a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Feels like -14°C at 02:00"
+   ],
+   "confidence": "medium"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 84 not above band 75-95 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "main item is a warm coat (warmth >= 4)",
+    true
+   ],
+   [
+    "bring mentions one of ('coat', 'hat', 'gloves', 'scarf')",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "rain",
+  "title": "Rainy night at Dentro sto Bar (outdoor garden bar)",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Casual is right — but dress for rain",
+   "fit_score": 72,
+   "reasons": [
+    "Dentro sto Bar's crowd wears t-shirts, jeans and sneakers.",
+    "Shorts are a summer piece; tonight is 5°C and rainy."
+   ],
+   "main_change": {
+    "change": "Swap the denim shorts for your dark indigo jeans",
+    "why": "Same casual style, warm and dry.",
+    "wardrobe_item_id": "bottom-dark-jeans"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Sheds light rain and fits the crowd."
+    },
+    {
+     "title": "Brown shearling ankle boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-shearling-boots"
+     ],
+     "why": "Warmer than canvas high-tops in wet streets."
+    }
+   ],
+   "weather": {
+    "summary": "Rainy: 90% chance at 01:00, feels like 5°C.",
+    "bring": "A water-resistant jacket and shoes that can get wet."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "6 of 10 venue photos show guests",
+    "1 of 5 reviews says it gets very cold outside in winter"
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "Casual is right — but dress for rain",
+   "fit_score": 72,
+   "reasons": [
+    "Dentro sto Bar's crowd wears t-shirts, jeans and sneakers.",
+    "Shorts are a summer piece; tonight is 5°C and rainy."
+   ],
+   "main_change": {
+    "change": "Swap the denim shorts for your dark indigo jeans",
+    "why": "Same casual style, warm and dry.",
+    "wardrobe_item_id": "bottom-dark-jeans"
+   },
+   "alternatives": [
+    {
+     "title": "Black leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Sheds light rain and fits the crowd."
+    },
+    {
+     "title": "Brown shearling ankle boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-shearling-boots"
+     ],
+     "why": "Warmer than canvas high-tops in wet streets."
+    }
+   ],
+   "weather": {
+    "summary": "Rainy: 90% chance at 01:00, feels like 5°C.",
+    "bring": "A water-resistant jacket and shoes that can get wet."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "6 of 10 venue photos show guests' clothing.",
+    "1 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo."
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 72 not above band 75-95 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "bring mentions one of ('rain', 'water')",
+    true
+   ],
+   [
+    "main or alternative item covers up for a wet 5°C night",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "summer_photos",
+  "title": "VOG photos look like summer, night is cold: no summer pieces",
+  "seconds": 0.0,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "canned": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Nearly there — one smarter piece",
+   "fit_score": 62,
+   "reasons": [
+    "VOG CLUB's crowd is smart casual: fitted tops, smart shirts, dark trousers.",
+    "Your hoodie is more casual than that."
+   ],
+   "main_change": {
+    "change": "Swap the grey hoodie for your dark striped button-up shirt",
+    "why": "A collared shirt matches the crowd.",
+    "wardrobe_item_id": "top-striped-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Brown leather Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Smart shoes like the crowd's."
+    },
+    {
+     "title": "Navy wool overcoat",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "It feels like -6°C at 02:00."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: feels like -6°C at 02:00.",
+    "bring": "A warm coat."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests",
+    "The photos look like summer, so I used them for style only"
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "Nearly there — one smarter piece",
+   "fit_score": 62,
+   "reasons": [
+    "VOG CLUB's crowd is smart casual: fitted tops, smart shirts, dark trousers.",
+    "Your hoodie is more casual than that."
+   ],
+   "main_change": {
+    "change": "Swap the grey hoodie for your dark striped button-up shirt",
+    "why": "A collared shirt matches the crowd.",
+    "wardrobe_item_id": "top-striped-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Brown leather Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Smart shoes like the crowd's."
+    },
+    {
+     "title": "Navy wool overcoat",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "It feels like -6°C at 02:00."
+    }
+   ],
+   "weather": {
+    "summary": "Cold: feels like -6°C at 02:00.",
+    "bring": "A warm coat."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "The venue photos look like summer: used for style and formality only, not for warmth.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo."
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 62 not above band 50-74 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "evidence mentions one of ('summer',)",
+    true
+   ],
+   [
+    "no item is a summer piece",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ }
+]

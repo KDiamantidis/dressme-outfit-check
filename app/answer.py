@@ -3,7 +3,8 @@
 The model writes the answer; this module makes sure it follows the facts:
 - exactly one main change, with at most one wardrobe item (a second change moves to the alternatives)
 - alternatives never repeat the main change or each other, and use real wardrobe ids
-- the score stays in a band set by the formality gap (outfit vs this venue's crowd)
+- the score never goes above the band set by the formality gap (outfit vs this venue's crowd), and only a
+  little below it
 - confidence never goes above what the evidence supports
 - weather text and fit notes never claim more than the research found
 - evidence always starts with lines built from the research facts (with numbers)
@@ -23,7 +24,10 @@ Confidence = Literal["high", "medium", "low"]
 CONF_ORDER = {"low": 0, "medium": 1, "high": 2}
 MAX_ALTERNATIVES = 3
 MAX_REASONS = 4
-SCORE_MARGIN = 5  # how far the model may go outside the band
+# The top of the band is a hard limit (never praise an outfit two steps under the crowd). The model may go
+# up to LOW_SLACK below the band for a clear reason other than formality (summer pieces on a cold night,
+# a dress code, colors), so the bottom is softer.
+LOW_SLACK = 15
 
 
 # ---- schemas (also sent to Gemini as the response schema) ---------------------------
@@ -48,8 +52,8 @@ class WeatherBlock(BaseModel):
 
 class FinalAnswer(BaseModel):
     verdict: str = Field(description="Short headline, e.g. 'Good fit — just add a coat'")
-    fit_score: int = Field(description="0-100: how well the outfit fits this venue's crowd. Stay inside "
-                           "score_guide.expected_score_range when it is given")
+    fit_score: int = Field(description="0-100: how well the outfit fits this venue's crowd. Never above "
+                           "score_guide.expected_score_range; below it only for a clear non-formality reason")
     reasons: list[str] = Field(description="2-4 short reasons for the score")
     main_change: MainChange
     alternatives: list[Alternative] = Field(description="2-3 options using the user's wardrobe")
@@ -232,7 +236,7 @@ def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str]) -> li
     guide = facts.get("score_guide")
     if guide:
         lo, hi = guide["expected_score_range"]
-        bounded = max(lo - SCORE_MARGIN, min(hi + SCORE_MARGIN, score))
+        bounded = max(lo - LOW_SLACK, min(hi, score))
         if bounded != score:
             changed.append(f"score {score} moved to {bounded} (formality band {lo}-{hi})")
             score = bounded

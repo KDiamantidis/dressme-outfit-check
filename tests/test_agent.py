@@ -149,8 +149,8 @@ def test_research_in_parallel_then_one_main_call(monkeypatch):
     assert events[-1]["type"] == "result"
 
     a = payload["answer"]
-    # 150 is clamped, then kept in the formality band: outfit 1/5 vs crowd 2/5 -> 50-74 (+5 margin)
-    assert a["fit_score"] == 79
+    # 150 is clamped, then capped at the top of the formality band: outfit 1/5 vs crowd 2/5 -> 50-74
+    assert a["fit_score"] == 74
     assert payload["score_guide"]["expected_score_range"] == [50, 74]
     assert a["confidence"] == "high"
     assert a["alternatives"][0]["wardrobe_item_ids"] == ["shoes-black-boots"]  # unknown id dropped

@@ -37,8 +37,10 @@ say in the evidence that the photos look like summer and were used for style onl
 
 Score (fit_score, 0-100) = how well the outfit matches THIS crowd's formality and style. Weather does not
 change the score (it goes into the weather block and the changes).
-- score_guide gives the formality gap and an expected_score_range. Stay inside that range; use the top of
-  it when colors, shoes and style also match the crowd, the bottom when they do not.
+- score_guide gives the formality gap and an expected_score_range. Never go above that range. Use the top
+  of it when colors, shoes and style also match the crowd, the bottom when they do not. Go below it only
+  for a clear reason other than formality (summer pieces on a winter night, a dress code in reviews) and
+  say that reason.
 - Rough meaning: 85+ fits right in; 70-84 fits, small tweaks; 50-69 noticeably off; below 50 clearly out
   of place (likely stopped at the door if the venue has a dress code).
 - A dress code or door policy in reviews beats the photos.
@@ -67,7 +69,7 @@ Style guide (general taste rules):
 FINAL_NUDGE = (
     "Now give the final answer as JSON. Use only wardrobe ids from the search results. "
     "main_change must be exactly ONE change with ONE linked wardrobe item; put every other idea in "
-    "alternatives (2-3). Keep fit_score inside score_guide.expected_score_range. Put concrete numbers in evidence."
+    "alternatives (2-3). Never put fit_score above score_guide.expected_score_range. Put concrete numbers in evidence."
 )
 FOLLOWUP_NUDGE = (
     "Answer my last question as JSON. Use only wardrobe ids from search results. "
