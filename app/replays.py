@@ -1,0 +1,116 @@
+"""Demo replay: plays back recorded REAL checks with their real timing, with no Gemini calls.
+
+This protects a live demo when the AI quota runs out. The page labels every replay clearly
+("Demo replay — recorded real run"), so it is never presented as a live answer.
+
+A replay file (data/replays/<id>.json) is written by scripts/record_replay.py:
+    {"id", "title", "recorded_at", "request": {...form...},
+     "events": [{"t": ms since start, "event": {...SSE event...}}],
+     "chat": [{"question": str, "events": [{"t", "event"}]}]}
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+import time
+from functools import lru_cache
+from typing import Iterator
+
+from app.config import DATA_DIR
+
+log = logging.getLogger(__name__)
+
+REPLAY_DIR = DATA_DIR / "replays"
+MAX_GAP_MS = 4000  # never wait longer than this between two events
+SESSION_PREFIX = "demo:"
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+@lru_cache(maxsize=1)
+def _load_all(_mtime_key: float) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for path in sorted(REPLAY_DIR.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            out[data["id"]] = data
+        except (OSError, ValueError, KeyError) as exc:
+            log.warning("bad replay file %s: %s", path.name, exc)
+    return out
+
+
+def all_replays() -> dict[str, dict]:
+    """All replays by id (re-read when a file changes)."""
+    mtimes = [p.stat().st_mtime for p in REPLAY_DIR.glob("*.json")] if REPLAY_DIR.exists() else []
+    return _load_all(max(mtimes, default=0.0) + len(mtimes))
+
+
+def summary(r: dict) -> dict:
+    """What the page needs to list a replay and fill the form."""
+    return {"id": r["id"], "title": r.get("title", r["id"]), "recorded_at": r.get("recorded_at", ""),
+            "request": r.get("request", {}), "questions": [c["question"] for c in r.get("chat", [])],
+            "order": r.get("order", 99)}
+
+
+def find(replay_id: str | None = None, venue: str | None = None, wardrobe: str | None = None) -> dict | None:
+    """A replay by id, else the best match for a venue name (and wardrobe)."""
+    replays = all_replays()
+    if replay_id and replay_id in replays:
+        return replays[replay_id]
+    if venue:
+        v = _slug(venue)
+        matches = [r for r in replays.values() if v and v in _slug(r.get("request", {}).get("venue", ""))]
+        matches.sort(key=lambda r: r.get("request", {}).get("wardrobe") != wardrobe)
+        if matches:
+            return matches[0]
+    return None
+
+
+def play(events: list[dict], *, speed: float = 1.0, sleep=None) -> Iterator[dict]:
+    """Yield recorded events with their recorded timing (gaps capped at MAX_GAP_MS)."""
+    sleep = sleep or time.sleep
+    last = 0
+    for item in events:
+        t = int(item.get("t", last))
+        gap = min(max(0, t - last), MAX_GAP_MS) / 1000 / max(speed, 0.01)
+        if gap:
+            sleep(gap)
+        last = t
+        yield _mark(item["event"])
+
+
+def _mark(event: dict) -> dict:
+    """Label results as a replay so the page can say so."""
+    event = json.loads(json.dumps(event))  # copy
+    if event.get("type") == "result":
+        event["data"]["replay"] = True
+    if event.get("type") == "reply":
+        event["data"]["replay"] = True
+    return event
+
+
+def check_events(r: dict) -> list[dict]:
+    """The recorded check, with the session id pointing back to this replay."""
+    events = []
+    for item in r.get("events", []):
+        ev = item["event"]
+        if ev.get("type") in ("start", "done"):
+            continue  # the server adds its own
+        if ev.get("type") == "result":
+            ev = {**ev, "data": {**ev["data"], "session_id": SESSION_PREFIX + r["id"]}}
+        events.append({"t": item.get("t", 0), "event": ev})
+    return events
+
+
+def chat_events(r: dict, question: str) -> list[dict] | None:
+    """The recorded answer to this question (case and spacing ignored), or None."""
+    q = " ".join(question.lower().split()).strip(" ?!.")
+    for c in r.get("chat", []):
+        if " ".join(c["question"].lower().split()).strip(" ?!.") == q:
+            return [x for x in c["events"] if x["event"].get("type") not in ("start", "done")]
+    return None
+

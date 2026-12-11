@@ -1,0 +1,107 @@
+"""Record a REAL check (and follow-up questions) for the demo replay (?demo=1). Costs real Gemini calls.
+
+    python scripts/record_replay.py "Work-Work" "Trondheim" --text "black jeans, white sneakers, grey hoodie" \\
+        --wardrobe men --ask "What if I wear the black leather boots?" --id work-work-men --title "Work-Work, Trondheim"
+
+Writes data/replays/<id>.json with every event and its real time, plus the follow-up answers.
+Every Gemini call is logged to evals/results/real_calls.log.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app import agent  # noqa: E402
+from app.images import to_jpeg  # noqa: E402
+from app.replays import REPLAY_DIR  # noqa: E402
+from app.validation import validate_check  # noqa: E402
+
+CALL_LOG = ROOT / "evals" / "results" / "real_calls.log"
+
+
+def oslo_now() -> datetime:
+    return datetime.now(timezone.utc) + timedelta(hours=1)  # CET (December)
+
+
+def recorder():
+    t0 = time.perf_counter()
+    events: list[dict] = [{"t": 0, "event": {"type": "start"}}]
+
+    def emit(e: dict) -> None:
+        events.append({"t": int((time.perf_counter() - t0) * 1000), "event": json.loads(json.dumps(e, default=str))})
+        if e["type"] == "step":
+            print(f"[{events[-1]['t'] / 1000:5.1f}s] {'  ✓ ' if e.get('done') else '… '}{e['text']}")
+    return events, emit
+
+
+def log_calls(what: str, payload: dict) -> None:
+    CALL_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with CALL_LOG.open("a", encoding="utf-8") as f:
+        c = payload.get("llm_calls", {})
+        f.write(f"{oslo_now():%Y-%m-%d %H:%M} {what} main={c.get('main')} fast={c.get('fast')} "
+                f"models={c.get('models')} {payload.get('timing', {}).get('total_ms', 0) / 1000:.1f}s\n")
+
+
+def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("venue")
+    ap.add_argument("city")
+    ap.add_argument("--id", required=True)
+    ap.add_argument("--title", required=True)
+    ap.add_argument("--order", type=int, default=50, help="Position in the demo list (lower first)")
+    ap.add_argument("--date", default=(oslo_now()).date().isoformat())
+    ap.add_argument("--start", default="23:00")
+    ap.add_argument("--end", default="03:00")
+    ap.add_argument("--text", default="")
+    ap.add_argument("--photo", help="Outfit photo (worn or flat lay)")
+    ap.add_argument("--wardrobe", default="men", choices=["men", "women"])
+    ap.add_argument("--ask", action="append", default=[], help="Follow-up question (repeatable)")
+    args = ap.parse_args()
+
+    form = validate_check(args.venue, args.city, args.date, args.start, args.end, args.text)
+    img = to_jpeg(Path(args.photo).read_bytes()) if args.photo else None
+    session = agent.new_session(agent.CheckRequest(
+        form.venue, form.city, form.date, form.start, form.end, form.outfit_text, img,
+        wardrobe=args.wardrobe, notes=list(form.notes)))
+
+    events, emit = recorder()
+    payload = agent.run_check(session, emit)
+    log_calls(f"replay {args.id} check", payload)
+    a = payload["answer"]
+    print(f"\n{a['fit_score']} / 100 ({a['confidence']}): {a['verdict']}\n  -> {a['main_change']['change']}")
+
+    chats = []
+    for q in args.ask:
+        chat_events, chat_emit = recorder()
+        out = agent.run_followup(session, q, chat_emit)
+        log_calls(f"replay {args.id} chat", out)
+        chat_events.append({"t": chat_events[-1]["t"] + 1, "event": {"type": "done"}})
+        chats.append({"question": q, "events": chat_events})
+        print(f"\nQ: {q}\nA: {out['reply']}")
+
+    events.append({"t": events[-1]["t"] + 1, "event": {"type": "done"}})
+    REPLAY_DIR.mkdir(parents=True, exist_ok=True)
+    out_path = REPLAY_DIR / f"{args.id}.json"
+    out_path.write_text(json.dumps({
+        "id": args.id, "title": args.title, "order": args.order,
+        "recorded_at": oslo_now().isoformat(timespec="minutes"),
+        "note": "Recorded real run (real Google Maps, Open-Meteo and Gemini calls), with its real timing.",
+        "request": {"venue": form.venue, "city": form.city, "date": form.date, "start": form.start, "end": form.end,
+                    "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(img)},
+        "events": events, "chat": chats,
+    }, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"\nsaved {out_path.relative_to(ROOT)}  ({payload['timing']['total_ms'] / 1000:.1f}s, calls {payload['llm_calls']})")
+
+
+if __name__ == "__main__":
+    main()

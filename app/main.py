@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app import __doc__ as app_description
-from app import agent, db
+from app import agent, db, replays
 from app.config import DATA_DIR, STATIC_DIR, get_settings
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
@@ -57,6 +57,7 @@ def health() -> dict:
             "places_key_set": bool(s.google_places_api_key),
             "max_requests_per_ip_per_day": s.max_requests_per_ip_per_day,
         },
+        "demo_replays": len(replays.all_replays()),
     }
 
 
@@ -247,6 +248,52 @@ def chat(body: ChatIn):
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
+
+
+# ---- demo replay (recorded real runs, no Gemini calls) -------------------------------------
+
+def stream_replay(events: list[dict]) -> Iterator[str]:
+    """Recorded events as SSE, with the recorded timing."""
+    yield sse({"type": "start", "replay": True})
+    for event in replays.play(events):
+        yield sse(event)
+    yield sse({"type": "done"})
+
+
+@app.get("/api/demo/replays")
+def demo_replays() -> dict:
+    """Recorded real checks that the page can play back (?demo=1)."""
+    items = sorted((replays.summary(r) for r in replays.all_replays().values()), key=lambda x: (x["order"], x["title"]))
+    return {"replays": items}
+
+
+@app.post("/api/demo/check")
+def demo_check(replay: str = Form(""), venue: str = Form(""), wardrobe: str = Form("")):
+    """Play back a recorded real check: by id, or the best match for the venue typed."""
+    r = replays.find(replay or None, venue or None, wardrobe or None)
+    if r is None:
+        names = ", ".join(sorted({x["request"].get("venue", "") for x in map(replays.summary, replays.all_replays().values())}))
+        return bad_request(f"There is no recorded demo for this venue. Recorded demos: {names or 'none yet'}.", 404, "demo")
+    return StreamingResponse(stream_replay(replays.check_events(r)), media_type="text/event-stream", headers=SSE_HEADERS)
+
+
+class DemoChatIn(BaseModel):
+    session_id: str = Field(max_length=80)
+    message: str = Field(max_length=4000)
+
+
+@app.post("/api/demo/chat")
+def demo_chat(body: DemoChatIn):
+    """Recorded answer to one of the recorded follow-up questions (no live AI in demo replay)."""
+    r = replays.find(body.session_id.removeprefix(replays.SESSION_PREFIX))
+    events = replays.chat_events(r, body.message) if r else None
+    if events is None:
+        asked = [c["question"] for c in (r or {}).get("chat", [])]
+        hint = f' Try: "{asked[0]}"' if asked else ""
+        events = [{"t": 300, "event": {"type": "reply", "data": {
+            "reply": "This is a demo replay, so only the recorded follow-up questions have answers." + hint,
+            "updated_fit_score": None, "items": {}, "demo_hint": True}}}]
+    return StreamingResponse(stream_replay(events), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 @app.get("/", include_in_schema=False)
