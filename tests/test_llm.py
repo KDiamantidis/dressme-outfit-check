@@ -167,3 +167,38 @@ def test_thinking_level_per_model(monkeypatch):
     monkeypatch.delenv("GEMINI_THINKING_LEVEL_FAST")
     config.get_settings.cache_clear()
     assert llm.thinking_config("fast").thinking_level == "LOW"  # defaults to the main level
+
+
+def test_model_that_keeps_failing_falls_back_to_the_next(monkeypatch):
+    use_chains(monkeypatch, main="m1,m2")
+
+    def behaviour(n, cfg):
+        if n <= 2:
+            raise api_error(503, "overloaded")
+        return ok_response()
+
+    models = install(monkeypatch, behaviour)
+    llm.generate(["hi"], types.GenerateContentConfig())
+    assert [c["model"] for c in models.calls] == ["m1", "m1", "m2"]
+
+
+def test_last_model_failing_is_an_outside_error_not_quota(monkeypatch):
+    from app.http import ExternalError
+
+    use_chains(monkeypatch, main="m1")
+
+    def behaviour(n, cfg):
+        raise TimeoutError("read timeout")
+
+    install(monkeypatch, behaviour)
+    with pytest.raises(ExternalError) as info:
+        llm.generate(["hi"], types.GenerateContentConfig())
+    assert not isinstance(info.value, QuotaError)
+
+
+def test_every_call_has_a_time_limit(monkeypatch):
+    use_chains(monkeypatch, main="m1", fast="f1")
+    models = install(monkeypatch, ok_response)
+    llm.generate(["hi"], types.GenerateContentConfig(), model="main")
+    llm.generate(["hi"], types.GenerateContentConfig(), model="fast")
+    assert [c["config"].http_options.timeout for c in models.calls] == [60_000, 45_000]

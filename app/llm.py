@@ -35,6 +35,9 @@ logging.getLogger("google_genai.types").setLevel(logging.ERROR)
 T = TypeVar("T", bound=BaseModel)
 Kind = Literal["main", "fast"]
 
+# Per-call time limits (ms). One check makes 1-3 calls, so a stuck call must not hang the page for minutes.
+TIMEOUT_MS = {"fast": 45_000, "main": 60_000}
+
 _client: genai.Client | None = None
 _no_thinking: set[str] = set()  # models that rejected thinking_config (remembered per process)
 
@@ -176,13 +179,16 @@ def generate(
     config: types.GenerateContentConfig,
     *,
     model: Kind = "main",
-    retries: int = 2,
+    retries: int = 1,
     chain: list[str] | None = None,
 ) -> types.GenerateContentResponse:
     """Call Gemini. Walks the model chain: a 429 marks the model exhausted and moves to the next.
 
-    Other temporary errors (5xx, network) are retried on the same model. Logs the time of each call.
+    Other temporary errors (5xx, network, timeout) are retried once on the same model, then the next
+    model in the chain is tried. Every call has a time limit (TIMEOUT_MS). Logs the time of each call.
     """
+    if config.http_options is None:
+        config = config.model_copy(update={"http_options": types.HttpOptions(timeout=TIMEOUT_MS[model])})
     chain = chain or model_chain(model)
     skip = exhausted_models()
     candidates = [m for m in chain if m not in skip]
@@ -224,16 +230,24 @@ def generate(
                     _no_thinking.add(name)
                     cfg = cfg.model_copy(update={"thinking_config": None})
                     continue
-                if code not in (500, 503, 504) or attempt >= retries:
+                if code not in (500, 502, 503, 504):
+                    raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
+                if attempt >= retries:
+                    if i + 1 < len(candidates):
+                        break  # this model keeps failing: try the next one
                     raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
             except Exception as exc:  # network / timeout
                 last = exc
                 if attempt >= retries:
+                    if i + 1 < len(candidates):
+                        break
                     raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
             log.info("retrying gemini %s (attempt %d): %s", name, attempt + 1, str(last)[:200])
             time.sleep(1.5 * (2**attempt))
             attempt += 1
-    raise QuotaError(f"Gemini quota used up for all models ({', '.join(candidates)}): {last}")
+    if isinstance(last, errors.APIError) and getattr(last, "code", None) == 429:
+        raise QuotaError(f"Gemini quota used up for all models ({', '.join(candidates)}): {last}")
+    raise ExternalError(f"Gemini failed on all models ({', '.join(candidates)}): {last}")
 
 
 def generate_structured(

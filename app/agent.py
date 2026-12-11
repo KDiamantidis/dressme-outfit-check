@@ -23,11 +23,22 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
 
 from google.genai import types
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from app import llm
-from app.config import ROOT_DIR
+from app.answer import (  # noqa: F401 - re-exported for callers and tests
+    Alternative,
+    FinalAnswer,
+    FollowUpAnswer,
+    MainChange,
+    WeatherBlock,
+    clean_answer,
+    evidence_confidence,
+    score_guide,
+)
+from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
+from app.prompts import FINAL_NUDGE, FOLLOWUP_NUDGE, system_prompt  # noqa: F401 - re-exported
 from app.tools import baseline as baseline_mod
 from app.tools import outfit as outfit_mod
 from app.tools import venue as venue_mod
@@ -47,44 +58,6 @@ MAX_SESSIONS = 300
 Emit = Callable[[dict], None]
 
 
-# ---- answer schemas -------------------------------------------------------------
-
-class MainChange(BaseModel):
-    change: str = Field(description="Exactly ONE change about ONE item, e.g. 'Swap the white sneakers for your black "
-                        "Chelsea boots'. Never two changes; other ideas go in alternatives")
-    why: str
-    wardrobe_item_id: str = Field(description="Id of the ONE wardrobe item this change uses, or empty string if none")
-
-
-class Alternative(BaseModel):
-    title: str
-    wardrobe_item_ids: list[str] = Field(description="Ids from the wardrobe search results only")
-    why: str
-
-
-class WeatherBlock(BaseModel):
-    summary: str = Field(description="e.g. '-6°C, feels like -11°C at 03:00, dry'")
-    bring: str
-
-
-class FinalAnswer(BaseModel):
-    verdict: str = Field(description="Short headline, e.g. 'Good fit — just add a coat'")
-    fit_score: int = Field(description="0-100: how well the outfit fits this venue's crowd")
-    reasons: list[str] = Field(description="2-4 short reasons for the score")
-    main_change: MainChange
-    alternatives: list[Alternative] = Field(description="2-3 options using the user's wardrobe")
-    weather: WeatherBlock
-    fit_notes: str = Field(description="Fit/proportion notes if the photo shows the outfit worn; else empty")
-    evidence: list[str] = Field(description="What this is based on, with numbers, e.g. '1 of 10 venue photos showed guests'")
-    confidence: Literal["high", "medium", "low"]
-
-
-class FollowUpAnswer(BaseModel):
-    reply: str = Field(description="Plain, short answer (2-5 sentences). Name items in words, never by id")
-    updated_fit_score: int = Field(description="New 0-100 score if the user's change affects it, else -1")
-    wardrobe_item_ids: list[str] = Field(description="Wardrobe items mentioned in the reply")
-
-
 # ---- session ----------------------------------------------------------------------
 
 @dataclass
@@ -97,6 +70,7 @@ class CheckRequest:
     outfit_text: str = ""
     image_jpeg: bytes | None = None
     wardrobe: str = wardrobe_mod.DEFAULT_WARDROBE  # "men", "women" or "mine"
+    notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
 
 
 @dataclass
@@ -111,6 +85,7 @@ class Session:
     timings: list[dict] = field(default_factory=list)
     created: float = field(default_factory=time.time)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    quota_hits: list[str] = field(default_factory=list)  # tools that failed because Gemini was out of quota
 
 
 _sessions: dict[str, Session] = {}
@@ -137,56 +112,6 @@ def get_session(session_id: str) -> Session | None:
     if s and time.time() - s.created > SESSION_TTL_SECONDS:
         return None
     return s
-
-
-# ---- prompts ------------------------------------------------------------------------
-
-def _style_guide() -> str:
-    try:
-        return (ROOT_DIR / "style_guide.md").read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return ""
-
-
-SYSTEM_TEMPLATE = """You are dressme, a friendly, honest stylist agent. You help one person decide what to wear
-at a specific venue at a specific time. Use simple English.
-
-The key idea: style norms change by country and by venue. Do NOT guess from stereotypes about a country.
-Judge against what THIS venue's crowd wears, from the venue style profile (learned from the venue's own
-photos and reviews). If the profile is missing or has needs_baseline=true, use the baseline_style result
-and say that confidence is low.
-
-You get the research already done (venue, crowd profile, weather for the exact hours, the user's outfit).
-The wardrobe is already searched for the usual gaps (wardrobe_options: outer layer if cold, shoes and
-the top or bottom at the crowd's formality). Normally answer right away with the final JSON.
-Only call search_wardrobe if you need a different kind of item, and baseline_style only if it is missing
-and you really need it.
-
-Seasons: venue photos have no dates. Take formality and style from the venue profile only. Warmth comes
-ONLY from the weather research. Never suggest seasonal pieces because they appear in photos (shorts,
-sandals, summer dresses outdoors). If the profile's photo_season is "summer" while the night is cold,
-say in the evidence that the photos look like summer and were used for style only.
-
-Rules:
-- Only talk about clothes. Never describe or judge the person's body, face, age, gender or identity.
-- Only recommend wardrobe items that appeared in search_wardrobe results, using their exact ids.
-- Ids are only for the id fields. In all text the user reads, name items in plain words ("your black
-  Chelsea boots"), never by id.
-- main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect).
-  Never combine two changes in it ("add a coat and swap the shoes" is two). Put other ideas in alternatives.
-- Alternatives are 2-3 OTHER options: each uses different wardrobe items than the main change.
-- Start the reasons with how the outfit compares to what THIS venue's crowd wears.
-- Be specific and honest. Base the score on the crowd profile, the outfit and the weather.
-- Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise or when using baseline_style.
-- If a research step failed, say what is missing in the evidence.
-
-Style guide (general taste rules):
-{style_guide}
-"""
-
-
-def system_prompt() -> str:
-    return SYSTEM_TEMPLATE.format(style_guide=_style_guide())
 
 
 # ---- tool declarations (only what the agent may still call) ----------------------
@@ -261,10 +186,16 @@ def run_tool(session: Session, name: str, args: dict, emit: Emit) -> dict:
     except venue_mod.VenueNotFound as exc:
         step("Could not find this venue on Google Maps — I will use general knowledge.", done=True, warn=True)
         return {"error": str(exc)}
-    except (ExternalError, outfit_mod.NoOutfit, ValueError, KeyError, TypeError) as exc:
-        log.warning("tool %s failed: %s", name, exc)
+    except QuotaError as exc:
+        log.warning("tool %s: gemini out of quota: %s", name, exc)
+        with _count_lock:
+            session.quota_hits.append(name)
+        step(f"The AI is at its usage limit, so I skipped this step ({name.replace('_', ' ')}).", done=True, warn=True)
+        return {"error": f"{name} failed: AI usage limit reached"}
+    except Exception as exc:  # one failed step must never crash the whole check
+        log.warning("tool %s failed: %s: %s", name, type(exc).__name__, exc)
         step(f"Could not finish this step ({name.replace('_', ' ')}). I will continue without it.", done=True, warn=True)
-        return {"error": f"{name} failed: {exc}"}
+        return {"error": f"{name} failed: {type(exc).__name__}"}
     finally:
         took = ms()
         with _count_lock:
@@ -281,7 +212,15 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
             "types": v.types[:4], "primary_type": v.primary_type, "lat": v.lat, "lng": v.lng,
         }
         step(f"Found {v.name} — {v.address or req.city}", done=True)
-        return v.for_agent()
+        mismatch = _city_mismatch(v, req.city)
+        if mismatch:
+            session.facts["venue_mismatch"] = mismatch
+            step(f"Heads up: this place is about {mismatch['km']:.0f} km from {req.city}. "
+                 "If it is not the right one, check the venue name.", done=True, warn=True)
+        out = v.for_agent()
+        if mismatch:
+            out["warning"] = f"The best match is {mismatch['km']:.0f} km from {req.city}: it may be the wrong place."
+        return out
 
     if name == "build_venue_style_profile":
         vname = session.facts.get("venue", {}).get("name", "the venue")
@@ -355,6 +294,24 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
     return {"error": f"Unknown tool {name}"}
 
 
+CITY_RADIUS_KM = 60
+
+
+def _city_mismatch(v: venue_mod.Venue, city: str) -> dict | None:
+    """If the place found is far from the city the user typed, say how far (None = looks right or unknown)."""
+    if venue_mod.address_mentions(v.address, city):
+        return None
+    try:
+        loc = weather_mod.geocode_city(city)
+    except Exception as exc:  # the check is a nice-to-have; never block on it
+        log.info("city check skipped: %s", exc)
+        return None
+    if not loc or (v.lat == 0 and v.lng == 0):
+        return None
+    km = venue_mod.distance_km(v.lat, v.lng, loc[0], loc[1])
+    return {"km": round(km), "city": city, "address": v.address} if km > CITY_RADIUS_KM else None
+
+
 # ---- phase 1: research in parallel ----------------------------------------------
 
 def research(session: Session, emit: Emit) -> dict:
@@ -390,13 +347,35 @@ async def _research(session: Session, emit: Emit) -> dict:
         out["baseline_style"] = await tool("baseline_style", {"city": req.city, "venue_type": venue_type})
 
     out["outfit"] = await outfit_task
+    _check_research(session)
 
     # Search the wardrobe for the usual gaps now (no LLM), so the agent can answer in ONE call.
     facts = session.facts
     crowd = (facts.get("profile") or {}).get("crowd") or (facts.get("baseline") or {}).get("crowd") or {}
+    guide = score_guide(facts.get("outfit"), crowd)
+    if guide:
+        facts["score_guide"] = out["score_guide"] = guide
     needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"))
     out["wardrobe_options"] = await tool("search_wardrobe", {"needs": [n.model_dump(exclude_defaults=True) for n in needs]})
     return out
+
+
+def _check_research(session: Session) -> None:
+    """Stop early (with a clear message) when the answer would be hollow."""
+    facts, req = session.facts, session.request
+    outfit = facts.get("outfit")
+    if not outfit or not outfit.get("garments"):
+        if "analyze_outfit" in session.quota_hits:
+            raise QuotaError("fast model out of quota: no outfit analysis")
+        if not req.outfit_text:
+            raise UserFacingError(
+                "I could not see the clothes in your photo. Please try a clearer photo of the outfit "
+                "(worn, or laid out flat), or describe it in words."
+            )
+        facts.pop("outfit", None)  # the model reads the user's own words instead
+    has_crowd = bool((facts.get("profile") or {}).get("crowd") or facts.get("baseline"))
+    if not has_crowd and session.quota_hits:
+        raise QuotaError("fast model out of quota: no crowd style")
 
 
 def _weather_by_city(session: Session, start: str, end: str, emit: Emit) -> dict:
@@ -462,7 +441,7 @@ def _reason_once(
     max_calls: int,
     tool_budget: int,
     nudge: str,
-) -> tuple[BaseModel, list[types.Content]]:
+) -> BaseModel:
     """Main-model loop from `base`. Each call may run tools or answer; the last allowed call must answer.
 
     The first call may use any model in the chain. After that the conversation holds that model's
@@ -505,7 +484,7 @@ def _reason_once(
 
         answer = _parse(resp, schema)
         if answer is not None:
-            return answer, contents
+            return answer
         log.warning("main model gave no valid answer on call %d; forcing a final answer", call_no)
         if force:
             break
@@ -529,47 +508,28 @@ def _reason(
     thinking data, so any model can take over.
     """
     try:
-        answer, _ = _reason_once(base, session, emit, schema, tools,
-                                 max_calls=max_calls, tool_budget=tool_budget, nudge=nudge)
-        return answer
+        return _reason_once(base, session, emit, schema, tools,
+                            max_calls=max_calls, tool_budget=tool_budget, nudge=nudge)
     except _ModelSwitch as switch:
         log.warning("main model %s ran out of quota mid-check; restarting the reasoning on the next model", switch)
         emit({"type": "step", "text": "Switching to a backup AI model…"})
         remaining = max(0, MAX_TOOL_CALLS + MAX_FOLLOWUP_TOOL_CALLS - session.tool_calls)
-        answer, _ = _reason_once(base, session, emit, schema, tools,
-                                 max_calls=max_calls, tool_budget=min(tool_budget, remaining), nudge=nudge)
-        return answer
-
-
-FINAL_NUDGE = (
-    "Now give the final answer as JSON. Use only wardrobe ids from the search results. "
-    "main_change must be exactly ONE change with ONE linked wardrobe item; put every other idea in "
-    "alternatives (2-3). Put concrete numbers in evidence."
-)
-FOLLOWUP_NUDGE = (
-    "Answer my last question as JSON. Use only wardrobe ids from search results. "
-    "Set updated_fit_score to -1 if the score does not change."
-)
-
-_CONF_ORDER = {"low": 0, "medium": 1, "high": 2}
+        return _reason_once(base, session, emit, schema, tools,
+                            max_calls=max_calls, tool_budget=min(tool_budget, remaining), nudge=nudge)
 
 
 def user_brief(req: CheckRequest, findings: dict) -> str:
+    """The one message the main model gets: the request, the user's own words and all research."""
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
+    own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
+    notes = "".join(f"Note: {n}\n" for n in req.notes)
     return (
         f"Venue: {req.venue}\nCity: {req.city}\n"
-        f"Time (venue local time): start {start}, end {end}\n\n"
+        f"Time (venue local time): start {start}, end {end}\n{own_words}{notes}\n"
         "Research already done (JSON):\n"
         f"{json.dumps(_jsonable(findings), ensure_ascii=False)}\n\n"
         "Judge my outfit for this place and time. Search my wardrobe if a change would help, then answer."
     )
-
-
-def _evidence_confidence(facts: dict) -> str:
-    p = facts.get("profile")
-    if not p or facts.get("baseline") or "venue" not in facts:
-        return "low"
-    return style_mod.confidence_for(p.get("photos_with_people", 0))
 
 
 def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dict) -> dict:
@@ -577,27 +537,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     facts = session.facts
     hits: dict = facts.get("wardrobe_hits", {})
     all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
-
-    # Never show ids that do not exist; cap confidence by the evidence we really have.
-    if answer.main_change.wardrobe_item_id not in all_items:
-        answer.main_change.wardrobe_item_id = ""
-    main_id = answer.main_change.wardrobe_item_id
-    cleaned = []
-    for alt in answer.alternatives:
-        had_items = bool(alt.wardrobe_item_ids)
-        alt.wardrobe_item_ids = [i for i in alt.wardrobe_item_ids if i in all_items and i != main_id]
-        if had_items and not alt.wardrobe_item_ids:
-            continue  # it only repeated the main change (or used unknown ids)
-        cleaned.append(alt)
-    answer.alternatives = cleaned[:3]
-    answer.fit_score = max(0, min(100, answer.fit_score))
-    cap = _evidence_confidence(facts)
-    if _CONF_ORDER[answer.confidence] > _CONF_ORDER[cap]:
-        answer.confidence = cap  # type: ignore[assignment]
-
-    profile = facts.get("profile") or {}
-    if profile.get("photo_season") == "summer" and not any("summer" in e.lower() for e in answer.evidence):
-        answer.evidence.append("The venue photos look like summer: used for style and formality only, not for warmth.")
+    adjustments = clean_answer(answer, facts, set(all_items))
 
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
     used_ids.discard("")
@@ -610,6 +550,10 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         "baseline_used": bool(facts.get("baseline")),
         "weather": facts.get("weather"),
         "outfit": facts.get("outfit"),
+        "venue_mismatch": facts.get("venue_mismatch"),
+        "score_guide": facts.get("score_guide"),
+        "notes": session.request.notes,
+        "adjustments": adjustments,
         "places_used": "venue" in facts,
         "tool_calls": session.tool_calls,
         "timing": {"total_ms": total_ms, "steps": session.timings},
@@ -623,6 +567,8 @@ def run_check(session: Session, emit: Emit) -> dict:
     t0 = time.perf_counter()
     usage = llm.start_usage()
     req = session.request
+    for note in req.notes:
+        emit({"type": "step", "text": note, "done": True, "warn": True})
 
     findings = research(session, emit)
     session.request.image_jpeg = None  # do not keep the photo longer than needed
@@ -636,7 +582,8 @@ def run_check(session: Session, emit: Emit) -> dict:
         tool_budget=max(0, MAX_TOOL_CALLS - session.tool_calls),
         nudge=FINAL_NUDGE,
     )
-    assert isinstance(answer, FinalAnswer)
+    if not isinstance(answer, FinalAnswer):
+        raise ExternalError("The stylist gave an answer in the wrong format.")
     session.final = answer
     # The chat history is kept as plain text, so any model can continue it (no thinking data).
     session.contents = [_text("user", brief), _text("model", answer.model_dump_json())]
@@ -662,7 +609,8 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
         session.contents + [question], session, emit, FollowUpAnswer, FOLLOWUP_TOOLS,
         max_calls=MAX_FOLLOWUP_MAIN_CALLS, tool_budget=MAX_FOLLOWUP_TOOL_CALLS, nudge=FOLLOWUP_NUDGE,
     )
-    assert isinstance(ans, FollowUpAnswer)
+    if not isinstance(ans, FollowUpAnswer):
+        raise ExternalError("The stylist gave an answer in the wrong format.")
     session.contents += [question, _text("model", ans.model_dump_json())]
     all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
     ids = [i for i in ans.wardrobe_item_ids if i in all_items]

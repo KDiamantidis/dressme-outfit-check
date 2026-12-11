@@ -38,6 +38,8 @@ class Settings:
     gemini_model_fast_fallbacks: tuple[str, ...]
     google_places_api_key: str
     max_requests_per_ip_per_day: int
+    max_checks_per_day: int
+    trusted_proxy_hops: int
     thinking_level: str
     thinking_level_fast: str
     db_path: Path
@@ -45,6 +47,7 @@ class Settings:
 
 @lru_cache
 def get_settings() -> Settings:
+    """Settings from the environment (cached; tests clear the cache)."""
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "").strip(),
@@ -53,6 +56,10 @@ def get_settings() -> Settings:
         gemini_model_fast_fallbacks=_list_env("GEMINI_MODEL_FAST_FALLBACKS"),
         google_places_api_key=os.getenv("GOOGLE_PLACES_API_KEY", "").strip(),
         max_requests_per_ip_per_day=_int_env("MAX_REQUESTS_PER_IP_PER_DAY", 10),
+        # Cap for ALL visitors together, so a public demo cannot burn the whole Gemini quota.
+        max_checks_per_day=_int_env("MAX_CHECKS_PER_DAY", 300),
+        # Proxies in front of the app that append to X-Forwarded-For (BoxLite: 1). 0 = ignore the header.
+        trusted_proxy_hops=_int_env("TRUSTED_PROXY_HOPS", 1),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),
         thinking_level_fast=os.getenv("GEMINI_THINKING_LEVEL_FAST", os.getenv("GEMINI_THINKING_LEVEL", "low")).strip().upper(),
         db_path=Path(os.getenv("DB_PATH", str(DATA_DIR / "dressme.sqlite3"))),

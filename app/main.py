@@ -2,34 +2,37 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import queue
-import re
 import threading
 import time
-from datetime import date as date_cls
 from typing import Iterator
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import __doc__ as app_description
 from app import agent, db
 from app.config import DATA_DIR, STATIC_DIR, get_settings
+from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
 from app.tools.wardrobe import DEFAULT_WARDROBE, WARDROBE_SETS, load_wardrobe
+from app.validation import MAX_CHAT_CHARS, InputError, clean_text, validate_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# httpx logs every URL at INFO; Place Photo URLs carry the API key, so keep it quiet.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("dressme")
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 MAX_CHAT_TURNS = 10
-TIME_RE = re.compile(r"^\d{2}:\d{2}$")
+GLOBAL_KEY = "__all_visitors__"
 
 app = FastAPI(title="dressme — Outfit Check", description=app_description, version=VERSION)
 
@@ -63,21 +66,35 @@ def wardrobe(set: str = DEFAULT_WARDROBE) -> dict:  # noqa: A002 - query name
     return {"wardrobe": name, "items": [i.model_dump() for i in load_wardrobe(wardrobe=name)]}
 
 
-def client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for", "")
-    if fwd:
-        return fwd.split(",")[0].strip()
+def client_ip(request: Request, hops: int | None = None) -> str:
+    """The visitor's IP for rate limiting.
+
+    The LEFT part of X-Forwarded-For is written by the client and can be faked, so we take the entry
+    added by our own proxy: the `hops`-th from the right (TRUSTED_PROXY_HOPS, 1 behind one proxy).
+    """
+    hops = get_settings().trusted_proxy_hops if hops is None else hops
+    fwd = [x.strip() for x in request.headers.get("x-forwarded-for", "").split(",") if x.strip()]
+    if fwd and hops > 0:
+        return fwd[-min(hops, len(fwd))]
     return request.client.host if request.client else "unknown"
 
 
 def friendly_error(exc: Exception) -> str:
+    """A short message for the page. Never shows internals."""
+    if isinstance(exc, UserFacingError):
+        return str(exc)
     if isinstance(exc, LLMConfigError):
         return "The stylist is not set up yet (missing AI key or model)."
     if isinstance(exc, QuotaError):
-        return "The stylist is very busy right now (AI usage limit reached). Please try again later."
+        return "The stylist has reached its AI usage limit for now. Please try again later, or watch a recorded demo."
     if isinstance(exc, ExternalError):
         return "An outside service did not answer in time. Please try again in a minute."
     return "Something went wrong on our side. Please try again."
+
+
+def error_code(exc: Exception) -> str:
+    """Lets the page show the right state: 'quota' offers the demo replay."""
+    return "quota" if isinstance(exc, QuotaError) else "error"
 
 
 def sse(event: dict) -> str:
@@ -101,7 +118,7 @@ def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = N
         except Exception as exc:  # report, never crash the stream
             log.exception("%s failed", kind)
             outcome, detail = "error", f"{type(exc).__name__}: {exc}"
-            q.put({"type": "error", "text": friendly_error(exc)})
+            q.put({"type": "error", "text": friendly_error(exc), "code": error_code(exc)})
         finally:
             db.log_request(
                 kind,
@@ -131,8 +148,8 @@ def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = N
 SSE_HEADERS = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
 
 
-def bad_request(msg: str, status: int = 400) -> JSONResponse:
-    return JSONResponse({"error": msg}, status_code=status)
+def bad_request(msg: str, status: int = 400, code: str = "input") -> JSONResponse:
+    return JSONResponse({"error": msg, "code": code}, status_code=status)
 
 
 @app.post("/api/check")
@@ -147,54 +164,58 @@ async def check(
     wardrobe: str = Form(DEFAULT_WARDROBE),
     photo: UploadFile | None = File(None),
 ):
-    venue, city, outfit_text = venue.strip()[:120], city.strip()[:80], outfit_text.strip()[:1000]
-    if not venue or not city:
-        return bad_request("Please give the venue name and the city.")
     try:
-        date_cls.fromisoformat(date)
-    except ValueError:
-        return bad_request("Please give a valid date.")
-    if not TIME_RE.match(start) or not TIME_RE.match(end):
-        return bad_request("Please give start and end times like 23:00.")
+        form = validate_check(venue, city, date, start, end, outfit_text)
+    except InputError as exc:
+        return bad_request(str(exc))
 
     image_jpeg = None
     if photo is not None and photo.filename:
-        if photo.content_type and not photo.content_type.startswith("image/"):
+        if photo.content_type and not photo.content_type.startswith("image/") \
+                and photo.content_type != "application/octet-stream":
             return bad_request("Please upload an image file (JPG or PNG).")
         data = await photo.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             return bad_request("The photo is too big. Please use a photo under 8 MB.", 413)
         try:
-            image_jpeg = to_jpeg(data)
+            image_jpeg = await asyncio.to_thread(to_jpeg, data)  # keep the event loop free
         except BadImage as exc:
             return bad_request(str(exc))
-    if not image_jpeg and not outfit_text:
+    if not image_jpeg and not form.outfit_text:
         return bad_request("Please add a photo of your outfit or describe it.")
 
-    limit = get_settings().max_requests_per_ip_per_day
-    allowed, _used = db.check_and_count(client_ip(request), limit)
+    s = get_settings()
+    allowed, _used = await asyncio.to_thread(db.check_and_count, client_ip(request), s.max_requests_per_ip_per_day)
     if not allowed:
         return bad_request(
-            f"You have used all {limit} outfit checks for today. Please come back tomorrow.", 429
+            f"You have used all {s.max_requests_per_ip_per_day} outfit checks for today. Please come back tomorrow, "
+            "or watch a recorded demo.", 429, "limit",
+        )
+    allowed, _used = await asyncio.to_thread(db.check_and_count, GLOBAL_KEY, s.max_checks_per_day)
+    if not allowed:
+        return bad_request(
+            "dressme has reached today's limit of live checks. Please come back tomorrow, or watch a recorded demo.",
+            429, "quota",
         )
 
     session = agent.new_session(
         agent.CheckRequest(
-            venue=venue, city=city, date=date, start_time=start, end_time=end,
-            outfit_text=outfit_text, image_jpeg=image_jpeg,
+            venue=form.venue, city=form.city, date=form.date, start_time=form.start, end_time=form.end,
+            outfit_text=form.outfit_text, image_jpeg=image_jpeg,
             wardrobe=wardrobe if wardrobe in WARDROBE_SETS else DEFAULT_WARDROBE,
+            notes=list(form.notes),
         )
     )
     return StreamingResponse(
-        stream_job(lambda emit: agent.run_check(session, emit), kind="check", venue=venue, city=city),
+        stream_job(lambda emit: agent.run_check(session, emit), kind="check", venue=form.venue, city=form.city),
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
 
 
 class ChatIn(BaseModel):
-    session_id: str
-    message: str
+    session_id: str = Field(max_length=64)
+    message: str = Field(max_length=4000)
 
 
 @app.post("/api/chat")
@@ -202,7 +223,7 @@ def chat(body: ChatIn):
     session = agent.get_session(body.session_id)
     if session is None or session.final is None:
         return bad_request("This chat has expired. Please run a new outfit check.", 404)
-    msg = body.message.strip()
+    msg = clean_text(body.message, MAX_CHAT_CHARS)
     if not msg:
         return bad_request("Please type a question.")
     if session.chat_turns >= MAX_CHAT_TURNS:

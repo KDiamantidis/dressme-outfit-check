@@ -138,6 +138,8 @@ def build_venue_style_profile(
     say(f"Looking at {len(photos)} venue photos…")
 
     reviews = [r.text for r in venue.reviews if r.text]
+    if venue.photo_names and not photos:
+        log.warning("no venue photo could be downloaded for %s", venue.name)
     if not photos and not reviews:
         return VenueStyleProfile(
             place_id=place_id,
@@ -174,5 +176,9 @@ def build_venue_style_profile(
         confidence=confidence_for(with_people),
         needs_baseline=with_people < MIN_PEOPLE_PHOTOS,
     )
-    db.save_profile(place_id, profile.model_dump())
+    # Do not keep a profile built while Google photos failed: it would hide the venue's crowd for 7 days.
+    if len(photos) * 2 >= len(venue.photo_names[:MAX_PHOTOS]):
+        db.save_profile(place_id, profile.model_dump())
+    else:
+        log.warning("only %d of %d venue photos downloaded; profile not cached", len(photos), len(venue.photo_names))
     return profile

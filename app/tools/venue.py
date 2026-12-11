@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import math
+import threading
+import unicodedata
+
 from pydantic import BaseModel, Field
 
 from app import http
@@ -71,6 +75,35 @@ class VenueNotFound(LookupError):
 
 # Recent lookups, so build_venue_style_profile can reuse photos/reviews without a 2nd API call.
 _recent: dict[str, Venue] = {}
+_recent_lock = threading.Lock()
+MAX_RECENT = 200
+
+
+def _remember(v: Venue) -> None:
+    with _recent_lock:
+        if len(_recent) >= MAX_RECENT:
+            _recent.pop(next(iter(_recent)))  # oldest first (dicts keep insertion order)
+        _recent[v.place_id] = v
+
+
+def _fold(text: str | None) -> str:
+    """Lower case without accents: 'Blå' -> 'bla', 'Θεσσαλονίκη' -> 'θεσσαλονικη'."""
+    norm = unicodedata.normalize("NFKD", text or "")
+    return "".join(c for c in norm if not unicodedata.combining(c)).casefold()
+
+
+def address_mentions(address: str | None, city: str) -> bool:
+    """True if the city name appears in the address (accents and case ignored)."""
+    c = _fold(city).strip()
+    return bool(c) and c in _fold(address)
+
+
+def distance_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    """Great-circle distance (haversine)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 6371.0 * 2 * math.asin(math.sqrt(min(1.0, a)))
 
 
 def _headers(field_mask: str) -> dict[str, str]:
@@ -116,7 +149,7 @@ def find_venue(name: str, city: str) -> Venue:
         headers=_headers(SEARCH_FIELDS),
         json={"textQuery": query, "maxResultCount": 5},
     )
-    places = resp.json().get("places") or []
+    places = [p for p in (resp.json().get("places") or []) if p.get("id")]
     if not places:
         raise VenueNotFound(f"No place found for '{query}'")
     best = _parse_place(places[0])
@@ -128,17 +161,19 @@ def find_venue(name: str, city: str) -> Venue:
         )
         for p in places[1:]
     ]
-    _recent[best.place_id] = best
+    _remember(best)
     return best
 
 
 def get_venue(place_id: str) -> Venue:
     """Venue by id: from the recent-lookup memory, else Place Details."""
-    if place_id in _recent:
-        return _recent[place_id]
+    with _recent_lock:
+        cached = _recent.get(place_id)
+    if cached:
+        return cached
     resp = http.request("GET", DETAILS_URL.format(place_id=place_id), headers=_headers(DETAILS_FIELDS))
     venue = _parse_place(resp.json())
-    _recent[place_id] = venue
+    _remember(venue)
     return venue
 
 

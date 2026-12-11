@@ -26,3 +26,9 @@ data/*.sqlite3*
 Dockerfile
 .dockerignore
 graphify-out
+# Never bake a developer's own wardrobe photos into the public image
+data/wardrobe_photos/*
+!data/wardrobe_photos/.gitkeep
+data/wardrobes/.cache
+# Pixabay credits must ship with the photos
+!data/wardrobes/CREDITS.md

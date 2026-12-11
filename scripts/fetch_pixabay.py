@@ -175,4 +175,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except httpx.HTTPStatusError as exc:
+        code = exc.response.status_code
+        hint = " (rate limit: wait a minute)" if code == 429 else " (check PIXABAY_API_KEY)" if code in (400, 401, 403) else ""
+        raise SystemExit(f"Pixabay answered HTTP {code}{hint}. Nothing more was downloaded.") from None
+    except httpx.HTTPError as exc:
+        raise SystemExit(f"Could not reach Pixabay ({type(exc).__name__}). Try again later.") from None

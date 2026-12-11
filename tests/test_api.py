@@ -1,5 +1,6 @@
 import io
 import json
+from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -9,7 +10,8 @@ from app.main import app
 
 client = TestClient(app)
 
-FORM = {"venue": "Blå", "city": "Oslo", "date": "2026-12-12", "start": "23:00", "end": "03:00",
+TODAY = datetime.now(timezone.utc).date().isoformat()  # the form refuses past dates
+FORM = {"venue": "Blå", "city": "Oslo", "date": TODAY, "start": "23:00", "end": "03:00",
         "outfit_text": "grey hoodie"}
 
 
