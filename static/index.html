@@ -48,10 +48,10 @@
 
         <fieldset>
           <legend>Your outfit</legend>
-          <label class="upload">
-            <input type="file" name="photo" accept="image/*">
-            <span>Add a photo</span>
+          <label class="upload">Photo — you wearing it, or the clothes laid out
+            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
           </label>
+          <img id="photo-preview" class="photo-preview" alt="Your outfit photo" hidden>
           <label>Or describe it
             <textarea name="outfit_text" rows="2" placeholder="Light blue jeans, white sneakers, grey hoodie"></textarea>
           </label>
@@ -65,6 +65,7 @@
       <article id="result" class="card" hidden></article>
 
       <section id="chat" class="chat" hidden>
+        <h3>Ask a follow-up</h3>
         <div id="chat-log" class="chat-log"></div>
         <form id="chat-form" class="chat-form">
           <input name="message" placeholder="What if I wear the black boots?">
@@ -75,7 +76,7 @@
 
     <aside class="wardrobe">
       <h2>Your wardrobe</h2>
-      <p class="muted">Your clothes will show here.</p>
+      <p id="wardrobe-count" class="muted">Loading…</p>
       <ul id="wardrobe-list"></ul>
     </aside>
   </main>

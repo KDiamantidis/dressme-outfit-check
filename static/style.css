@@ -9,6 +9,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { -webkit-text-size-adjust: 100%; }
 
@@ -184,4 +185,83 @@ button:disabled { opacity: 0.5; cursor: default; }
   .wardrobe { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 0; }
   .card { padding: 24px; }
   button.primary { width: 100%; }
+}
+
+/* ---------- Milestone 4: progress, card, chat, wardrobe ---------- */
+.photo-preview { display: block; max-height: 220px; margin-top: 16px; border: 1px solid var(--line); }
+
+.progress li { position: relative; padding-left: 28px; }
+.progress li::before { position: absolute; left: 0; top: 8px; width: 18px; text-align: center; }
+.progress li.done::before { content: "✓"; }
+.progress li.warn::before { content: "!"; font-weight: 500; }
+.progress li.warn { color: #8a3b12; }
+.progress li.pending::before {
+  content: ""; top: 15px; left: 4px; width: 10px; height: 10px;
+  border: 1px solid var(--ink); border-top-color: transparent; border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.progress li { animation: rise 0.35s ease-out both; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .progress li { animation: none; }
+  .progress li.pending::before { animation: none; }
+}
+
+.card-head h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin-top: 6px; }
+.eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 24px 0 8px;
+  padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.score-num { font-family: var(--serif); font-size: 64px; line-height: 1; }
+.score-of { color: var(--muted); }
+.badge { margin-left: auto; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  border: 1px solid var(--ink); padding: 4px 10px; }
+.badge.conf-low { border-style: dashed; color: var(--muted); border-color: var(--muted); }
+.crowd { margin: 16px 0 0; }
+.label { display: block; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.block { padding: 24px 0 0; margin-top: 24px; border-top: 1px solid var(--line); }
+.block h3 { font-size: 20px; margin-bottom: 8px; }
+.reasons, .evidence ul { padding-left: 18px; margin: 0; }
+.change { font-family: var(--serif); font-size: 22px; margin: 0 0 4px; line-height: 1.3; }
+.change-row { display: flex; gap: 20px; align-items: flex-start; }
+.alts { padding-left: 18px; margin: 0; }
+.alts li { margin-bottom: 16px; }
+.alt-title { margin: 0; font-weight: 400; }
+.alts p { margin: 0; }
+.alt-items { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.small { font-size: 13px; }
+.bring { font-weight: 400; }
+.attribution { margin-top: 32px; font-size: 12px; color: var(--muted); text-align: right; }
+
+.hours { display: flex; list-style: none; padding: 0; margin: 12px 0 0; overflow-x: auto; border: 1px solid var(--line); }
+.hours li { flex: 1 0 56px; text-align: center; padding: 8px 4px; border-right: 1px solid var(--line); }
+.hours li:last-child { border-right: 0; }
+.hours li.coldest { background: var(--ink); color: var(--ivory); }
+.hours span { display: block; }
+.h-time { font-size: 12px; opacity: 0.7; }
+.h-temp { font-family: var(--serif); font-size: 20px; }
+.h-rain { font-size: 11px; min-height: 1em; }
+
+/* wardrobe items */
+.item { margin: 0; width: 84px; }
+.item-lg { width: 120px; flex-shrink: 0; }
+.item img, .item .swatch { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover;
+  background: var(--paper); border: 1px solid var(--line); }
+.item figcaption { font-size: 12px; line-height: 1.35; margin-top: 4px; }
+.wardrobe ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px; }
+.wardrobe .item { width: auto; }
+
+/* chat */
+.chat h3 { font-size: 22px; margin-bottom: 12px; }
+.msg { margin: 0 0 12px; padding: 12px 16px; max-width: 85%; }
+.msg.me { margin-left: auto; background: var(--ink); color: var(--ivory); }
+.msg.bot { background: var(--paper); border: 1px solid var(--line); }
+.msg.pending { color: var(--muted); }
+.new-score { display: block; margin-top: 8px; font-family: var(--serif); }
+
+@media (max-width: 760px) {
+  .score-num { font-size: 52px; }
+  .badge { margin-left: 0; }
+  .change-row { flex-direction: column; }
+  .wardrobe ul { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
 }
