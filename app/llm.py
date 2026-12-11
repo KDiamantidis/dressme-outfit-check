@@ -123,9 +123,10 @@ def exhausted_models(now: datetime | None = None) -> dict[str, str]:
     return out
 
 
-def thinking_config() -> types.ThinkingConfig | None:
-    """Low thinking keeps the agent fast. GEMINI_THINKING_LEVEL='' uses the model default."""
-    level = get_settings().thinking_level
+def thinking_config(kind: Kind = "main") -> types.ThinkingConfig | None:
+    """Low thinking keeps calls fast. GEMINI_THINKING_LEVEL (main) / GEMINI_THINKING_LEVEL_FAST; '' = model default."""
+    s = get_settings()
+    level = s.thinking_level_fast if kind == "fast" else s.thinking_level
     return types.ThinkingConfig(thinking_level=level) if level else None
 
 
@@ -204,8 +205,13 @@ def generate(
                 _count(model, took, name)
                 _last.model = name
                 usage = getattr(resp, "usage_metadata", None)
-                log.info("gemini %s (%s) took %.1fs, tokens=%s", model, name, took,
-                         getattr(usage, "total_token_count", None))
+                log.info(
+                    "gemini %s (%s) took %.1fs | tokens in=%s thinking=%s out=%s",
+                    model, name, took,
+                    getattr(usage, "prompt_token_count", None),
+                    getattr(usage, "thoughts_token_count", None),
+                    getattr(usage, "candidates_token_count", None),
+                )
                 return resp
             except errors.APIError as exc:
                 last = exc
@@ -248,7 +254,7 @@ def generate_structured(
         temperature=temperature,
         response_mime_type="application/json",
         response_schema=schema,
-        thinking_config=thinking_config(),
+        thinking_config=thinking_config(model),
     )
     resp = generate(parts, config, model=model, chain=chain)
     parsed = resp.parsed

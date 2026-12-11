@@ -125,3 +125,31 @@ def search_wardrobe(needs: list[Need], limit: int = 3, items: list[WardrobeItem]
         scored.sort(key=lambda m: m.score, reverse=True)
         results.append(NeedResult(need=need, matches=scored[:limit]))
     return results
+
+
+def needs_for(crowd_formality: int | None, outfit: dict | None, weather: dict | None) -> list[Need]:
+    """The usual gaps, worked out in code (no LLM), so the wardrobe search can run during research.
+
+    - outer layer when the coldest hour is cold (warmth from the weather only, never from photos)
+    - shoes at the crowd's formality (with grip/warmth on freezing nights)
+    - the top or bottom that is furthest from the crowd's formality
+    """
+    target = crowd_formality if crowd_formality and 1 <= crowd_formality <= 5 else 3
+    feels = (weather or {}).get("min_feels_like_c") if (weather or {}).get("available") else None
+    garments = (outfit or {}).get("garments") or []
+    needs: list[Need] = []
+
+    if feels is not None and feels < 12:
+        warmth = 5 if feels < -5 else 4 if feels < 5 else 3
+        needs.append(Need(slot="outerwear", target_formality=target, min_warmth=warmth,
+                          reason=f"coldest hour feels like {feels:.0f}°C"))
+
+    cold = feels is not None and feels < 0
+    needs.append(Need(slot="shoes", target_formality=target, min_warmth=3 if cold else None,
+                      keywords=["boots"] if cold else [],
+                      reason=f"shoes at the crowd's formality ({target}/5)" + (" with grip for ice" if cold else "")))
+
+    gaps = [(abs(g.get("formality", target) - target), g.get("type")) for g in garments if g.get("type") in ("top", "bottom")]
+    slot = max(gaps)[1] if gaps else "top"
+    needs.append(Need(slot=slot, target_formality=target, reason=f"{slot} closer to the crowd's formality ({target}/5)"))
+    return needs[:3]

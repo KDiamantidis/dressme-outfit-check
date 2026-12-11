@@ -54,3 +54,24 @@ def test_real_wardrobe_file_is_valid():
     assert len(items) >= 10
     assert len({i.id for i in items}) == len(items)
     assert all(1 <= i.formality <= 5 and 1 <= i.warmth <= 5 for i in items)
+
+
+def test_needs_for_cold_night_at_a_dressy_venue():
+    from app.tools.wardrobe import needs_for
+
+    outfit = {"garments": [{"type": "top", "formality": 1}, {"type": "bottom", "formality": 3},
+                           {"type": "shoes", "formality": 2}]}
+    needs = needs_for(4, outfit, {"available": True, "min_feels_like_c": -12})
+    assert [n.slot for n in needs] == ["outerwear", "shoes", "top"]  # top is furthest from formality 4
+    assert needs[0].min_warmth == 5 and needs[0].target_formality == 4
+    assert needs[1].keywords == ["boots"] and needs[1].min_warmth == 3
+
+
+def test_needs_for_mild_night_and_missing_data():
+    from app.tools.wardrobe import needs_for
+
+    needs = needs_for(2, {"garments": [{"type": "bottom", "formality": 4}]}, {"available": True, "min_feels_like_c": 18})
+    assert [n.slot for n in needs] == ["shoes", "bottom"]  # no coat needed
+    assert needs[0].min_warmth is None and needs[0].keywords == []
+    fallback = needs_for(None, None, {"available": False})
+    assert [n.slot for n in fallback] == ["shoes", "top"] and fallback[0].target_formality == 3

@@ -156,12 +156,15 @@ photos and reviews). If the profile is missing or has needs_baseline=true, use t
 and say that confidence is low.
 
 You get the research already done (venue, crowd profile, weather for the exact hours, the user's outfit).
-Then:
-- Call search_wardrobe ONCE with 2-3 needs for different slots (e.g. shoes closer to the crowd's
-  formality, a warm outer layer if the coldest hour is cold, a top or accessory), so you can offer
-  2-3 real alternatives. Only call baseline_style if it is missing
-  and you really need it.
-- When you have what you need, reply with the final answer as JSON (no more tool calls).
+The wardrobe is already searched for the usual gaps (wardrobe_options: outer layer if cold, shoes and
+the top or bottom at the crowd's formality). Normally answer right away with the final JSON.
+Only call search_wardrobe if you need a different kind of item, and baseline_style only if it is missing
+and you really need it.
+
+Seasons: venue photos have no dates. Take formality and style from the venue profile only. Warmth comes
+ONLY from the weather research. Never suggest seasonal pieces because they appear in photos (shorts,
+sandals, summer dresses outdoors). If the profile's photo_season is "summer" while the night is cold,
+say in the evidence that the photos look like summer and were used for style only.
 
 Rules:
 - Only talk about clothes. Never describe or judge the person's body, face, age, gender or identity.
@@ -171,6 +174,7 @@ Rules:
 - main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect).
   Never combine two changes in it ("add a coat and swap the shoes" is two). Put other ideas in alternatives.
 - Alternatives are 2-3 OTHER options: each uses different wardrobe items than the main change.
+- Start the reasons with how the outfit compares to what THIS venue's crowd wears.
 - Be specific and honest. Base the score on the crowd profile, the outfit and the weather.
 - Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise or when using baseline_style.
 - If a research step failed, say what is missing in the evidence.
@@ -385,6 +389,12 @@ async def _research(session: Session, emit: Emit) -> dict:
         out["baseline_style"] = await tool("baseline_style", {"city": req.city, "venue_type": venue_type})
 
     out["outfit"] = await outfit_task
+
+    # Search the wardrobe for the usual gaps now (no LLM), so the agent can answer in ONE call.
+    facts = session.facts
+    crowd = (facts.get("profile") or {}).get("crowd") or (facts.get("baseline") or {}).get("crowd") or {}
+    needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"))
+    out["wardrobe_options"] = await tool("search_wardrobe", {"needs": [n.model_dump(exclude_defaults=True) for n in needs]})
     return out
 
 
@@ -419,7 +429,7 @@ def _config(schema: type[BaseModel], tools: list[types.Tool], *, force_answer: b
         response_mime_type="application/json",
         response_schema=schema,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-        thinking_config=llm.thinking_config(),
+        thinking_config=llm.thinking_config("main"),
     )
 
 
@@ -583,6 +593,10 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     cap = _evidence_confidence(facts)
     if _CONF_ORDER[answer.confidence] > _CONF_ORDER[cap]:
         answer.confidence = cap  # type: ignore[assignment]
+
+    profile = facts.get("profile") or {}
+    if profile.get("photo_season") == "summer" and not any("summer" in e.lower() for e in answer.evidence):
+        answer.evidence.append("The venue photos look like summer: used for style and formality only, not for warmth.")
 
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
     used_ids.discard("")

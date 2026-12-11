@@ -42,9 +42,17 @@ class CrowdClothing(BaseModel):
     summary: str = Field(description="One or two sentences about the clothing only")
 
 
+Season = Literal["summer", "winter", "mixed", "unknown"]
+
+
 class PhotoAnalysis(BaseModel):
     photos: list[PhotoCheck]
     crowd: CrowdClothing
+    photo_season: Season = Field(
+        default="unknown",
+        description="Which season the guest photos look like (bare arms, shorts, outdoor summer = summer; "
+        "coats, scarves = winter). 'mixed' if both, 'unknown' if you cannot tell"
+    )
     dress_code_notes: list[str] = Field(
         description="Short paraphrases of what reviews say about dress code or door policy. Empty if nothing."
     )
@@ -59,6 +67,10 @@ class VenueStyleProfile(BaseModel):
     photos_used: int
     photos_with_people: int
     crowd: CrowdClothing | None = None
+    photo_season: Season = Field(
+        default="unknown",
+        description="Season the venue photos look like. Photos have no dates: use them for style, never for warmth",
+    )
     dress_code_notes: list[str] = Field(default_factory=list)
     reviews_checked: int = 0
     reviews_mentioning_dress_code: int = 0
@@ -75,6 +87,11 @@ Rules:
 - Look ONLY at clothing. Never identify, name or describe people, faces, bodies, age, gender or ethnicity.
 - For each photo say if guests' clothing is clearly visible. Ignore food, drinks, empty rooms, logos, menus, staff uniforms and performers on stage.
 - Describe the crowd's clothing using only photos that show guests. If none do, set formality to 0 and leave the lists empty.
+- The photos have no dates and can be from any season. Take FORMALITY and STYLE from them (how polished,
+  dressy or casual; fit; colors; shoe type: sneakers vs boots vs heels vs loafers). Do NOT list seasonal
+  pieces as typical (shorts, sandals, flip-flops, tank tops, summer dresses outdoors, heavy winter coats):
+  describe the year-round style instead, e.g. "light casual tops" rather than "tank tops".
+- Say which season the photos look like in photo_season.
 - From the reviews, note only what they say about dress code, door policy or how people dress. Paraphrase; do not copy names.
 """
 
@@ -150,6 +167,7 @@ def build_venue_style_profile(
         photos_used=len(photos),
         photos_with_people=with_people,
         crowd=analysis.crowd if with_people > 0 and analysis.crowd.formality > 0 else None,
+        photo_season=analysis.photo_season if with_people > 0 else "unknown",
         dress_code_notes=analysis.dress_code_notes[:5],
         reviews_checked=len(reviews),
         reviews_mentioning_dress_code=min(analysis.reviews_mentioning_dress_code, len(reviews)),

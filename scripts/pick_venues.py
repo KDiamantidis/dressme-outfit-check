@@ -1,6 +1,7 @@
 """Pick demo venues: the venue whose photos show the most guests, per city.
 
     python scripts/pick_venues.py "cocktail bar" Trondheim Thessaloniki
+    python scripts/pick_venues.py "upscale cocktail lounge" Thessaloniki --dressy
 
 For each city: Places Text Search for the venue type, take the 5 venues with the most ratings,
 download their photos small (400 px), and ask the FAST model in ONE call per city which photos
@@ -31,14 +32,22 @@ class PhotoMark(BaseModel):
     shows_guests: bool = Field(description="True only if the clothing of at least one guest is clearly visible")
 
 
+class VenueGuess(BaseModel):
+    venue: str = Field(description="Venue label, e.g. 'V2'")
+    formality: int = Field(description="Guests' clothing: 1 very casual, 2 casual, 3 smart casual, 4 dressy, 5 formal; 0 if no guests")
+    signs: str = Field(description="A few words on the clothing seen, e.g. 'shirts, dresses, heels'")
+
+
 class Marks(BaseModel):
     photos: list[PhotoMark]
+    venues: list[VenueGuess]
 
 
 SYSTEM = (
     "You check photos from venue listings. For each labelled photo, say only whether the clothing of at "
     "least one guest is clearly visible. Food, drinks, empty rooms, logos, menus, staff and performers do "
-    "not count. Never identify or describe people."
+    "not count. Then, per venue (V1, V2, ...), rate how dressed-up the guests' clothing is, from the photos "
+    "that show guests. Ignore seasonal pieces; judge polish and style. Never identify or describe people."
 )
 
 
@@ -53,7 +62,7 @@ def search(kind: str, city: str, n: int) -> list[dict]:
     return places[:n]
 
 
-def screen_city(kind: str, city: str, n: int) -> list[dict]:
+def screen_city(kind: str, city: str, n: int, dressy: bool = False) -> list[dict]:
     places = search(kind, city, n)
     jobs = [(vi, pi, ph["name"]) for vi, p in enumerate(places, 1) for pi, ph in enumerate(p["photos"][:10], 1)]
 
@@ -73,6 +82,7 @@ def screen_city(kind: str, city: str, n: int) -> list[dict]:
         parts += [f"Photo V{vi}-P{pi}:", llm.image_part(jpeg)]
     marks = llm.generate_structured(parts, Marks, system=SYSTEM, temperature=0.0, model="fast")
     guests = {m.photo_id for m in marks.photos if m.shows_guests}
+    guess = {g.venue.strip().upper(): g for g in marks.venues}
 
     ranking = []
     for vi, p in enumerate(places, 1):
@@ -84,8 +94,13 @@ def screen_city(kind: str, city: str, n: int) -> list[dict]:
             "ratings": p.get("userRatingCount"),
             "photos": len(mine),
             "photos_with_guests": sum(1 for x in mine if x in guests),
+            "formality": getattr(guess.get(f"V{vi}"), "formality", 0),
+            "signs": getattr(guess.get(f"V{vi}"), "signs", ""),
         })
-    ranking.sort(key=lambda r: (r["photos_with_guests"], r["ratings"] or 0), reverse=True)
+    if dressy:
+        ranking.sort(key=lambda r: (r["formality"] >= 4, r["photos_with_guests"], r["formality"]), reverse=True)
+    else:
+        ranking.sort(key=lambda r: (r["photos_with_guests"], r["ratings"] or 0), reverse=True)
     return ranking
 
 
@@ -96,15 +111,17 @@ def main() -> None:
     ap.add_argument("kind", help="e.g. 'cocktail bar' or 'night club'")
     ap.add_argument("cities", nargs="+")
     ap.add_argument("-n", type=int, default=5, help="Venues per city (default 5)")
+    ap.add_argument("--dressy", action="store_true", help="Prefer venues whose guests dress up (formality 4+)")
     args = ap.parse_args()
 
     usage = llm.start_usage()
     result = {}
     for city in args.cities:
         print(f"\n== {args.kind} in {city}")
-        ranking = screen_city(args.kind, city, args.n)
+        ranking = screen_city(args.kind, city, args.n, args.dressy)
         for r in ranking:
-            print(f"  {r['photos_with_guests']:>2}/{r['photos']} photos with guests  {r['venue']} "
+            print(f"  {r['photos_with_guests']:>2}/{r['photos']} photos with guests, formality {r['formality']} "
+                  f"({r['signs']})  {r['venue']} "
                   f"({r['ratings']} ratings) — {r['address']}")
         result[city] = ranking
     print(f"\nGemini calls: fast={usage['fast']} main={usage['main']} {usage['models']}")

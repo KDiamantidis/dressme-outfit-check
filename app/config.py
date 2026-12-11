@@ -39,6 +39,7 @@ class Settings:
     google_places_api_key: str
     max_requests_per_ip_per_day: int
     thinking_level: str
+    thinking_level_fast: str
     db_path: Path
 
 
@@ -53,5 +54,6 @@ def get_settings() -> Settings:
         google_places_api_key=os.getenv("GOOGLE_PLACES_API_KEY", "").strip(),
         max_requests_per_ip_per_day=_int_env("MAX_REQUESTS_PER_IP_PER_DAY", 10),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),
+        thinking_level_fast=os.getenv("GEMINI_THINKING_LEVEL_FAST", os.getenv("GEMINI_THINKING_LEVEL", "low")).strip().upper(),
         db_path=Path(os.getenv("DB_PATH", str(DATA_DIR / "dressme.sqlite3"))),
     )

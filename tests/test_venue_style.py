@@ -49,6 +49,7 @@ def fake_analysis(people_indices, n_photos):
         ),
         dress_code_notes=["Reviews say there is no dress code."],
         reviews_mentioning_dress_code=1,
+        photo_season="summer",
     )
 
 
@@ -60,6 +61,7 @@ def test_profile_from_photos_then_cached(monkeypatch):
         calls.append(parts)
         assert schema is PhotoAnalysis
         assert "Never identify" in kw["system"]
+        assert "no dates" in kw["system"] and "Do NOT list seasonal" in kw["system"]
         return fake_analysis({1, 3, 4, 99}, 5)  # 99 is out of range and must be ignored
 
     monkeypatch.setattr(venue_style.llm, "generate_structured", fake_llm)
@@ -71,6 +73,7 @@ def test_profile_from_photos_then_cached(monkeypatch):
     assert p.confidence == "medium" and not p.needs_baseline
     assert p.crowd and p.crowd.shoes == ["sneakers"]
     assert p.reviews_checked == 2 and p.reviews_mentioning_dress_code == 1
+    assert p.photo_season == "summer"
     assert progress == ["Looking at 5 venue photos…"]
 
     # Photos were shrunk before going to Gemini.

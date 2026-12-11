@@ -33,14 +33,24 @@ More in [docs/screenshots](docs/screenshots) (including phone width).
 
 ## Demo venues
 
-Picked by `scripts/pick_venues.py "cocktail bar" Trondheim Thessaloniki`: 5 popular cocktail bars per city,
-ranked by how many of their photos show guests (one fast-model call per city):
+Picked with `scripts/pick_venues.py` (5 popular venues per search, ranked by how many photos show guests
+and, with `--dressy`, how dressed-up they are; one fast-model call per search):
 
-| City | Venue | Photos with guests |
-|---|---|---|
-| Trondheim | Work-Work | 5 of 10 (medium confidence) |
-| Thessaloniki | Dentro sto Bar | 6 of 10 (high confidence) |
-| Oslo | Blå (low-evidence example: 1 of 10, uses the baseline) | 1 of 10 |
+| City | Venue | Crowd (from its photos) | Photos with guests |
+|---|---|---|---|
+| Trondheim | **Work-Work** (casual) | formality 2: t-shirts, sweaters, jeans, sneakers | 5 of 10 |
+| Thessaloniki | **VOG CLUB** (dressier) | formality 3: smart shirts, blouses, blazers, dark tones, smart shoes | 7 of 10 |
+| Thessaloniki | Dentro sto Bar (extra, casual) | formality 2 | 6 of 10 |
+| Oslo | Blå (extra: too few guests, uses the baseline) | — | 1 of 10 |
+
+Same outfit, two venues: the agent compares it with what *that* crowd wears.
+
+### Seasons
+
+Google Maps photos have no dates: a December check may be compared with summer photos. So the crowd
+profile takes **formality and style** from the photos (how polished or casual, fit, colors, shoe type) and
+leaves out seasonal pieces (shorts, sandals, summer dresses outdoors). **Warmth comes only from the
+weather forecast.** If the photos look like summer, the evidence says so.
 
 ## Why it is different
 
@@ -79,7 +89,8 @@ How one check works:
 1. The browser sends the form to `POST /api/check`. The server checks the photo (max 8 MB, images only), shrinks it, and checks the daily limit per IP.
 2. **Research, in parallel, in code** (asyncio). `find_venue` and `analyze_outfit` start together. As soon as the venue is known, `build_venue_style_profile` and `get_weather_window` run together. `baseline_style` runs only when the venue photos show fewer than 3 guests (or the venue is not found; then the weather uses the city's coordinates). Perception uses the **fast model** (`GEMINI_MODEL_FAST`).
 3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
-4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so in each turn the model decides: search the wardrobe, or answer. Normal case: 2 calls (search wardrobe → answer). Hard cap: 3 calls; the last one must answer.
+   When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, shoes and the top or bottom at the crowd's formality).
+4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so the model decides: answer now, or search for something else first. Normal case: **1 call**. Hard cap: 3 calls; the last one must answer.
 5. The server checks the answer against the facts: unknown wardrobe ids are removed, the score is clamped, and confidence is capped by the real evidence. The page shows the total time and how many Gemini calls were used.
 6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
 
@@ -87,9 +98,9 @@ How one check works:
 
 | | Fast model (perception) | Main model (reasoning) |
 |---|---|---|
-| Venue already cached (normal demo case) | 1 (outfit) | 2 (wardrobe search → answer), max 3 |
-| New venue | 2 (venue photos + reviews, outfit) | 2, max 3 |
-| New venue, few guests in photos | 3 (+ baseline, cached per city and venue type) | 2, max 3 |
+| Venue already cached (normal demo case) | 1 (outfit) | 1, max 3 |
+| New venue | 2 (venue photos + reviews, outfit) | 1, max 3 |
+| New venue, few guests in photos | 3 (+ baseline, cached per city and venue type) | 1, max 3 |
 | Follow-up question | 0 | 1–2 |
 | Wardrobe import | 1 per new photo | 0 |
 

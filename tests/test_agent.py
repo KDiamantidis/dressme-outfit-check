@@ -115,10 +115,10 @@ def make_session(text_outfit="grey hoodie, jeans"):
                                                 end_time="03:00", outfit_text=text_outfit))
 
 
-def test_research_runs_in_parallel_then_two_main_calls(monkeypatch):
+def test_research_in_parallel_then_one_main_call(monkeypatch):
     barrier = threading.Barrier(2)  # profile and weather must be running at the same time
     calls = fake_tools(monkeypatch, sync=barrier)
-    seen = scripted_llm(monkeypatch, [resp(WARDROBE_CALL), resp(text(json.dumps(FINAL)))])
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])
     events = []
     s = make_session()
 
@@ -128,10 +128,11 @@ def test_research_runs_in_parallel_then_two_main_calls(monkeypatch):
     assert ("weather", 59.9, 10.7, "2026-12-12T23:00", "2026-12-13T03:00") in calls
     assert not any(c[0] == "baseline" for c in calls if isinstance(c, tuple))  # 7 photos with people
 
-    # Only 2 calls to the main model; the first already holds all research.
-    assert [x["model"] for x in seen] == ["main", "main"]
+    # ONE call to the main model: it already holds all research, wardrobe options included.
+    assert [x["model"] for x in seen] == ["main"]
     first_msg = seen[0]["contents"][0].parts[0].text
     assert "Research already done" in first_msg and "relaxed indie" in first_msg and "sporty casual" in first_msg
+    assert "wardrobe_options" in first_msg and "outer-black-wool-coat" in first_msg
     cfg = seen[0]["config"]
     assert cfg.response_schema is agent.FinalAnswer
     assert cfg.tool_config.function_calling_config.mode == "AUTO"
@@ -153,8 +154,8 @@ def test_research_runs_in_parallel_then_two_main_calls(monkeypatch):
     assert [x["title"] for x in a["alternatives"]] == ["Boots", "Scarf"]  # repeat of main change dropped
     assert set(payload["items"]) == {"outer-black-wool-coat", "shoes-black-boots", "acc-grey-scarf"}
     assert payload["places_used"] and payload["venue"]["name"] == "BLÅ"
-    assert payload["tool_calls"] == 5  # 4 research + 1 wardrobe search
-    assert payload["llm_calls"] == {"main": 2, "fast": 0, "models": {"test-main": 2}}  # fast tools mocked
+    assert payload["tool_calls"] == 5  # 4 research steps + wardrobe search, all in code
+    assert payload["llm_calls"] == {"main": 1, "fast": 0, "models": {"test-main": 1}}  # fast tools mocked
     assert payload["timing"]["total_ms"] >= 0
     assert {t["step"] for t in payload["timing"]["steps"]} >= {"find_venue", "analyze_outfit", "search_wardrobe"}
 
@@ -320,3 +321,37 @@ def test_main_change_rule_is_in_prompt_and_schema():
     assert "ONE linked wardrobe item" in agent.FINAL_NUDGE
     schema = json.dumps(agent.FinalAnswer.model_json_schema())
     assert "Never two changes" in schema
+
+
+def test_agent_may_still_search_the_wardrobe_again(monkeypatch):
+    fake_tools(monkeypatch)
+    seen = scripted_llm(monkeypatch, [resp(WARDROBE_CALL), resp(text(json.dumps(FINAL)))])
+    payload = agent.run_check(make_session(), lambda e: None)
+    assert len(seen) == 2 and payload["tool_calls"] == 6
+
+
+def test_summer_photos_are_noted_in_evidence(monkeypatch):
+    fake_tools(monkeypatch)
+    original = style_mod.build_venue_style_profile
+
+    def summer_profile(pid, **kw):
+        p = original(pid, **kw)
+        p.photo_season = "summer"
+        return p
+
+    monkeypatch.setattr(style_mod, "build_venue_style_profile", summer_profile)
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])
+    payload = agent.run_check(make_session(), lambda e: None)
+    assert '"photo_season": "summer"' in seen[0]["contents"][0].parts[0].text
+    assert "Warmth comes" in seen[0]["config"].system_instruction
+    assert any("look like summer" in e for e in payload["answer"]["evidence"])
+
+
+def test_agent_input_has_no_review_texts(monkeypatch):
+    fake_tools(monkeypatch)
+    v = Venue(place_id="p1", name="BLÅ", lat=1, lng=2, reviews=[venue_mod.Review(text="SECRET REVIEW TEXT")])
+    monkeypatch.setattr(venue_mod, "find_venue", lambda name, city: v)
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])
+    agent.run_check(make_session(), lambda e: None)
+    msg = seen[0]["contents"][0].parts[0].text
+    assert "SECRET REVIEW TEXT" not in msg and '"review_count": 1' in msg

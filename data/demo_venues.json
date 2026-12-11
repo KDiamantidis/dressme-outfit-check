@@ -1,8 +1,9 @@
 {
-  "note": "Demo venues, picked by scripts/pick_venues.py \"cocktail bar\" Trondheim Thessaloniki (most guests in venue photos). Blå, Oslo kept as the low-evidence example.",
+  "note": "Demo pair: casual Work-Work (Trondheim) vs dressier VOG CLUB (Thessaloniki). Picked with scripts/pick_venues.py. Extras: Dentro sto Bar (casual, Thessaloniki) and Blå (Oslo, low-evidence example).",
   "venues": [
-    {"venue": "Work-Work", "city": "Trondheim", "place_id": "ChIJQ10xXZsxbUYRfU9OX7DetVU"},
-    {"venue": "Dentro sto Bar", "city": "Thessaloniki", "place_id": "ChIJRZZxbeI4qBQRySoVj6XxJVw"},
-    {"venue": "Blå", "city": "Oslo"}
+    {"venue": "Work-Work", "city": "Trondheim", "place_id": "ChIJQ10xXZsxbUYRfU9OX7DetVU", "role": "demo: casual"},
+    {"venue": "VOG CLUB Thessaloniki", "city": "Thessaloniki", "place_id": "ChIJqWznDN84qBQR63yUn_CA0Lo", "role": "demo: dressy"},
+    {"venue": "Dentro sto Bar", "city": "Thessaloniki", "place_id": "ChIJRZZxbeI4qBQRySoVj6XxJVw", "role": "extra"},
+    {"venue": "Blå", "city": "Oslo", "role": "extra: few guests in photos"}
   ]
 }

@@ -156,3 +156,14 @@ def test_model_without_thinking_support_is_retried_without_it(monkeypatch):
     assert llm.generate_structured(["again"], Out).ok
     # First call failed once, then the model is remembered: 3 calls total, not 4.
     assert len(models.calls) == 3
+
+
+def test_thinking_level_per_model(monkeypatch):
+    monkeypatch.setenv("GEMINI_THINKING_LEVEL", "low")
+    monkeypatch.setenv("GEMINI_THINKING_LEVEL_FAST", "minimal")
+    config.get_settings.cache_clear()
+    assert llm.thinking_config("main").thinking_level == "LOW"
+    assert llm.thinking_config("fast").thinking_level == "MINIMAL"
+    monkeypatch.delenv("GEMINI_THINKING_LEVEL_FAST")
+    config.get_settings.cache_clear()
+    assert llm.thinking_config("fast").thinking_level == "LOW"  # defaults to the main level

@@ -58,9 +58,10 @@ class Venue(BaseModel):
     other_matches: list[OtherMatch] = Field(default_factory=list)
 
     def for_agent(self) -> dict:
-        """Compact view for the LLM: no photo references (they are long and useless to it)."""
-        d = self.model_dump(exclude={"photo_names"})
+        """Compact view for the agent: no photo references or review texts (shorter prompt = faster answer)."""
+        d = self.model_dump(exclude={"photo_names", "reviews"})  # reviews: the style profile covers them
         d["photo_count"] = len(self.photo_names)
+        d["review_count"] = len(self.reviews)
         return d
 
 
