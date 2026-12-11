@@ -41,30 +41,38 @@ You see the research happen live: *"Finding the venue…", "10 venue photos chec
 ```mermaid
 flowchart LR
     U[Browser<br/>static HTML/CSS/JS] -- "POST /api/check (form + photo)" --> API[FastAPI]
-    API -- "SSE: steps + result" --> U
-    API --> A[Agent loop<br/>Gemini function calling<br/>max 8 tool calls]
-    A --> T1[find_venue]
-    A --> T2[build_venue_style_profile]
-    A --> T3[get_weather_window]
-    A --> T4[analyze_outfit]
-    A --> T5[search_wardrobe]
-    A --> T6[baseline_style]
-    T1 --> P[(Google Places API New<br/>Text Search)]
-    T2 --> PH[(Place Photos)] --> G[Gemini vision<br/>structured JSON]
-    T3 --> OM[(Open-Meteo)]
-    T4 --> G
-    T6 --> G
-    T5 --> W[(data/wardrobe.json)]
+    API -- "SSE: steps + timing + result" --> U
+    API --> R["1. Research, in parallel (asyncio)"]
+    R --> T1[find_venue] --> P[(Google Places API New)]
+    R --> T4[analyze_outfit]
+    R --> T2[build_venue_style_profile]
+    R --> T3[get_weather_window] --> OM[(Open-Meteo)]
+    R --> T6[baseline_style<br/>only if few guests in photos]
+    T2 --> PH[(Place Photos)]
+    T2 & T4 & T6 --> GF[GEMINI_MODEL_FAST<br/>vision / perception<br/>structured JSON]
     T2 <--> DB[(SQLite<br/>profile cache 7 days,<br/>rate limits, request log)]
-    A -- "final answer: JSON schema" --> G
+    R -- "all findings in one message" --> A["2. Agent: GEMINI_MODEL<br/>tools + answer schema<br/>max 3 calls"]
+    A --> T5[search_wardrobe] --> W[(data/wardrobe.json)]
+    A -- "final answer JSON" --> API
 ```
 
 How one check works:
 1. The browser sends the form to `POST /api/check`. The server checks the photo (max 8 MB, images only), shrinks it, and checks the daily limit per IP.
-2. The **agent loop** starts. Gemini gets the system prompt (the plan + `style_guide.md`) and the tools. **The model decides the order** and can skip steps (no photo → text only; venue not found → baseline).
-3. Every tool call is shown on the page as a live step (Server-Sent Events).
-4. After at most 8 tool calls, Gemini writes the **final answer as structured JSON** (a response schema). The server checks it against the facts: unknown wardrobe ids are removed, the score is clamped, and confidence is capped by the real evidence.
-5. Follow-up questions go to `POST /api/chat` in the same session (max 4 more tool calls each).
+2. **Research, in parallel, in code** (asyncio). `find_venue` and `analyze_outfit` start together. As soon as the venue is known, `build_venue_style_profile` and `get_weather_window` run together. `baseline_style` runs only when the venue photos show fewer than 3 guests (or the venue is not found; then the weather uses the city's coordinates). Perception uses the **fast model** (`GEMINI_MODEL_FAST`).
+3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
+4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so in each turn the model decides: search the wardrobe, or answer. Normal case: 2 calls (search wardrobe → answer). Hard cap: 3 calls; the last one must answer.
+5. The server checks the answer against the facts: unknown wardrobe ids are removed, the score is clamped, and confidence is capped by the real evidence. The page shows the total time and how many Gemini calls were used.
+6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
+
+### Gemini calls per check
+
+| | Fast model (perception) | Main model (reasoning) |
+|---|---|---|
+| Venue already cached (normal demo case) | 1 (outfit) | 2 (wardrobe search → answer), max 3 |
+| New venue | 2 (venue photos + reviews, outfit) | 2, max 3 |
+| New venue, few guests in photos | 3 (+ baseline, cached per city and venue type) | 2, max 3 |
+| Follow-up question | 0 | 1–2 |
+| Wardrobe import | 1 per new photo | 0 |
 
 ## Tools
 
@@ -116,7 +124,8 @@ pytest -q                                                   # run the tests (no 
 | Name | Needed | What it is |
 |---|---|---|
 | `GEMINI_API_KEY` | yes | Google AI Studio key |
-| `GEMINI_MODEL` | yes | A stable Gemini Flash model name. Never hard-coded in the code. |
+| `GEMINI_MODEL` | yes | Main model: agent reasoning and the final answer. A stable Gemini Flash model. Never hard-coded. |
+| `GEMINI_MODEL_FAST` | no (falls back to `GEMINI_MODEL`) | Fast model for perception: venue photos + reviews, outfit, wardrobe import, baseline. For example `gemini-3.5-flash-lite`. Has its own quota. |
 | `GOOGLE_PLACES_API_KEY` | yes | Google Maps Platform key with *Places API (New)* enabled |
 | `MAX_REQUESTS_PER_IP_PER_DAY` | no (default 10) | Outfit checks per visitor per day |
 | `GEMINI_THINKING_LEVEL` | no (default `low`) | Gemini thinking level for agent calls (`minimal`, `low`, `medium`, `high`). Empty = model default. Low keeps checks fast. |
@@ -127,7 +136,8 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 ## Limits and cost control
 
 - **Per-IP daily limit** (default 10 checks), stored in SQLite as a salted hash, never as a raw IP. Friendly message when reached.
-- **Max 8 tool calls** per check, **4** per follow-up, **10** follow-ups per session.
+- **Max 3 main-model calls and 8 tool calls** per check, **2** main-model calls per follow-up, **10** follow-ups per session.
+- Two models with **separate quotas**: perception on the fast model, reasoning on the main model.
 - Uploads: **max 8 MB**, images only; every photo is shrunk to 1024 px before it goes to Gemini. Venue photos are fetched at 800 px.
 - Places requests use **FieldMask** so only the needed fields are requested and billed.
 - The venue style profile is **cached for 7 days** per venue, so popular venues cost almost nothing after the first check. `scripts/prewarm.py` fills it before a demo.

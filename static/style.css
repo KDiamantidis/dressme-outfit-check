@@ -265,3 +265,10 @@ button:disabled { opacity: 0.5; cursor: default; }
   .change-row { flex-direction: column; }
   .wardrobe ul { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
 }
+
+/* timing */
+.progress li { display: flex; justify-content: space-between; gap: 16px; }
+.step-time, .reply-time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reply-time { display: block; margin-top: 6px; }
+.progress li.summary { padding-left: 0; font-size: 13px; color: var(--muted); border-bottom: 0; }
+.progress li.summary::before { content: none; }

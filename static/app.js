@@ -79,10 +79,25 @@ async function errorText(res) {
 }
 
 // ---------- progress ----------
+const secs = (ms) => `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0)} s`;
+
+function timingLine(data) {
+  const t = data.timing || {};
+  const c = data.llm_calls || {};
+  const parts = [];
+  if (typeof t.total_ms === "number") parts.push(`Done in ${secs(t.total_ms)}`);
+  if (typeof data.tool_calls === "number") parts.push(`${data.tool_calls} research steps`);
+  if (c.main !== undefined) parts.push(`${c.main} reasoning + ${c.fast} vision calls to Gemini`);
+  return parts.join(" · ");
+}
+
 let lastPending = null;
 function addStep(ev) {
   if (lastPending) { lastPending.classList.remove("pending"); lastPending.classList.add("done"); }
-  const li = el("li", { class: ev.warn ? "warn" : ev.done ? "done" : "pending", text: ev.text });
+  const li = el("li", { class: ev.warn ? "warn" : ev.done ? "done" : "pending" },
+    el("span", { text: ev.text }),
+    typeof ev.ms === "number" ? el("span", { class: "step-time", text: secs(ev.ms) }) : null,
+  );
   progress.append(li);
   lastPending = ev.done ? null : li;
 }
@@ -161,7 +176,7 @@ function renderResult(data) {
   const evidence = el("section", { class: "block evidence" },
     el("h3", { text: "What this is based on" }),
     el("ul", {}, a.evidence.map((e) => el("li", { text: e }))),
-    el("p", { class: "muted small", text: `${data.tool_calls} research steps by the agent.` }),
+    el("p", { class: "muted small", text: timingLine(data) }),
   );
 
   const foot = data.places_used
@@ -205,6 +220,7 @@ form.addEventListener("submit", async (event) => {
       else if (ev.type === "result") {
         finishSteps();
         sessionId = ev.data.session_id;
+        progress.append(el("li", { class: "summary", text: timingLine(ev.data) }));
         renderResult(ev.data);
         chat.hidden = false;
       } else if (ev.type === "error") {
@@ -249,6 +265,7 @@ chatForm.addEventListener("submit", async (event) => {
           el("span", { text: d.reply }),
           d.updated_fit_score !== null && d.updated_fit_score !== undefined
             ? el("span", { class: "new-score", text: ` New venue fit: ${d.updated_fit_score} / 100` }) : null,
+          d.timing ? el("span", { class: "reply-time", text: secs(d.timing.total_ms) }) : null,
           Object.keys(d.items || {}).length
             ? el("span", { class: "alt-items" }, Object.values(d.items).map((it) => itemThumb(it))) : null,
         );

@@ -47,6 +47,7 @@ def health() -> dict:
         "config": {
             "gemini_key_set": bool(s.gemini_api_key),
             "gemini_model": s.gemini_model or None,
+            "gemini_model_fast": s.gemini_model_fast or s.gemini_model or None,
             "places_key_set": bool(s.google_places_api_key),
             "max_requests_per_ip_per_day": s.max_requests_per_ip_per_day,
         },
@@ -91,6 +92,8 @@ def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = N
             payload = job(q.put)
             if isinstance(payload, dict):
                 state["tool_calls"] = payload.get("tool_calls")
+                if payload.get("llm_calls"):
+                    detail = "gemini " + json.dumps(payload["llm_calls"])
         except Exception as exc:  # report, never crash the stream
             log.exception("%s failed", kind)
             outcome, detail = "error", f"{type(exc).__name__}: {exc}"

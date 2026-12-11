@@ -93,7 +93,7 @@ def clamp(n: object) -> int:
 def gemini_analyse(jpeg: bytes) -> GarmentInfo:
     from app import llm
 
-    return llm.generate_structured([llm.image_part(jpeg), PROMPT], GarmentInfo, system=SYSTEM, temperature=0.2)
+    return llm.generate_structured([llm.image_part(jpeg), PROMPT], GarmentInfo, system=SYSTEM, temperature=0.2, model="fast")
 
 
 def list_photos(photos_dir: Path) -> list[Path]:

@@ -42,6 +42,7 @@ def baseline_style(city: str, venue_type: str, *, use_cache: bool = True) -> Bas
         _BaselineOut,
         system=SYSTEM,
         temperature=0.3,
+        model="fast",
     )
     result = BaselineStyle(city=city, venue_type=venue_type, crowd=out.crowd, notes=out.notes[:3])
     db.save_profile(key, result.model_dump())

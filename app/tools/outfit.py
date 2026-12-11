@@ -62,7 +62,7 @@ def analyze_outfit(image_jpeg: bytes | None = None, text: str | None = None) -> 
         parts.append(llm.image_part(image_jpeg))
     if text:
         parts.append(f"The user describes the outfit: {text[:1000]}")
-    result = llm.generate_structured(parts, OutfitAnalysis, system=SYSTEM, temperature=0.2)
+    result = llm.generate_structured(parts, OutfitAnalysis, system=SYSTEM, temperature=0.2, model="fast")
     if not image_jpeg:
         result.photo_kind = "text"
     return result

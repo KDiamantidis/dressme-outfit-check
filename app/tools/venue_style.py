@@ -140,7 +140,7 @@ def build_venue_style_profile(
     else:
         parts.append("Guest reviews: none available.")
 
-    analysis = llm.generate_structured(parts, PhotoAnalysis, system=SYSTEM, temperature=0.2)
+    analysis = llm.generate_structured(parts, PhotoAnalysis, system=SYSTEM, temperature=0.2, model="fast")
 
     valid = {p.index for p in analysis.photos if p.shows_people and 1 <= p.index <= len(photos)}
     with_people = len(valid)

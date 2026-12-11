@@ -178,3 +178,17 @@ def _at(h: dict, key: str, i: int):
 
 def _int(v) -> int | None:
     return int(v) if v is not None else None
+
+
+GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
+
+
+def geocode_city(city: str) -> tuple[float, float, str] | None:
+    """City name -> (lat, lng, label) with Open-Meteo's free geocoder. Used when the venue is not found."""
+    resp = http.request("GET", GEOCODE_URL, params={"name": city.strip()[:80], "count": 1, "format": "json"})
+    results = resp.json().get("results") or []
+    if not results:
+        return None
+    r = results[0]
+    label = ", ".join(x for x in (r.get("name"), r.get("country")) if x)
+    return float(r["latitude"]), float(r["longitude"]), label

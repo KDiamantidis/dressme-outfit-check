@@ -77,3 +77,14 @@ def test_bring_hint_levels():
     assert "winter coat" in bring_hint(-10, 0, 0, 5)
     assert "rain is likely" in bring_hint(15, 80, 2, 5)
     assert bring_hint(None, None, None, None) == ""
+
+
+@respx.mock
+def test_geocode_city():
+    from app.tools.weather import GEOCODE_URL, geocode_city
+
+    respx.get(GEOCODE_URL).mock(return_value=httpx.Response(200, json={"results": [
+        {"name": "Trondheim", "country": "Norway", "latitude": 63.43, "longitude": 10.39}]}))
+    assert geocode_city("Trondheim") == (63.43, 10.39, "Trondheim, Norway")
+    respx.get(GEOCODE_URL).mock(return_value=httpx.Response(200, json={}))
+    assert geocode_city("Nowhere") is None

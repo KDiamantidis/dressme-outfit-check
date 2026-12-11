@@ -1,6 +1,6 @@
 """Run the full agent from the command line and print the progress + final JSON.
 
-    python scripts/try_agent.py "Blå" "Oslo" --text "grey hoodie, light jeans, white running shoes"
+    python -u scripts/try_agent.py "Blå" "Oslo" --text "grey hoodie, light jeans, white running shoes"
     python scripts/try_agent.py "Blå" "Oslo" --photo my_outfit.jpg --date 2026-12-12
 """
 
@@ -44,9 +44,13 @@ def main() -> None:
     payload = agent.run_check(s, emit)
     print(json.dumps(payload["answer"], indent=2, ensure_ascii=False))
     print(f"tool calls: {payload['tool_calls']}, items: {list(payload['items'])}")
+    print(f"gemini calls: {payload['llm_calls']}, total {payload['timing']['total_ms'] / 1000:.1f}s")
+    for t in payload["timing"]["steps"]:
+        print(f"  {t['step']:<28} {t['ms'] / 1000:5.1f}s")
     if args.ask:
         out = agent.run_followup(s, args.ask, emit)
         print("\nQ:", args.ask, "\nA:", out["reply"], "| new score:", out["updated_fit_score"])
+        print(f"gemini calls: {out['llm_calls']}, {out['timing']['total_ms'] / 1000:.1f}s")
 
 
 if __name__ == "__main__":

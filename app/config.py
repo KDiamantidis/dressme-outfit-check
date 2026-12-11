@@ -28,6 +28,7 @@ def _int_env(name: str, default: int) -> int:
 class Settings:
     gemini_api_key: str
     gemini_model: str
+    gemini_model_fast: str
     google_places_api_key: str
     max_requests_per_ip_per_day: int
     thinking_level: str
@@ -39,6 +40,7 @@ def get_settings() -> Settings:
     return Settings(
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "").strip(),
+        gemini_model_fast=os.getenv("GEMINI_MODEL_FAST", "").strip(),
         google_places_api_key=os.getenv("GOOGLE_PLACES_API_KEY", "").strip(),
         max_requests_per_ip_per_day=_int_env("MAX_REQUESTS_PER_IP_PER_DAY", 10),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),
