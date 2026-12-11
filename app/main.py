@@ -21,7 +21,7 @@ from app import agent, db
 from app.config import DATA_DIR, STATIC_DIR, get_settings
 from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
-from app.llm import LLMConfigError
+from app.llm import LLMConfigError, exhausted_models
 from app.tools.wardrobe import load_wardrobe
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -48,6 +48,9 @@ def health() -> dict:
             "gemini_key_set": bool(s.gemini_api_key),
             "gemini_model": s.gemini_model or None,
             "gemini_model_fast": s.gemini_model_fast or s.gemini_model or None,
+            "gemini_model_fallbacks": list(s.gemini_model_fallbacks),
+            "gemini_model_fast_fallbacks": list(s.gemini_model_fast_fallbacks),
+            "gemini_models_out_of_quota": exhausted_models(),
             "places_key_set": bool(s.google_places_api_key),
             "max_requests_per_ip_per_day": s.max_requests_per_ip_per_day,
         },

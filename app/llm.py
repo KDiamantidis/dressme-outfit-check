@@ -4,6 +4,11 @@ Two models, both from env vars (never hard-coded):
 - "main"  = GEMINI_MODEL       -> agent reasoning and the final answer
 - "fast"  = GEMINI_MODEL_FAST  -> perception: venue photos + reviews, outfit, wardrobe import, baseline
 Each model has its own quota. If GEMINI_MODEL_FAST is empty, the main model is used for both.
+
+Fallback chains: when a model answers 429 (quota used up), the next model in
+GEMINI_MODEL_FALLBACKS / GEMINI_MODEL_FAST_FALLBACKS is tried. Exhausted models are remembered
+(in SQLite, so restarts remember too): per-minute limits for ~1 minute, daily limits until the
+daily reset (midnight Pacific time), so we do not waste requests on them.
 """
 
 from __future__ import annotations
@@ -12,16 +17,20 @@ import contextvars
 import logging
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, TypeVar
 
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel
 
+from app import db
 from app.config import get_settings
 from app.http import ExternalError, QuotaError
 
 log = logging.getLogger(__name__)
+# The SDK warns when a response holds a function call and we read .parsed; that is expected here.
+logging.getLogger("google_genai.types").setLevel(logging.ERROR)
 
 T = TypeVar("T", bound=BaseModel)
 Kind = Literal["main", "fast"]
@@ -52,6 +61,68 @@ def model_name(kind: Kind = "main") -> str:
     return name
 
 
+def model_chain(kind: Kind = "main") -> list[str]:
+    """Primary model first, then its fallbacks (no duplicates)."""
+    s = get_settings()
+    fallbacks = s.gemini_model_fast_fallbacks if kind == "fast" else s.gemini_model_fallbacks
+    chain: list[str] = []
+    for name in (model_name(kind), *fallbacks):
+        if name and name not in chain:
+            chain.append(name)
+    return chain
+
+
+# ---- exhausted models ---------------------------------------------------------------
+
+EXHAUSTED_PREFIX = "gemini_exhausted:"
+PER_MINUTE_COOLDOWN = 65
+UNKNOWN_COOLDOWN = 600
+
+
+def next_daily_reset(now: datetime | None = None) -> datetime:
+    """Gemini daily quotas reset at midnight Pacific time (PST = UTC-8, PDT = UTC-7)."""
+    now = now or datetime.now(timezone.utc)
+    year = now.year
+    march = datetime(year, 3, 8) + timedelta(days=(6 - datetime(year, 3, 8).weekday()) % 7)  # 2nd Sunday
+    nov = datetime(year, 11, 1) + timedelta(days=(6 - datetime(year, 11, 1).weekday()) % 7)  # 1st Sunday
+    local_guess = now.replace(tzinfo=None) - timedelta(hours=8)
+    offset = 7 if march + timedelta(hours=2) <= local_guess < nov + timedelta(hours=1) else 8
+    local = now.replace(tzinfo=None) - timedelta(hours=offset)
+    midnight = datetime(local.year, local.month, local.day) + timedelta(days=1)
+    return (midnight + timedelta(hours=offset)).replace(tzinfo=timezone.utc)
+
+
+def _cooldown_until(exc: Exception, now: datetime | None = None) -> datetime:
+    now = now or datetime.now(timezone.utc)
+    msg = str(exc)
+    if "PerDay" in msg or "per day" in msg.lower():
+        return next_daily_reset(now)
+    if "PerMinute" in msg or "per minute" in msg.lower():
+        return now + timedelta(seconds=PER_MINUTE_COOLDOWN)
+    return now + timedelta(seconds=UNKNOWN_COOLDOWN)
+
+
+def mark_exhausted(name: str, until: datetime) -> None:
+    log.warning("gemini model %s is out of quota until %s", name, until.isoformat(timespec="minutes"))
+    db.set_meta(EXHAUSTED_PREFIX + name, until.isoformat())
+
+
+def exhausted_models(now: datetime | None = None) -> dict[str, str]:
+    """Models we should not call now -> until when (ISO, UTC). Expired entries are removed."""
+    now = now or datetime.now(timezone.utc)
+    out = {}
+    for name, until in db.get_meta_prefix(EXHAUSTED_PREFIX).items():
+        try:
+            when = datetime.fromisoformat(until)
+        except ValueError:
+            when = now
+        if when > now:
+            out[name] = until
+        else:
+            db.delete_meta(EXHAUSTED_PREFIX + name)
+    return out
+
+
 def thinking_config() -> types.ThinkingConfig | None:
     """Low thinking keeps the agent fast. GEMINI_THINKING_LEVEL='' uses the model default."""
     level = get_settings().thinking_level
@@ -70,17 +141,19 @@ _usage_lock = threading.Lock()
 
 def start_usage() -> dict:
     """Start counting Gemini calls for the current request. Threads/tasks started after this share it."""
-    counter = {"main": 0, "fast": 0, "main_seconds": 0.0, "fast_seconds": 0.0}
+    counter = {"main": 0, "fast": 0, "main_seconds": 0.0, "fast_seconds": 0.0, "models": {}}
     _usage.set(counter)
     return counter
 
 
-def _count(kind: Kind, seconds: float) -> None:
+def _count(kind: Kind, seconds: float, name: str | None = None) -> None:
     counter = _usage.get()
     if counter is not None:
         with _usage_lock:
             counter[kind] += 1
             counter[f"{kind}_seconds"] = round(counter[f"{kind}_seconds"] + seconds, 2)
+            if name:
+                counter["models"][name] = counter["models"].get(name, 0) + 1
 
 
 # ---- calls ----------------------------------------------------------------------------
@@ -95,44 +168,57 @@ def generate(
     *,
     model: Kind = "main",
     retries: int = 2,
+    chain: list[str] | None = None,
 ) -> types.GenerateContentResponse:
-    """Call Gemini with retries on overload / rate limit / network errors. Logs the time of each call."""
-    name = model_name(model)
-    if name in _no_thinking and config.thinking_config is not None:
-        config = config.model_copy(update={"thinking_config": None})
+    """Call Gemini. Walks the model chain: a 429 marks the model exhausted and moves to the next.
+
+    Other temporary errors (5xx, network) are retried on the same model. Logs the time of each call.
+    """
+    chain = chain or model_chain(model)
+    skip = exhausted_models()
+    candidates = [m for m in chain if m not in skip]
+    if not candidates:
+        raise QuotaError(f"All Gemini models for '{model}' are out of quota: {', '.join(chain)}")
+
     last: Exception | None = None
-    for attempt in range(retries + 1):
-        t0 = time.perf_counter()
-        try:
-            resp = get_client().models.generate_content(model=name, contents=contents, config=config)
-            took = time.perf_counter() - t0
-            _count(model, took)
-            usage = getattr(resp, "usage_metadata", None)
-            log.info("gemini %s (%s) took %.1fs, tokens=%s", model, name, took,
-                     getattr(usage, "total_token_count", None))
-            return resp
-        except errors.APIError as exc:
-            last = exc
-            code = getattr(exc, "code", None)
-            if _is_thinking_rejection(exc) and config.thinking_config is not None:
-                log.warning("model %s does not accept thinking_config; retrying without it", name)
-                _no_thinking.add(name)
-                config = config.model_copy(update={"thinking_config": None})
-                continue
-            # 429: one short retry only (per-minute limits); daily quota will not come back soon.
-            if code == 429 and attempt >= 1:
-                break
-            if code not in (429, 500, 503, 504) or attempt >= retries:
-                break
-        except Exception as exc:  # network / timeout
-            last = exc
-            if attempt >= retries:
-                break
-        log.info("retrying gemini %s (attempt %d): %s", model, attempt + 1, str(last)[:200])
-        time.sleep(1.5 * (2**attempt))
-    if getattr(last, "code", None) == 429:
-        raise QuotaError(f"Gemini quota or rate limit reached ({name}): {last}")
-    raise ExternalError(f"Gemini failed ({name}): {last}")
+    for i, name in enumerate(candidates):
+        cfg = config
+        if name in _no_thinking and cfg.thinking_config is not None:
+            cfg = cfg.model_copy(update={"thinking_config": None})
+        if i > 0:
+            log.warning("gemini %s: falling back to %s", model, name)
+        attempt = 0
+        while True:
+            t0 = time.perf_counter()
+            try:
+                resp = get_client().models.generate_content(model=name, contents=contents, config=cfg)
+                took = time.perf_counter() - t0
+                _count(model, took, name)
+                usage = getattr(resp, "usage_metadata", None)
+                log.info("gemini %s (%s) took %.1fs, tokens=%s", model, name, took,
+                         getattr(usage, "total_token_count", None))
+                return resp
+            except errors.APIError as exc:
+                last = exc
+                code = getattr(exc, "code", None)
+                if code == 429:
+                    mark_exhausted(name, _cooldown_until(exc))
+                    break  # next model in the chain
+                if _is_thinking_rejection(exc) and cfg.thinking_config is not None:
+                    log.warning("model %s does not accept thinking_config; retrying without it", name)
+                    _no_thinking.add(name)
+                    cfg = cfg.model_copy(update={"thinking_config": None})
+                    continue
+                if code not in (500, 503, 504) or attempt >= retries:
+                    raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
+            except Exception as exc:  # network / timeout
+                last = exc
+                if attempt >= retries:
+                    raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
+            log.info("retrying gemini %s (attempt %d): %s", name, attempt + 1, str(last)[:200])
+            time.sleep(1.5 * (2**attempt))
+            attempt += 1
+    raise QuotaError(f"Gemini quota used up for all models ({', '.join(candidates)}): {last}")
 
 
 def generate_structured(
@@ -142,6 +228,7 @@ def generate_structured(
     system: str | None = None,
     temperature: float = 0.4,
     model: Kind = "fast",
+    chain: list[str] | None = None,
 ) -> T:
     """One-shot call that must return JSON matching `schema` (a pydantic model).
 
@@ -154,7 +241,7 @@ def generate_structured(
         response_schema=schema,
         thinking_config=thinking_config(),
     )
-    resp = generate(parts, config, model=model)
+    resp = generate(parts, config, model=model, chain=chain)
     parsed = resp.parsed
     if isinstance(parsed, schema):
         return parsed

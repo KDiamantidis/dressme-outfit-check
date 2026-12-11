@@ -101,7 +101,7 @@ def scripted_llm(monkeypatch, script):
 
     def fake_generate(contents, config, *, model="main", **kw):
         seen.append({"model": model, "config": config, "contents": list(contents)})
-        agent.llm._count(model, 0.01)
+        agent.llm._count(model, 0.01, f"test-{model}")
         item = script.pop(0)
         return item(config) if callable(item) else item
 
@@ -152,7 +152,7 @@ def test_research_runs_in_parallel_then_two_main_calls(monkeypatch):
     assert set(payload["items"]) == {"outer-black-wool-coat", "shoes-black-boots", "acc-grey-scarf"}
     assert payload["places_used"] and payload["venue"]["name"] == "BLÅ"
     assert payload["tool_calls"] == 5  # 4 research + 1 wardrobe search
-    assert payload["llm_calls"] == {"main": 2, "fast": 0}  # fast tools are mocked here
+    assert payload["llm_calls"] == {"main": 2, "fast": 0, "models": {"test-main": 2}}  # fast tools mocked
     assert payload["timing"]["total_ms"] >= 0
     assert {t["step"] for t in payload["timing"]["steps"]} >= {"find_venue", "analyze_outfit", "search_wardrobe"}
 
@@ -236,7 +236,7 @@ def test_followup_one_call_or_two_with_a_tool(monkeypatch):
     assert len(seen) == 1
     assert out["reply"] == "Boots are better." and out["updated_fit_score"] == 82
     assert list(out["items"]) == ["shoes-black-boots"]
-    assert out["llm_calls"] == {"main": 1, "fast": 0}
+    assert out["llm_calls"] == {"main": 1, "fast": 0, "models": {"test-main": 1}}
     assert events[-1]["type"] == "reply"
 
     seen = scripted_llm(monkeypatch, [resp(WARDROBE_CALL), resp(text(json.dumps({**reply, "updated_fit_score": -1})))])

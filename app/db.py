@@ -156,3 +156,25 @@ def log_request(
             ),
         )
         c.commit()
+
+
+# ---- small key/value state (e.g. exhausted Gemini models) ------------------------
+
+def set_meta(key: str, value: str) -> None:
+    with _lock:
+        c = conn()
+        c.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", (key, value))
+        c.commit()
+
+
+def get_meta_prefix(prefix: str) -> dict[str, str]:
+    with _lock:
+        rows = conn().execute("SELECT key, value FROM meta WHERE key LIKE ?", (prefix + "%",)).fetchall()
+    return {k[len(prefix):]: v for k, v in rows}
+
+
+def delete_meta(key: str) -> None:
+    with _lock:
+        c = conn()
+        c.execute("DELETE FROM meta WHERE key = ?", (key,))
+        c.commit()

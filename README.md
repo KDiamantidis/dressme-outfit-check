@@ -117,6 +117,7 @@ pytest -q                                                   # run the tests (no 
 
 1. Put 15–25 photos in `data/wardrobe_photos/`, one garment per photo.
 2. Run `python scripts/import_wardrobe.py`. Gemini describes each photo once (name, type, color, style, formality, warmth), and small thumbnails are made.
+   Use `--model gemini-3.1-flash-lite` to run it on a separate model (its own quota).
 3. Fix anything by hand in `data/wardrobe.json`. A re-run keeps your edits and only adds new photos (`--force` redoes everything, `--prune` removes items whose photo is gone).
 
 ## Environment variables
@@ -126,6 +127,8 @@ pytest -q                                                   # run the tests (no 
 | `GEMINI_API_KEY` | yes | Google AI Studio key |
 | `GEMINI_MODEL` | yes | Main model: agent reasoning and the final answer. A stable Gemini Flash model. Never hard-coded. |
 | `GEMINI_MODEL_FAST` | no (falls back to `GEMINI_MODEL`) | Fast model for perception: venue photos + reviews, outfit, wardrobe import, baseline. For example `gemini-3.5-flash-lite`. Has its own quota. |
+| `GEMINI_MODEL_FALLBACKS` | no | Comma list of main models to try in order when one is out of quota (429), e.g. `gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite`. |
+| `GEMINI_MODEL_FAST_FALLBACKS` | no | The same for the fast model, e.g. `gemini-3.5-flash-lite,gemini-3.1-flash-lite`. |
 | `GOOGLE_PLACES_API_KEY` | yes | Google Maps Platform key with *Places API (New)* enabled |
 | `MAX_REQUESTS_PER_IP_PER_DAY` | no (default 10) | Outfit checks per visitor per day |
 | `GEMINI_THINKING_LEVEL` | no (default `low`) | Gemini thinking level for agent calls (`minimal`, `low`, `medium`, `high`). Empty = model default. Low keeps checks fast. |
@@ -138,6 +141,7 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 - **Per-IP daily limit** (default 10 checks), stored in SQLite as a salted hash, never as a raw IP. Friendly message when reached.
 - **Max 3 main-model calls and 8 tool calls** per check, **2** main-model calls per follow-up, **10** follow-ups per session.
 - Two models with **separate quotas**: perception on the fast model, reasoning on the main model.
+- **Fallback chains:** when a model is out of quota (HTTP 429), the next model in its chain is used. Out-of-quota models are remembered in SQLite (per-minute limits for about a minute, daily limits until the daily reset at midnight Pacific time), so no request is wasted on them. `/api/health` lists them.
 - Uploads: **max 8 MB**, images only; every photo is shrunk to 1024 px before it goes to Gemini. Venue photos are fetched at 800 px.
 - Places requests use **FieldMask** so only the needed fields are requested and billed.
 - The venue style profile is **cached for 7 days** per venue, so popular venues cost almost nothing after the first check. `scripts/prewarm.py` fills it before a demo.

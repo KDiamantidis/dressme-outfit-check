@@ -24,11 +24,18 @@ def _int_env(name: str, default: int) -> int:
         return default
 
 
+def _list_env(name: str) -> tuple[str, ...]:
+    """Comma-separated list, e.g. 'a, b,c' -> ('a', 'b', 'c')."""
+    return tuple(x.strip() for x in os.getenv(name, "").split(",") if x.strip())
+
+
 @dataclass(frozen=True)
 class Settings:
     gemini_api_key: str
     gemini_model: str
     gemini_model_fast: str
+    gemini_model_fallbacks: tuple[str, ...]
+    gemini_model_fast_fallbacks: tuple[str, ...]
     google_places_api_key: str
     max_requests_per_ip_per_day: int
     thinking_level: str
@@ -41,6 +48,8 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         gemini_model=os.getenv("GEMINI_MODEL", "").strip(),
         gemini_model_fast=os.getenv("GEMINI_MODEL_FAST", "").strip(),
+        gemini_model_fallbacks=_list_env("GEMINI_MODEL_FALLBACKS"),
+        gemini_model_fast_fallbacks=_list_env("GEMINI_MODEL_FAST_FALLBACKS"),
         google_places_api_key=os.getenv("GOOGLE_PLACES_API_KEY", "").strip(),
         max_requests_per_ip_per_day=_int_env("MAX_REQUESTS_PER_IP_PER_DAY", 10),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),

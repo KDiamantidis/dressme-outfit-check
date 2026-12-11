@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from google.genai import errors, types
 from pydantic import BaseModel
@@ -51,11 +53,96 @@ def test_fast_model_falls_back_to_main(monkeypatch):
     assert llm.model_name("fast") == "test-model"
 
 
-def test_quota_error_retries_once_only(monkeypatch):
-    models = install(monkeypatch, lambda n, cfg: (_ for _ in ()).throw(api_error(429, "quota exceeded")))
+def use_chains(monkeypatch, main="m1,m2,m3", fast="f1,f2"):
+    monkeypatch.setenv("GEMINI_MODEL", main.split(",")[0])
+    monkeypatch.setenv("GEMINI_MODEL_FALLBACKS", main)
+    monkeypatch.setenv("GEMINI_MODEL_FAST", fast.split(",")[0])
+    monkeypatch.setenv("GEMINI_MODEL_FAST_FALLBACKS", fast)
+    config.get_settings.cache_clear()
+
+
+DAILY_429 = "Quota exceeded. quotaId: GenerateRequestsPerDayPerProjectPerModel-FreeTier"
+MINUTE_429 = "Quota exceeded. quotaId: GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+
+
+def test_model_chain_has_no_duplicates(monkeypatch):
+    use_chains(monkeypatch, main="m1,m1,m2", fast="f1,m2")
+    assert llm.model_chain("main") == ["m1", "m2"]
+    assert llm.model_chain("fast") == ["f1", "m2"]
+
+
+def test_quota_falls_back_and_remembers_exhausted_model(monkeypatch):
+    use_chains(monkeypatch)
+
+    def behaviour(n, cfg):
+        return ok_response()
+
+    models = install(monkeypatch, behaviour)
+    original = models.generate_content
+
+    def generate_content(*, model, contents, config):
+        if model == "m1":
+            models.calls.append({"model": model, "config": config})
+            raise api_error(429, DAILY_429)
+        return original(model=model, contents=contents, config=config)
+
+    models.generate_content = generate_content
+    usage = llm.start_usage()
+    llm.generate(["hi"], types.GenerateContentConfig(), model="main")
+    assert [c["model"] for c in models.calls] == ["m1", "m2"]
+    assert "m1" in llm.exhausted_models()
+
+    # Next call skips m1 without spending a request on it.
+    llm.generate(["again"], types.GenerateContentConfig(), model="main")
+    assert [c["model"] for c in models.calls] == ["m1", "m2", "m2"]
+    assert usage["models"] == {"m2": 2} and usage["main"] == 2
+
+    # The fast chain is separate and still starts at f1.
+    llm.generate_structured(["x"], Out)
+    assert models.calls[-1]["model"] == "f1"
+
+
+def test_all_models_exhausted_raises_without_calling(monkeypatch):
+    use_chains(monkeypatch, main="m1,m2")
+    models = install(monkeypatch, lambda n, cfg: (_ for _ in ()).throw(api_error(429, DAILY_429)))
     with pytest.raises(QuotaError):
         llm.generate(["hi"], types.GenerateContentConfig())
-    assert len(models.calls) == 2
+    assert len(models.calls) == 2  # one request per model, no same-model retries
+    with pytest.raises(QuotaError, match="out of quota"):
+        llm.generate(["hi"], types.GenerateContentConfig())
+    assert len(models.calls) == 2  # nothing wasted
+
+
+def test_cooldowns():
+    now = datetime(2026, 12, 11, 21, 0, tzinfo=timezone.utc)
+    assert llm._cooldown_until(Exception(MINUTE_429), now) == now + timedelta(seconds=65)
+    assert llm._cooldown_until(Exception(DAILY_429), now) == datetime(2026, 12, 12, 8, 0, tzinfo=timezone.utc)
+    assert llm._cooldown_until(Exception("429 something"), now) == now + timedelta(seconds=600)
+    # Summer time (PDT, UTC-7)
+    summer = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    assert llm.next_daily_reset(summer) == datetime(2026, 7, 2, 7, 0, tzinfo=timezone.utc)
+    # Just after midnight Pacific -> the next one, a day later
+    assert llm.next_daily_reset(datetime(2026, 12, 12, 8, 5, tzinfo=timezone.utc)) == datetime(2026, 12, 13, 8, 0, tzinfo=timezone.utc)
+
+
+def test_exhausted_entries_expire(monkeypatch):
+    llm.mark_exhausted("m1", datetime(2026, 1, 1, tzinfo=timezone.utc))
+    assert "m1" not in llm.exhausted_models(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    llm.mark_exhausted("m2", datetime(2099, 1, 1, tzinfo=timezone.utc))
+    assert "m2" in llm.exhausted_models()
+
+
+def test_server_errors_retry_same_model(monkeypatch):
+    use_chains(monkeypatch, main="m1,m2")
+
+    def behaviour(n, cfg):
+        if n == 1:
+            raise api_error(503, "overloaded")
+        return ok_response()
+
+    models = install(monkeypatch, behaviour)
+    llm.generate(["hi"], types.GenerateContentConfig())
+    assert [c["model"] for c in models.calls] == ["m1", "m1"]
 
 
 def test_model_without_thinking_support_is_retried_without_it(monkeypatch):

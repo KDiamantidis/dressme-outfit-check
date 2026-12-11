@@ -3,6 +3,7 @@
     python scripts/import_wardrobe.py
     python scripts/import_wardrobe.py --dry-run
     python scripts/import_wardrobe.py --force --prune
+    python scripts/import_wardrobe.py --model gemini-3.1-flash-lite   # use a separate model (own quota)
 
 One garment per photo (jpg, jpeg, png, webp). Gemini describes each new photo once.
 Items that are already in wardrobe.json (matched by the `source` file name) are kept
@@ -90,10 +91,21 @@ def clamp(n: object) -> int:
         return 3
 
 
-def gemini_analyse(jpeg: bytes) -> GarmentInfo:
-    from app import llm
+def make_analyser(models: list[str] | None = None) -> AnalyseFn:
+    """Gemini analyser. `models`: explicit model chain (from --model); default = the fast chain from .env."""
 
-    return llm.generate_structured([llm.image_part(jpeg), PROMPT], GarmentInfo, system=SYSTEM, temperature=0.2, model="fast")
+    def analyse(jpeg: bytes) -> GarmentInfo:
+        from app import llm
+
+        return llm.generate_structured(
+            [llm.image_part(jpeg), PROMPT], GarmentInfo, system=SYSTEM, temperature=0.2,
+            model="fast", chain=models or None,
+        )
+
+    return analyse
+
+
+gemini_analyse = make_analyser()
 
 
 def list_photos(photos_dir: Path) -> list[Path]:
@@ -261,13 +273,21 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="Show what would happen, change nothing")
     ap.add_argument("--prune", action="store_true", help="Remove items whose photo no longer exists")
     ap.add_argument("--keep-placeholders", action="store_true", help="Keep the old placeholder items")
+    ap.add_argument(
+        "--model",
+        help="Gemini model(s) to use, comma list tried in order on quota errors, e.g. "
+        "'gemini-3.1-flash-lite' (default: GEMINI_MODEL_FAST + GEMINI_MODEL_FAST_FALLBACKS)",
+    )
     args = ap.parse_args()
 
     if not list_photos(args.photos):
         print(f"No photos found in {args.photos}. Put your jpg/png/webp photos there and run again.")
         sys.exit(1)
     flags = Flags(args.force, args.dry_run, args.prune, args.keep_placeholders)
-    res = run_import(args.photos, args.wardrobe, flags, gemini_analyse)
+    models = [m.strip() for m in (args.model or "").split(",") if m.strip()]
+    if models:
+        print(f"Using model(s): {', '.join(models)}")
+    res = run_import(args.photos, args.wardrobe, flags, make_analyser(models))
     print(summary(res, flags))
 
 

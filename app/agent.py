@@ -537,7 +537,8 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         "places_used": "venue" in facts,
         "tool_calls": session.tool_calls,
         "timing": {"total_ms": total_ms, "steps": session.timings},
-        "llm_calls": {"main": usage.get("main", 0), "fast": usage.get("fast", 0)},
+        "llm_calls": {"main": usage.get("main", 0), "fast": usage.get("fast", 0),
+                      "models": usage.get("models", {})},
     }
 
 
@@ -591,7 +592,8 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
     log.info("follow-up done in %.1fs | gemini main=%d fast=%d", total_ms / 1000, usage["main"], usage["fast"])
     payload = {
         "reply": ans.reply, "updated_fit_score": score, "items": {i: all_items[i] for i in ids},
-        "timing": {"total_ms": total_ms}, "llm_calls": {"main": usage["main"], "fast": usage["fast"]},
+        "timing": {"total_ms": total_ms},
+        "llm_calls": {"main": usage["main"], "fast": usage["fast"], "models": usage.get("models", {})},
     }
     emit({"type": "reply", "data": payload})
     return payload

@@ -152,3 +152,22 @@ def test_prune(env):
     res = iw.run_import(photos, wp, iw.Flags(prune=True), Fake(), log=lambda m: None)
     assert res.pruned == 1
     assert [i["id"] for i in read(wp)["items"]] == ["shoe-one"]
+
+
+def test_model_option_sets_the_chain(monkeypatch):
+    import importlib
+
+    from app import llm
+
+    mod = importlib.import_module("scripts.import_wardrobe")
+    seen = {}
+
+    def fake(parts, schema, **kw):
+        seen.update(kw)
+        return schema(name="Tee", type="top", color="white", style="", formality=2, warmth=1)
+
+    monkeypatch.setattr(llm, "generate_structured", fake)
+    mod.make_analyser(["gemini-x", "gemini-y"])(b"jpeg")
+    assert seen["chain"] == ["gemini-x", "gemini-y"] and seen["model"] == "fast"
+    mod.make_analyser()(b"jpeg")
+    assert seen["chain"] is None  # default fast chain from .env
