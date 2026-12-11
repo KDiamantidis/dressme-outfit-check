@@ -96,6 +96,7 @@ class CheckRequest:
     end_time: str  # HH:MM
     outfit_text: str = ""
     image_jpeg: bytes | None = None
+    wardrobe: str = wardrobe_mod.DEFAULT_WARDROBE  # "men", "women" or "mine"
 
 
 @dataclass
@@ -324,7 +325,7 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
     if name == "search_wardrobe":
         needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:3]
         step("Searching your wardrobe for " + (", ".join(n.slot for n in needs) or "options") + "…")
-        results = wardrobe_mod.search_wardrobe(needs)
+        results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe))
         found = sum(len(r.matches) for r in results)
         step(f"Found {found} options in your wardrobe", done=True)
         items = session.facts.setdefault("wardrobe_hits", {})
@@ -575,7 +576,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     """Clean the model's answer with hard facts and build the payload for the UI."""
     facts = session.facts
     hits: dict = facts.get("wardrobe_hits", {})
-    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe()}
+    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
 
     # Never show ids that do not exist; cap confidence by the evidence we really have.
     if answer.main_change.wardrobe_item_id not in all_items:
@@ -663,7 +664,7 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
     )
     assert isinstance(ans, FollowUpAnswer)
     session.contents += [question, _text("model", ans.model_dump_json())]
-    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe()}
+    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
     ids = [i for i in ans.wardrobe_item_ids if i in all_items]
     score = ans.updated_fit_score if 0 <= ans.updated_fit_score <= 100 else None
     total_ms = int((time.perf_counter() - t0) * 1000)

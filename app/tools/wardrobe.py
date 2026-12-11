@@ -1,4 +1,7 @@
-"""Tool 5: search_wardrobe — find items in data/wardrobe.json that fix the gaps.
+"""Tool 5: search_wardrobe — find items in the chosen wardrobe that fix the gaps.
+
+Wardrobes: "men" and "women" (demo, Pixabay photos, data/wardrobes/) and "mine"
+(data/wardrobe.json, made from your own photos by scripts/import_wardrobe.py).
 
 Plain scoring, no LLM: easy to test and explain.
 """
@@ -15,8 +18,14 @@ from pydantic import BaseModel, Field
 from app.config import DATA_DIR
 
 WARDROBE_PATH = DATA_DIR / "wardrobe.json"
+WARDROBE_SETS: dict[str, Path] = {
+    "men": DATA_DIR / "wardrobes" / "men" / "wardrobe.json",
+    "women": DATA_DIR / "wardrobes" / "women" / "wardrobe.json",
+    "mine": WARDROBE_PATH,
+}
+DEFAULT_WARDROBE = "men"
 
-Slot = Literal["top", "bottom", "shoes", "outerwear", "accessory"]
+Slot = Literal["top", "bottom", "dress", "shoes", "outerwear", "accessory"]
 
 
 class WardrobeItem(BaseModel):
@@ -28,6 +37,8 @@ class WardrobeItem(BaseModel):
     formality: int = 3
     warmth: int = 2
     image: str | None = None
+    credit: str = ""  # photo author, e.g. "Alexas_Fotos / Pixabay"
+    source_url: str = ""  # photo page
 
 
 class Need(BaseModel):
@@ -53,8 +64,14 @@ class NeedResult(BaseModel):
 DARK = {"black", "charcoal", "navy", "dark", "dark grey", "dark brown", "dark green", "burgundy"}
 
 
-def load_wardrobe(path: Path | None = None) -> list[WardrobeItem]:
-    return list(_load(str(path or WARDROBE_PATH), _mtime(path or WARDROBE_PATH)))
+def wardrobe_path(name: str | None) -> Path:
+    """Path of a named wardrobe; unknown names fall back to the default demo wardrobe."""
+    return WARDROBE_SETS.get((name or "").lower(), WARDROBE_SETS[DEFAULT_WARDROBE])
+
+
+def load_wardrobe(path: Path | None = None, *, wardrobe: str | None = None) -> list[WardrobeItem]:
+    p = path or (wardrobe_path(wardrobe) if wardrobe else WARDROBE_PATH)
+    return list(_load(str(p), _mtime(p)))
 
 
 def _mtime(p: Path) -> float:
@@ -149,7 +166,7 @@ def needs_for(crowd_formality: int | None, outfit: dict | None, weather: dict | 
                       keywords=["boots"] if cold else [],
                       reason=f"shoes at the crowd's formality ({target}/5)" + (" with grip for ice" if cold else "")))
 
-    gaps = [(abs(g.get("formality", target) - target), g.get("type")) for g in garments if g.get("type") in ("top", "bottom")]
+    gaps = [(abs(g.get("formality", target) - target), g.get("type")) for g in garments if g.get("type") in ("top", "bottom", "dress")]
     slot = max(gaps)[1] if gaps else "top"
     needs.append(Need(slot=slot, target_formality=target, reason=f"{slot} closer to the crowd's formality ({target}/5)"))
     return needs[:3]

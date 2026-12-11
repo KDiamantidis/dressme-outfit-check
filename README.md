@@ -31,6 +31,26 @@ Then you can ask follow-up questions in the same chat: *"What if I wear the blac
 
 More in [docs/screenshots](docs/screenshots) (including phone width).
 
+## Demo wardrobes
+
+**Demo wardrobes use free photos from Pixabay.** Pick **Men** or **Women** above the wardrobe; the
+wardrobe search uses the one you pick.
+
+| Wardrobe | Pieces | From casual to dressy |
+|---|---|---|
+| Men (`data/wardrobes/men/`) | 26 | tees, jeans, sneakers, hiking boots … blazer, dress shirt, oxfords, watch |
+| Women (`data/wardrobes/women/`) | 33 | tees, jeans, sneakers, shearling boots … wool coat, heeled boots, heels, pearl earrings |
+
+- `scripts/fetch_pixabay.py` downloads each photo **once** (max 600 px, stored in the repo, no hotlinking),
+  caches searches for 24 h and keeps the request rate low. 106 photos were downloaded in total; 45 were kept.
+- Every item's fields (name, type, color, style, formality 1–5, warmth 1–5) were **written by hand** after
+  looking at the photo. No AI was used. Photos with a person's face or more than one garment were skipped.
+- Author and Pixabay page for every photo: [data/wardrobes/CREDITS.md](data/wardrobes/CREDITS.md).
+- Your own clothes: `python scripts/import_wardrobe.py` builds `data/wardrobe.json` from your photos
+  (wardrobe `mine`, e.g. `scripts/try_agent.py ... --wardrobe mine`).
+
+![Wardrobe](docs/screenshots/08-wardrobe-women.png)
+
 ## Demo venues
 
 Picked with `scripts/pick_venues.py` (5 popular venues per search, ranked by how many photos show guests

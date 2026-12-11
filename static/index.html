@@ -74,10 +74,15 @@
       </section>
     </section>
 
-    <aside class="wardrobe">
-      <h2>Your wardrobe</h2>
+    <aside class="wardrobe" aria-labelledby="wardrobe-title">
+      <h2 id="wardrobe-title">Your wardrobe</h2>
+      <fieldset class="switch" aria-label="Which wardrobe">
+        <label><input type="radio" name="wardrobe" value="men" form="check-form" checked><span>Men</span></label>
+        <label><input type="radio" name="wardrobe" value="women" form="check-form"><span>Women</span></label>
+      </fieldset>
       <p id="wardrobe-count" class="muted">Loading…</p>
-      <ul id="wardrobe-list"></ul>
+      <div id="wardrobe-list" class="rail"></div>
+      <p class="credit muted">Photos from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></p>
     </aside>
   </main>
 

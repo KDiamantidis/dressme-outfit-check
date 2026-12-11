@@ -294,17 +294,60 @@ chatForm.addEventListener("submit", async (event) => {
 });
 
 // ---------- wardrobe panel ----------
+const GROUPS = [
+  ["outerwear", "Outerwear"], ["top", "Tops"], ["dress", "Dresses"], ["bottom", "Trousers & skirts"],
+  ["shoes", "Shoes"], ["accessory", "Accessories"],
+];
+const FORMALITY = ["", "Very casual", "Casual", "Smart casual", "Dressy", "Formal"];
+const WARMTH = ["", "Light", "Light", "Mid-weight", "Warm", "Very warm"];
+
+function itemCard(item) {
+  const img = item.image
+    ? el("img", { src: item.image, alt: "", loading: "lazy", width: "300", height: "375" })
+    : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, "aria-hidden": "true" });
+  return el("li", { class: "piece", title: item.credit ? `Photo: ${item.credit}` : "" },
+    el("div", { class: "piece-img" }, img),
+    el("p", { class: "piece-name", text: item.name }),
+    el("p", { class: "piece-meta", text: `${FORMALITY[item.formality] || ""} · ${WARMTH[item.warmth] || ""}` }),
+  );
+}
+
+function selectedWardrobe() {
+  return (document.querySelector('input[name="wardrobe"]:checked') || {}).value || "men";
+}
+
 async function loadWardrobe() {
   const list = $("#wardrobe-list");
+  const set = selectedWardrobe();
+  list.setAttribute("aria-busy", "true");
   try {
-    const { items } = await (await fetch("/api/wardrobe")).json();
+    const { items } = await (await fetch(`/api/wardrobe?set=${encodeURIComponent(set)}`)).json();
+    if (set !== selectedWardrobe()) return; // the user switched again meanwhile
     wardrobe = Object.fromEntries(items.map((i) => [i.id, i]));
     $("#wardrobe-count").textContent = `${items.length} pieces`;
-    list.replaceChildren(...items.map((i) => el("li", {}, itemThumb(i))));
+    list.replaceChildren(...GROUPS.flatMap(([type, label]) => {
+      const group = items.filter((i) => i.type === type);
+      if (!group.length) return [];
+      return [el("section", { class: "rail-group" },
+        el("h3", { text: label }),
+        el("ul", {}, group.map(itemCard)))];
+    }));
   } catch {
     $("#wardrobe-count").textContent = "Could not load your wardrobe.";
+  } finally {
+    list.removeAttribute("aria-busy");
   }
 }
+
+document.querySelectorAll('input[name="wardrobe"]').forEach((r) => r.addEventListener("change", () => {
+  try { localStorage.setItem("dressme-wardrobe", r.value); } catch { /* private mode */ }
+  loadWardrobe();
+}));
+try {
+  const saved = localStorage.getItem("dressme-wardrobe");
+  const radio = saved && document.querySelector(`input[name="wardrobe"][value="${saved}"]`);
+  if (radio) radio.checked = true;
+} catch { /* private mode */ }
 
 async function checkHealth() {
   try {

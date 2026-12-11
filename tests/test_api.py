@@ -111,3 +111,34 @@ def test_quota_error_message(monkeypatch):
     monkeypatch.setattr(agent, "run_check", quota)
     ev = events_of(client.post("/api/check", data=FORM))
     assert "usage limit" in [e for e in ev if e["type"] == "error"][0]["text"]
+
+
+def test_wardrobe_endpoint_sets():
+    men = client.get("/api/wardrobe?set=men").json()
+    women = client.get("/api/wardrobe?set=women").json()
+    assert men["wardrobe"] == "men" and women["wardrobe"] == "women"
+    assert any(i["type"] == "dress" for i in women["items"]) and not any(i["type"] == "dress" for i in men["items"])
+    assert client.get("/api/wardrobe?set=../../etc").json()["wardrobe"] == "men"  # unknown -> default
+    img = men["items"][0]["image"]
+    r = client.get(img)
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+
+
+def test_ui_has_wardrobe_switch_and_pixabay_credit():
+    html = client.get("/").text
+    assert 'name="wardrobe" value="men" form="check-form"' in html and 'value="women"' in html
+    assert "Photos from" in html and "pixabay.com" in html
+
+
+def test_check_passes_the_chosen_wardrobe(monkeypatch):
+    seen = []
+
+    def capture(session, emit):
+        seen.append(session.request.wardrobe)
+        return fake_run_check(session, emit)
+
+    monkeypatch.setattr(agent, "run_check", capture)
+    client.post("/api/check", data={**FORM, "wardrobe": "women"})
+    client.post("/api/check", data={**FORM, "wardrobe": "hacker"})
+    client.post("/api/check", data=FORM)
+    assert seen == ["women", "men", "men"]

@@ -22,7 +22,7 @@ from app.config import DATA_DIR, STATIC_DIR, get_settings
 from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
-from app.tools.wardrobe import load_wardrobe
+from app.tools.wardrobe import DEFAULT_WARDROBE, WARDROBE_SETS, load_wardrobe
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("dressme")
@@ -58,8 +58,9 @@ def health() -> dict:
 
 
 @app.get("/api/wardrobe")
-def wardrobe() -> dict:
-    return {"items": [i.model_dump() for i in load_wardrobe()]}
+def wardrobe(set: str = DEFAULT_WARDROBE) -> dict:  # noqa: A002 - query name
+    name = set if set in WARDROBE_SETS else DEFAULT_WARDROBE
+    return {"wardrobe": name, "items": [i.model_dump() for i in load_wardrobe(wardrobe=name)]}
 
 
 def client_ip(request: Request) -> str:
@@ -143,6 +144,7 @@ async def check(
     start: str = Form(...),
     end: str = Form(...),
     outfit_text: str = Form(""),
+    wardrobe: str = Form(DEFAULT_WARDROBE),
     photo: UploadFile | None = File(None),
 ):
     venue, city, outfit_text = venue.strip()[:120], city.strip()[:80], outfit_text.strip()[:1000]
@@ -180,6 +182,7 @@ async def check(
         agent.CheckRequest(
             venue=venue, city=city, date=date, start_time=start, end_time=end,
             outfit_text=outfit_text, image_jpeg=image_jpeg,
+            wardrobe=wardrobe if wardrobe in WARDROBE_SETS else DEFAULT_WARDROBE,
         )
     )
     return StreamingResponse(
@@ -225,5 +228,6 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+app.mount("/wardrobes/photos", StaticFiles(directory=DATA_DIR / "wardrobes" / "photos"), name="demo-wardrobe-photos")
 app.mount("/wardrobe-photos", StaticFiles(directory=WARDROBE_PHOTOS), name="wardrobe-photos")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

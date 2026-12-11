@@ -25,3 +25,6 @@ uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Pixabay search cache (24 h, never commit)
+data/wardrobes/.cache/

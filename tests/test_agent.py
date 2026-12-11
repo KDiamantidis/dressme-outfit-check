@@ -110,9 +110,10 @@ def scripted_llm(monkeypatch, script):
     return seen
 
 
-def make_session(text_outfit="grey hoodie, jeans"):
+def make_session(text_outfit="grey hoodie, jeans", wardrobe="mine"):
+    # "mine" = data/wardrobe.json, the small placeholder wardrobe the fixtures' ids come from
     return agent.new_session(agent.CheckRequest(venue="Blå", city="Oslo", date="2026-12-12", start_time="23:00",
-                                                end_time="03:00", outfit_text=text_outfit))
+                                                end_time="03:00", outfit_text=text_outfit, wardrobe=wardrobe))
 
 
 def test_research_in_parallel_then_one_main_call(monkeypatch):
@@ -355,3 +356,25 @@ def test_agent_input_has_no_review_texts(monkeypatch):
     agent.run_check(make_session(), lambda e: None)
     msg = seen[0]["contents"][0].parts[0].text
     assert "SECRET REVIEW TEXT" not in msg and '"review_count": 1' in msg
+
+
+def test_check_uses_the_chosen_wardrobe(monkeypatch):
+    fake_tools(monkeypatch)
+    answer = dict(FINAL, main_change={"change": "Wear the pink wool coat", "why": "cold",
+                                      "wardrobe_item_id": "outer-pink-wool-coat"},
+                  alternatives=[{"title": "Heeled boots", "wardrobe_item_ids": ["shoes-black-heeled-boots"], "why": "dressy"}])
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(answer)))])
+    payload = agent.run_check(make_session(wardrobe="women"), lambda e: None)
+    msg = seen[0]["contents"][0].parts[0].text
+    assert "outer-pink-wool-coat" in msg  # searched in the women's wardrobe during research
+    assert "outer-black-wool-coat" not in msg  # not in the placeholder one
+    assert payload["answer"]["main_change"]["wardrobe_item_id"] == "outer-pink-wool-coat"
+    assert payload["items"]["outer-pink-wool-coat"]["image"].startswith("/wardrobes/photos/px-")
+
+
+def test_ids_from_another_wardrobe_are_dropped(monkeypatch):
+    fake_tools(monkeypatch)
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])  # ids from the placeholder wardrobe
+    payload = agent.run_check(make_session(wardrobe="men"), lambda e: None)
+    assert payload["answer"]["main_change"]["wardrobe_item_id"] == ""
+    assert len(seen) == 1

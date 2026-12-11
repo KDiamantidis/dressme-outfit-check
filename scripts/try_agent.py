@@ -29,12 +29,13 @@ def main() -> None:
     ap.add_argument("--start", default="23:00")
     ap.add_argument("--end", default="03:00")
     ap.add_argument("--text", default="")
+    ap.add_argument("--wardrobe", default="men", choices=["men", "women", "mine"])
     ap.add_argument("--photo")
     ap.add_argument("--ask", help="A follow-up question after the answer")
     args = ap.parse_args()
 
     img = to_jpeg(Path(args.photo).read_bytes()) if args.photo else None
-    s = agent.new_session(agent.CheckRequest(args.venue, args.city, args.date, args.start, args.end, args.text, img))
+    s = agent.new_session(agent.CheckRequest(args.venue, args.city, args.date, args.start, args.end, args.text, img, wardrobe=args.wardrobe))
     t0 = time.time()
 
     def emit(e):
