@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dressme — Outfit Check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <p class="brand">dressme</p>
+    <h1>Outfit Check</h1>
+    <p class="tagline">Tell us where you are going. We look at the place, the crowd and the weather — then tell you what to wear.</p>
+  </header>
+
+  <main class="layout">
+    <section class="check">
+      <form id="check-form" class="form" autocomplete="off">
+        <fieldset>
+          <legend>Where</legend>
+          <div class="row">
+            <label>Venue
+              <input name="venue" placeholder="Blå" required>
+            </label>
+            <label>City
+              <input name="city" placeholder="Oslo" required>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>When</legend>
+          <div class="row three">
+            <label>Date
+              <input type="date" name="date" required>
+            </label>
+            <label>From
+              <input type="time" name="start" value="23:00" required>
+            </label>
+            <label>To
+              <input type="time" name="end" value="03:00" required>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your outfit</legend>
+          <label class="upload">
+            <input type="file" name="photo" accept="image/*">
+            <span>Add a photo</span>
+          </label>
+          <label>Or describe it
+            <textarea name="outfit_text" rows="2" placeholder="Light blue jeans, white sneakers, grey hoodie"></textarea>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="primary">Check my outfit</button>
+      </form>
+
+      <ol id="progress" class="progress" aria-live="polite"></ol>
+
+      <article id="result" class="card" hidden></article>
+
+      <section id="chat" class="chat" hidden>
+        <div id="chat-log" class="chat-log"></div>
+        <form id="chat-form" class="chat-form">
+          <input name="message" placeholder="What if I wear the black boots?">
+          <button type="submit">Ask</button>
+        </form>
+      </section>
+    </section>
+
+    <aside class="wardrobe">
+      <h2>Your wardrobe</h2>
+      <p class="muted">Your clothes will show here.</p>
+      <ul id="wardrobe-list"></ul>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>dressme — Outfit Check</span>
+    <span id="status" class="muted">Checking service…</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
