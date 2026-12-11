@@ -92,8 +92,13 @@ def test_demo_wardrobes_are_valid_and_credited():
         items = load_wardrobe(wardrobe=name)
         assert len(items) >= 25, name
         assert len({i.id for i in items}) == len(items), "ids must be unique"
+        no_photo = [i for i in items if not i.image]
+        assert len(no_photo) <= 1, "at most one swatch-only item per demo wardrobe"
         for i in items:
             assert 1 <= i.formality <= 5 and 1 <= i.warmth <= 5
+            if not i.image:  # shown as a color swatch; named in CREDITS.md
+                assert i.name in credits and not i.credit
+                continue
             photo = i.image.removeprefix("/wardrobes/photos/")
             assert (DATA_DIR / "wardrobes" / "photos" / photo).exists(), i.id
             assert photo in credits, f"{photo} missing from CREDITS.md"

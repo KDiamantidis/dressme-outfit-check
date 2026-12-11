@@ -396,6 +396,42 @@
    "image": "/wardrobes/photos/px-1875469.jpg",
    "credit": "PINKIGIRN / Pixabay",
    "source_url": "https://pixabay.com/photos/rose-gold-jewellery-earring-1875469/"
+  },
+  {
+   "id": "dress-black-beaded",
+   "name": "Black sleeveless dress with beaded shoulders",
+   "type": "dress",
+   "color": "black",
+   "style": "evening, sleeveless, beaded shoulders, straight cut",
+   "formality": 4,
+   "warmth": 1,
+   "image": "/wardrobes/photos/px-4792212.jpg",
+   "credit": "Engin_Akyurt / Pixabay",
+   "source_url": "https://pixabay.com/photos/dress-black-clothes-fashion-design-4792212/"
+  },
+  {
+   "id": "bottom-rainbow-skirt",
+   "name": "Rainbow striped midi skirt",
+   "type": "bottom",
+   "color": "multicolor",
+   "style": "skirt, midi, bold stripes, playful",
+   "formality": 2,
+   "warmth": 1,
+   "image": "/wardrobes/photos/px-775217.jpg",
+   "credit": "mingkeiho / Pixabay",
+   "source_url": "https://pixabay.com/photos/skirt-striped-rainbow-colors-775217/"
+  },
+  {
+   "id": "top-black-silk-blouse",
+   "name": "Black silk blouse",
+   "type": "top",
+   "color": "black",
+   "style": "blouse, silk, evening, fluid",
+   "formality": 4,
+   "warmth": 1,
+   "image": null,
+   "credit": "",
+   "source_url": ""
   }
  ]
 }

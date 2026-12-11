@@ -51,3 +51,8 @@ shrunk to max 600 px and stored here (no hotlinking).
 | `photos/px-7203970.jpg` | Green floral rose dress | [flutie8211](https://pixabay.com/users/flutie8211-17475707/) | https://pixabay.com/photos/dress-fashion-roses-floral-pattern-7203970/ |
 | `photos/px-7288665.jpg` | Black leather lace-up boots | [dhila2021](https://pixabay.com/users/dhila2021-28154802/) | https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/ |
 | `photos/px-9611374.jpg` | White crew-neck t-shirt | [T-Shirtbedrucken](https://pixabay.com/users/T-Shirtbedrucken-50395966/) | https://pixabay.com/photos/t-shirt-white-t-shirt-t-shirt-mockup-9611374/ |
+| `photos/px-4792212.jpg` | Black sleeveless dress with beaded shoulders | [Engin_Akyurt](https://pixabay.com/users/Engin_Akyurt-3656355/) | https://pixabay.com/photos/dress-black-clothes-fashion-design-4792212/ |
+| `photos/px-775217.jpg` | Rainbow striped midi skirt | [mingkeiho](https://pixabay.com/users/mingkeiho-1041777/) | https://pixabay.com/photos/skirt-striped-rainbow-colors-775217/ |
+
+Two items have no photo (no clean, face-free Pixabay photo was found) and show as a color swatch:
+*Navy wool overcoat* (men) and *Black silk blouse* (women).

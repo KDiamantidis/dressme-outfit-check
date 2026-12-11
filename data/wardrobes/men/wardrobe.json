@@ -312,6 +312,18 @@
    "image": "/wardrobes/photos/px-3090387.jpg",
    "credit": "PIRO4D / Pixabay",
    "source_url": "https://pixabay.com/photos/time-clock-background-wrist-watch-3090387/"
+  },
+  {
+   "id": "outer-navy-wool-overcoat",
+   "name": "Navy wool overcoat",
+   "type": "outerwear",
+   "color": "navy",
+   "style": "coat, wool, knee length, winter",
+   "formality": 4,
+   "warmth": 5,
+   "image": null,
+   "credit": "",
+   "source_url": ""
   }
  ]
 }
