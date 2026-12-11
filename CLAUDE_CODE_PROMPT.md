@@ -57,6 +57,7 @@ Tools (each is a plain Python function with typed input/output, unit-testable wi
    - Privacy: never identify, describe or store faces or people. Do not store Google photos or reviews on disk; keep only our derived profile text.
 3. `get_weather_window(lat, lng, start, end)` → hourly rows in the window, min temp, min "feels like", max rain probability, max wind, and a short "what to bring" hint. Open-Meteo only forecasts ~16 days ahead: handle dates outside that range with a clear message.
 4. `analyze_outfit(image or text)` → structured list of garments (type, color, style, formality 1–5) + overall formality.
+   Accept BOTH kinds of photo: (a) a person wearing the outfit (e.g. mirror selfie) and (b) the garments laid out flat with no person. Detect which kind it is. For (a) also comment on fit and proportions; for (b) say that fit cannot be judged.
 5. `search_wardrobe(needs)` → items from `data/wardrobe.json` that fix the gaps (e.g. "darker, more formal shoes", "warm outer layer").
 6. `baseline_style(city, venue_type)` → fallback when fewer than 3 venue photos show people: ask Gemini for typical norms for this venue type in this city/country and mark confidence = low.
 
@@ -70,9 +71,12 @@ Stream agent steps to the page with Server-Sent Events, e.g.:
 "Finding the venue…", "Looking at 14 venue photos — 6 show people…", "Crowd here: casual, dark colors, sneakers…", "Checking weather 23:00–03:00…", "Comparing with your outfit…".
 Judges must SEE that this is an agent doing research, not a chatbot guessing.
 
-## 5. Wardrobe demo data
+## 5. Wardrobe (my real clothes)
 
-Create `data/wardrobe.json` with ~25 realistic items for a young man (tops, bottoms, shoes, outerwear, accessories): id, name, type, color, style, formality 1–5, warmth 1–5, optional image path. I will replace some with my own photos later. Show the wardrobe in a small side panel.
+The demo wardrobe is MY real clothes. I will put 15–25 photos (one garment per photo) in `data/wardrobe_photos/`.
+Write `scripts/import_wardrobe.py`: for each photo, ask Gemini for a structured item (id, name, type, color, style, formality 1–5, warmth 1–5) and write `data/wardrobe.json` (keep the image path). It must be re-runnable and let me fix items by hand afterwards.
+Until my photos are ready, use a small placeholder `wardrobe.json` (~10 items) so development is not blocked.
+Show the wardrobe with thumbnails in a small side panel; alternatives in the result card show the item photos.
 
 ## 6. Safety, limits, cost
 
