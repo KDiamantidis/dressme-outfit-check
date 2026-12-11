@@ -23,6 +23,25 @@ The agent researches and answers with one result card:
 
 Then you can ask follow-up questions in the same chat: *"What if I wear the black boots?"*
 
+## Screenshots
+
+| Live research steps | Result card | Follow-up chat |
+|---|---|---|
+| ![steps](docs/screenshots/03-live-steps.png) | ![card](docs/screenshots/05-result-card.png) | ![chat](docs/screenshots/06-chat.png) |
+
+More in [docs/screenshots](docs/screenshots) (including phone width).
+
+## Demo venues
+
+Picked by `scripts/pick_venues.py "cocktail bar" Trondheim Thessaloniki`: 5 popular cocktail bars per city,
+ranked by how many of their photos show guests (one fast-model call per city):
+
+| City | Venue | Photos with guests |
+|---|---|---|
+| Trondheim | Work-Work | 5 of 10 (medium confidence) |
+| Thessaloniki | Dentro sto Bar | 6 of 10 (high confidence) |
+| Oslo | Blå (low-evidence example: 1 of 10, uses the baseline) | 1 of 10 |
+
 ## Why it is different
 
 Most "rate my outfit" apps use one global idea of style. But style norms change **by country and by venue**:
@@ -109,6 +128,9 @@ Useful scripts:
 python scripts/try_venue.py "Blå" "Oslo"                    # tools 1-3: venue, crowd profile, weather
 python scripts/try_agent.py "Blå" "Oslo" --text "grey hoodie, jeans, white sneakers" --ask "what about the black boots?"
 python scripts/prewarm.py                                   # fill the cache for the demo venues
+python scripts/pick_venues.py "cocktail bar" Trondheim     # rank venues by guests in their photos
+node scripts/screenshots.mjs                                # browser walkthrough + screenshots (live, records events)
+REPLAY=docs/screenshots/replay-thessaloniki.json node scripts/screenshots.mjs   # same, no Gemini calls
 python scripts/import_wardrobe.py                           # build wardrobe.json from your photos
 pytest -q                                                   # run the tests (no keys or network needed)
 ```

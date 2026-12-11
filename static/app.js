@@ -91,19 +91,29 @@ function timingLine(data) {
   return parts.join(" · ");
 }
 
-let lastPending = null;
+// Steps run in parallel, so a "…" line is closed only by the done-line of the SAME tool.
+const pending = new Map(); // tool -> <li>
+function closeStep(li) { li.classList.remove("pending"); li.classList.add("done"); }
 function addStep(ev) {
-  if (lastPending) { lastPending.classList.remove("pending"); lastPending.classList.add("done"); }
+  const key = ev.tool || "_";
+  if (ev.done || ev.warn) {
+    if (pending.has(key)) { closeStep(pending.get(key)); pending.delete(key); }
+  } else if (!ev.tool) {
+    finishSteps(); // a general step starts a new phase
+  }
   const li = el("li", { class: ev.warn ? "warn" : ev.done ? "done" : "pending" },
     el("span", { text: ev.text }),
     typeof ev.ms === "number" ? el("span", { class: "step-time", text: secs(ev.ms) }) : null,
   );
   progress.append(li);
-  lastPending = ev.done ? null : li;
+  if (!ev.done && !ev.warn) {
+    if (pending.has(key)) closeStep(pending.get(key)); // same tool moved on to its next sub-step
+    pending.set(key, li);
+  }
 }
 function finishSteps() {
-  if (lastPending) { lastPending.classList.remove("pending"); lastPending.classList.add("done"); }
-  lastPending = null;
+  for (const li of pending.values()) closeStep(li);
+  pending.clear();
 }
 
 // ---------- result card ----------
@@ -183,7 +193,8 @@ function renderResult(data) {
     ? el("footer", { class: "attribution", text: "Venue data from Google Maps" })
     : null;
 
-  resultEl.append(head, score, crowd, reasons, main, alts, weather, fit, evidence, foot);
+  // Optional sections can be null: append only real nodes (append(null) would print "null").
+  resultEl.append(...[head, score, crowd, reasons, main, alts, weather, fit, evidence, foot].filter(Boolean));
   resultEl.hidden = false;
   resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
 }

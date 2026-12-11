@@ -1,6 +1,8 @@
 {
-  "note": "Demo venues for scripts/prewarm.py. Replace with the final Trondheim and Thessaloniki venues.",
+  "note": "Demo venues, picked by scripts/pick_venues.py \"cocktail bar\" Trondheim Thessaloniki (most guests in venue photos). Blå, Oslo kept as the low-evidence example.",
   "venues": [
+    {"venue": "Work-Work", "city": "Trondheim", "place_id": "ChIJQ10xXZsxbUYRfU9OX7DetVU"},
+    {"venue": "Dentro sto Bar", "city": "Thessaloniki", "place_id": "ChIJRZZxbeI4qBQRySoVj6XxJVw"},
     {"venue": "Blå", "city": "Oslo"}
   ]
 }

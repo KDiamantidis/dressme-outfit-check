@@ -42,6 +42,7 @@ FINAL = {
     "alternatives": [
         {"title": "Boots", "wardrobe_item_ids": ["shoes-black-boots", "made-up-id"], "why": "grip"},
         {"title": "Scarf", "wardrobe_item_ids": ["acc-grey-scarf"], "why": "warm"},
+        {"title": "Same coat again", "wardrobe_item_ids": ["outer-black-wool-coat"], "why": "repeat"},
     ],
     "weather": {"summary": "-6°C", "bring": "coat"},
     "fit_notes": "",
@@ -149,6 +150,7 @@ def test_research_runs_in_parallel_then_two_main_calls(monkeypatch):
     assert a["fit_score"] == 100  # clamped
     assert a["confidence"] == "high"
     assert a["alternatives"][0]["wardrobe_item_ids"] == ["shoes-black-boots"]  # unknown id dropped
+    assert [x["title"] for x in a["alternatives"]] == ["Boots", "Scarf"]  # repeat of main change dropped
     assert set(payload["items"]) == {"outer-black-wool-coat", "shoes-black-boots", "acc-grey-scarf"}
     assert payload["places_used"] and payload["venue"]["name"] == "BLÅ"
     assert payload["tool_calls"] == 5  # 4 research + 1 wardrobe search

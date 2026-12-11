@@ -80,7 +80,7 @@ class FinalAnswer(BaseModel):
 
 
 class FollowUpAnswer(BaseModel):
-    reply: str = Field(description="Plain, short answer (2-5 sentences)")
+    reply: str = Field(description="Plain, short answer (2-5 sentences). Name items in words, never by id")
     updated_fit_score: int = Field(description="New 0-100 score if the user's change affects it, else -1")
     wardrobe_item_ids: list[str] = Field(description="Wardrobe items mentioned in the reply")
 
@@ -157,16 +157,20 @@ and say that confidence is low.
 
 You get the research already done (venue, crowd profile, weather for the exact hours, the user's outfit).
 Then:
-- If a change would help, call search_wardrobe ONCE with 1-3 needs (e.g. shoes closer to the crowd's
-  formality, a warm outer layer if the coldest hour is cold). Only call baseline_style if it is missing
+- Call search_wardrobe ONCE with 2-3 needs for different slots (e.g. shoes closer to the crowd's
+  formality, a warm outer layer if the coldest hour is cold, a top or accessory), so you can offer
+  2-3 real alternatives. Only call baseline_style if it is missing
   and you really need it.
 - When you have what you need, reply with the final answer as JSON (no more tool calls).
 
 Rules:
 - Only talk about clothes. Never describe or judge the person's body, face, age, gender or identity.
 - Only recommend wardrobe items that appeared in search_wardrobe results, using their exact ids.
+- Ids are only for the id fields. In all text the user reads, name items in plain words ("your black
+  Chelsea boots"), never by id.
 - main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect).
   Never combine two changes in it ("add a coat and swap the shoes" is two). Put other ideas in alternatives.
+- Alternatives are 2-3 OTHER options: each uses different wardrobe items than the main change.
 - Be specific and honest. Base the score on the crowd profile, the outfit and the weather.
 - Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise or when using baseline_style.
 - If a research step failed, say what is missing in the evidence.
@@ -566,9 +570,15 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     # Never show ids that do not exist; cap confidence by the evidence we really have.
     if answer.main_change.wardrobe_item_id not in all_items:
         answer.main_change.wardrobe_item_id = ""
+    main_id = answer.main_change.wardrobe_item_id
+    cleaned = []
     for alt in answer.alternatives:
-        alt.wardrobe_item_ids = [i for i in alt.wardrobe_item_ids if i in all_items]
-    answer.alternatives = answer.alternatives[:3]
+        had_items = bool(alt.wardrobe_item_ids)
+        alt.wardrobe_item_ids = [i for i in alt.wardrobe_item_ids if i in all_items and i != main_id]
+        if had_items and not alt.wardrobe_item_ids:
+            continue  # it only repeated the main change (or used unknown ids)
+        cleaned.append(alt)
+    answer.alternatives = cleaned[:3]
     answer.fit_score = max(0, min(100, answer.fit_score))
     cap = _evidence_confidence(facts)
     if _CONF_ORDER[answer.confidence] > _CONF_ORDER[cap]:
