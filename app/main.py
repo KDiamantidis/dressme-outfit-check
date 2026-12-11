@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from app import __doc__ as app_description
 from app import agent, db
 from app.config import DATA_DIR, STATIC_DIR, get_settings
-from app.http import ExternalError
+from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError
 from app.tools.wardrobe import load_wardrobe
@@ -68,6 +68,8 @@ def client_ip(request: Request) -> str:
 def friendly_error(exc: Exception) -> str:
     if isinstance(exc, LLMConfigError):
         return "The stylist is not set up yet (missing AI key or model)."
+    if isinstance(exc, QuotaError):
+        return "The stylist is very busy right now (AI usage limit reached). Please try again later."
     if isinstance(exc, ExternalError):
         return "An outside service did not answer in time. Please try again in a minute."
     return "Something went wrong on our side. Please try again."

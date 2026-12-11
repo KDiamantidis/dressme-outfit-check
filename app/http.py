@@ -26,6 +26,10 @@ class ExternalError(RuntimeError):
     """An external service failed after retries. The message is safe to show to users."""
 
 
+class QuotaError(ExternalError):
+    """The AI service quota/rate limit is used up (HTTP 429 after retries)."""
+
+
 def request(method: str, url: str, *, retries: int = 2, backoff: float = 0.8, **kwargs) -> httpx.Response:
     """Send a request; retry on network errors and 429/5xx. Raises ExternalError on failure."""
     last: Exception | None = None

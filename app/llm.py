@@ -14,7 +14,7 @@ from google.genai import errors, types
 from pydantic import BaseModel
 
 from app.config import get_settings
-from app.http import ExternalError
+from app.http import ExternalError, QuotaError
 
 log = logging.getLogger(__name__)
 
@@ -44,6 +44,12 @@ def model_name() -> str:
     return name
 
 
+def thinking_config() -> types.ThinkingConfig | None:
+    """Low thinking keeps the agent fast. GEMINI_THINKING_LEVEL='' uses the model default."""
+    level = get_settings().thinking_level
+    return types.ThinkingConfig(thinking_level=level) if level else None
+
+
 def image_part(jpeg_bytes: bytes) -> types.Part:
     return types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg")
 
@@ -70,6 +76,8 @@ def generate(
                 break
         log.info("retrying Gemini (attempt %d): %s", attempt + 1, last)
         time.sleep(1.5 * (2**attempt))
+    if getattr(last, "code", None) == 429:
+        raise QuotaError(f"Gemini quota or rate limit reached: {last}")
     raise ExternalError(f"Gemini failed: {last}")
 
 
@@ -86,6 +94,7 @@ def generate_structured(
         temperature=temperature,
         response_mime_type="application/json",
         response_schema=schema,
+        thinking_config=thinking_config(),
     )
     resp = generate(parts, config)
     parsed = resp.parsed

@@ -100,3 +100,14 @@ def test_chat_streams_reply(monkeypatch):
 def test_wardrobe_endpoint():
     items = client.get("/api/wardrobe").json()["items"]
     assert len(items) >= 5 and {"id", "name", "type"} <= set(items[0])
+
+
+def test_quota_error_message(monkeypatch):
+    from app.http import QuotaError
+
+    def quota(session, emit):
+        raise QuotaError("429")
+
+    monkeypatch.setattr(agent, "run_check", quota)
+    ev = events_of(client.post("/api/check", data=FORM))
+    assert "usage limit" in [e for e in ev if e["type"] == "error"][0]["text"]

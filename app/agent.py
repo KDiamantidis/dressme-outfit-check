@@ -151,6 +151,8 @@ Normal plan (you decide the order and may skip steps that make no sense):
 5. analyze_outfit (it reads the user's photo or text itself; no arguments).
 6. search_wardrobe for the gaps you found (e.g. shoes closer to the crowd's formality, a warm outer layer
    if the coldest hour is cold). Ask for 1-3 needs at once.
+Be fast: call tools that do not depend on each other IN THE SAME TURN. For example, call find_venue and
+analyze_outfit together first; then build_venue_style_profile and get_weather_window together.
 Then stop calling tools and say "ready". You have at most {max_tools} tool calls.
 If a tool fails, continue without it and mention what is missing in the evidence.
 
@@ -372,6 +374,7 @@ def _loop(session: Session, emit: Emit, budget: int) -> int:
         tools=TOOLS,
         temperature=0.3,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        thinking_config=llm.thinking_config(),
     )
     used = 0
     for _round in range(budget + 2):
@@ -413,6 +416,7 @@ def _structured(session: Session, schema: type[BaseModel], instruction: str) -> 
         temperature=0.3,
         response_mime_type="application/json",
         response_schema=schema,
+        thinking_config=llm.thinking_config(),
     )
     resp = llm.generate(contents, config)
     parsed = resp.parsed
