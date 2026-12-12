@@ -78,7 +78,8 @@ def fake_tools(monkeypatch, profile_people=7, sync=None):
         return WeatherWindow(available=True, start=s, end=e, min_temp_c=-6, min_feels_like_c=-11,
                              coldest_time="2026-12-13T03:00", max_rain_probability=0, bring="coat")
 
-    def outfit(img, txt):
+    def outfit(img=None, txt=None, *, images=None, text=None):
+        img, txt = (images or [img])[0], text if text is not None else txt
         calls.append("outfit")
         return OutfitAnalysis(photo_kind="text", garments=[Garment(type="top", name="hoodie", color="grey",
                               style="sporty", formality=1)], overall_formality=1, colors=["grey"],
@@ -373,7 +374,7 @@ def test_check_uses_the_chosen_wardrobe(monkeypatch):
     seen = scripted_llm(monkeypatch, [resp(text(json.dumps(answer)))])
     payload = agent.run_check(make_session(wardrobe="women"), lambda e: None)
     msg = seen[0]["contents"][0].parts[0].text
-    assert "outer-pink-wool-coat" in msg  # searched in the women's wardrobe during research
+    assert '"dress-' in msg  # searched in the women's wardrobe during research (dresses for the looks)
     assert "outer-black-wool-coat" not in msg  # not in the placeholder one
     assert payload["answer"]["main_change"]["wardrobe_item_id"] == "outer-pink-wool-coat"
     assert payload["items"]["outer-pink-wool-coat"]["image"].startswith("/wardrobes/photos/px-")

@@ -46,7 +46,7 @@ def test_seven_black_dresses_rank_by_formality_then_warmth_then_colour_then_deta
     assert order.index("dress-7") < order.index("dress-4")  # details: no sleeveless on a cold night
     assert order[-1] == "dress-1"  # two steps under the crowd: last
     assert order.index("dress-2") > order.index("dress-7")  # formality first: 5 is one step over 4
-    assert "the crowd's formality (4/5)" in ranked[0]["why"] and "warm enough" in ranked[0]["why"]
+    assert "as dressed up as the crowd here" in ranked[0]["why"] and "warm enough" in ranked[0]["why"]
 
 
 def test_warmth_counts_the_trip_not_only_the_coldest_hour():
@@ -185,10 +185,10 @@ def test_code_estimate_when_the_model_gave_none():
 
 def test_check_payload_has_the_full_outfit_and_both_scores(monkeypatch):
     fake_tools(monkeypatch)
-    final = dict(FINAL, fit_score=60, suggested_score=72,
-                 suggested_outfit=[{"slot": "outerwear", "keep": False, "wardrobe_item_id": "outer-black-wool-coat",
-                                    "why_this_one": "Warmer than the denim jacket for -11°C"},
-                                   {"slot": "top", "keep": True, "wardrobe_item_id": "", "why_this_one": ""}])
+    final = dict(FINAL, fit_score=60, looks=[{"intention": "Warm and simple: black wool coat", "score": 72, "pieces": [
+        {"slot": "outerwear", "keep": False, "wardrobe_item_id": "outer-black-wool-coat",
+         "why_this_one": "Warmer than the denim jacket for -11°C"},
+        {"slot": "top", "keep": True, "wardrobe_item_id": "", "why_this_one": ""}]}])
     seen = scripted_llm(monkeypatch, [resp(text(json.dumps(final)))])
     payload = agent.run_check(make_session(), lambda e: None)
     assert len(seen) == 1  # still ONE main-model call

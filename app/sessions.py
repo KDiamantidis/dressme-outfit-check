@@ -30,7 +30,13 @@ class CheckRequest:
     start_time: str  # HH:MM
     end_time: str  # HH:MM
     outfit_text: str = ""
-    image_jpeg: bytes | None = None  # dropped as soon as the research is done
+    image_jpeg: bytes | None = None  # one photo (older callers); joins `images`
+    images: list[bytes] = field(default_factory=list)  # up to 4 photos, all dropped as soon as the research is done
+    # Pieces tapped in the wardrobe as tonight's outfit: already known, so no photo analysis for them.
+    picked: list[WardrobeItem] = field(default_factory=list)
+    # About you (optional, from the visitor's browser): only tunes the advice; never stored or logged.
+    style: str = ""  # "menswear", "womenswear", "both" or ""
+    age: str = ""  # "18-24", "25-34", "35-44", "45+" or ""
     wardrobe: str = DEFAULT_WARDROBE  # "men", "women" or "mine"
     # "mine": the visitor's own pieces, sent from their browser with each check; kept only in this session.
     wardrobe_items: list[WardrobeItem] | None = None
@@ -47,6 +53,13 @@ class CheckRequest:
     origin_text: str = ""
     origin_place_id: str = ""  # picked from the address suggestions: Place Details (location only) at check time
     origin_session: str = ""
+
+    def photos(self) -> list[bytes]:
+        """All outfit photos of this check (at most 4)."""
+        return (self.images or ([self.image_jpeg] if self.image_jpeg else []))[:4]
+
+    def drop_photos(self) -> None:
+        self.images, self.image_jpeg = [], None
 
 
 @dataclass

@@ -101,7 +101,7 @@ def _stub_tools(stack: ExitStack, sc: Scenario) -> None:
         (style_mod, "build_venue_style_profile"): profile,
         (weather_mod, "get_weather_window"): lambda lat, lng, s, e: WeatherWindow.model_validate(sc.weather),
         (weather_mod, "geocode_city"): lambda city: None,
-        (outfit_mod, "analyze_outfit"): lambda img, txt: OutfitAnalysis.model_validate(sc.outfit),
+        (outfit_mod, "analyze_outfit"): lambda *a, **k: OutfitAnalysis.model_validate(sc.outfit),
         (baseline_mod, "baseline_style"): baseline,
     }
     for (mod, name), fn in patches.items():

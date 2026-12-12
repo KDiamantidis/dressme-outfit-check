@@ -67,15 +67,26 @@ Rules:
 - main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect on
   fitting in: usually shoes, the top, or the outer layer on a cold night). Never combine two changes in it
   ("add a coat and swap the shoes" is two). Make it concrete: name the item to take off and the one to put on.
-- suggested_outfit is the FULL outfit you suggest, one entry per slot: top and bottom (or a dress), shoes,
-  outerwear only if travel or the weather needs it, at most one accessory (only if it helps). keep=true for
-  a piece the user already wears; keep=false with the wardrobe id for a change. It must include the main
-  change. Change only what helps; usually keep the rest. For each change, why_this_one is ONE short line on
-  why this piece and not the other options of its type (they are usually close).
-- suggested_score is your estimate of fit_score with the suggested outfit (same scale, same crowd). It is
-  never below fit_score; if the changes only help with the cold, it equals fit_score.
-- Alternatives are 2-3 OTHER options: each uses different wardrobe items than the main change and than
+- looks: 1-3 COMPLETE outfits, each one entry per slot: top and bottom (or a dress), shoes, outerwear only
+  if travel or the weather needs it, at most one accessory (only if it helps). keep=true for a piece the
+  user already wears; keep=false with the wardrobe id for a change. Pieces the user picked from their
+  wardrobe are pieces they wear (keep=true).
+  - Look 1 = the best fit: built around the main change (it must include it); change only what helps,
+    usually keep the rest. Its score is never below fit_score; if the changes only help with the cold, it
+    equals fit_score.
+  - Looks 2-3 = other good ways to dress for this same place, clearly different from look 1 and from each
+    other (at least one different main piece). They may change more pieces.
+  - intention: plain words, the idea then the key pieces, e.g. "Elegant and taller: black dress + black
+    heels", "Bolder and chic: red dress + black heels". No ids, no numbers.
+  - why_this_one for EVERY piece (kept and new): ONE short line on what it does here, e.g. "Black heels:
+    make you look taller and fit the dressy crowd here." For a new piece, why this one and not the other
+    options of its type (they are usually close).
+  - score: your estimate of fit_score with that look (same scale, same crowd). Only give looks you estimate
+    at 60 or more: fewer looks is better than a weak one.
+- Alternatives: 0-2 short extra ideas; each uses different wardrobe items than the main change and than
   each other. Never repeat the main change.
+- About me (style, age range), if given, was chosen by the user: use it only to tune the advice (the sample
+  wardrobe already follows the style). Never guess gender or age from photos, and never mention the age.
 - Start the reasons with how the outfit compares to what THIS venue's crowd wears.
 - Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise, when using
   baseline_style, or when the venue was not found. Low confidence must be said plainly in the evidence.
@@ -90,8 +101,8 @@ Style guide (general taste rules):
 
 FINAL_NUDGE = (
     "Now give the final answer as JSON. Use only wardrobe ids from the search results. "
-    "suggested_outfit is the full outfit (keep or change per slot, including the main change) and "
-    "suggested_score is never below fit_score. "
+    "looks are 1-3 complete outfits (keep or change per slot, look 1 includes the main change and its score is "
+    "never below fit_score; only looks you estimate at 60+), with intention and why_this_one for every piece. "
     "main_change must be exactly ONE change with ONE linked wardrobe item; put every other idea in "
     "alternatives (2-3). Never put fit_score above score_guide.expected_score_range. Put concrete numbers in evidence."
 )

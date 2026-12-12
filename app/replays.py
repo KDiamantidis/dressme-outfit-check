@@ -132,21 +132,24 @@ def check_events(r: dict) -> list[dict]:
 
 
 def with_outfit_plan(data: dict, wardrobe: str | None) -> dict:
-    """Recordings made before the full outfit existed: build it in code from the recorded answer and the
-    sample wardrobe (no AI). The suggested score is then the code's estimate ("suggested_by": "code")."""
-    if data.get("outfit_plan") or not isinstance(data.get("answer"), dict):
+    """Recordings made before the looks existed: build up to 3 looks in code from the recorded answer and the
+    sample wardrobe (no AI). Their scores are then the code's estimates ("suggested_by": "code")."""
+    if data.get("looks") or not isinstance(data.get("answer"), dict):
         return data
     from app import outfit_plan
     from app.tools.wardrobe import load_wardrobe
 
     items = [i.model_dump() for i in load_wardrobe(wardrobe=wardrobe or "men")]
-    plan = outfit_plan.plan_for_replay(data, items)
+    looks = outfit_plan.looks_for_replay(data, items)["looks"]
     by_id = {i["id"]: i for i in items}
-    ids = {p["item_id"] for p in plan["pieces"]} | {i for p in plan["pieces"] for i in p["also_works"]}
+    pieces = [p for look in looks for p in look["pieces"]]
+    ids = {p["item_id"] for p in pieces} | {i for p in pieces for i in p["also_works"]}
     data = json.loads(json.dumps(data))
     data["items"] = {**{i: by_id[i] for i in ids if i in by_id}, **(data.get("items") or {})}
-    data["answer"]["suggested_score"] = plan["suggested_score"]
-    data["outfit_plan"], data["suggested_by"] = plan["pieces"], plan["suggested_by"]
+    data["answer"]["suggested_score"] = looks[0]["score"] if looks else -1
+    data["looks"] = looks
+    data["outfit_plan"] = looks[0]["pieces"] if looks else []
+    data["suggested_by"] = "code"
     return data
 
 

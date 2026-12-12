@@ -27,7 +27,7 @@ def photo_session():
 
 def test_unreadable_outfit_photo_stops_with_a_clear_message(monkeypatch):
     fake_tools(monkeypatch)
-    monkeypatch.setattr(outfit_mod, "analyze_outfit", lambda img, txt: OutfitAnalysis(
+    monkeypatch.setattr(outfit_mod, "analyze_outfit", lambda img=None, text=None, images=None: OutfitAnalysis(
         photo_kind="unclear", garments=[], overall_formality=0, colors=[], vibe="", fit_notes="", missing=[]))
     seen = scripted_llm(monkeypatch, [])
     session = photo_session()
@@ -40,7 +40,7 @@ def test_unreadable_outfit_photo_stops_with_a_clear_message(monkeypatch):
 def test_outfit_quota_is_reported_as_quota(monkeypatch):
     fake_tools(monkeypatch)
 
-    def out_of_quota(img, txt):
+    def out_of_quota(*a, **k):
         raise QuotaError("fast model out")
 
     monkeypatch.setattr(outfit_mod, "analyze_outfit", out_of_quota)
@@ -51,7 +51,7 @@ def test_outfit_quota_is_reported_as_quota(monkeypatch):
 def test_outfit_failure_with_text_continues_on_the_users_words(monkeypatch):
     fake_tools(monkeypatch)
 
-    def broken(img, txt):
+    def broken(*a, **k):
         raise ExternalError("timeout")
 
     monkeypatch.setattr(outfit_mod, "analyze_outfit", broken)

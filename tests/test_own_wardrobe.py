@@ -135,7 +135,7 @@ def test_empty_wardrobe_uses_the_chosen_sample_and_says_so_in_one_line(monkeypat
     client.post("/api/check", data={**FORM, "wardrobe": "mine", "sample": "women", "my_items": "[]"})
     req = seen[-1]
     assert req.wardrobe == "women" and req.wardrobe_items is None
-    assert req.notes == ["Your wardrobe is empty, so I used the sample women's wardrobe."]
+    assert req.notes == ["Your wardrobe is empty, so I used the women's sample wardrobe."]
     client.post("/api/check", data={**FORM, "wardrobe": "mine", "sample": "nonsense"})
     assert seen[-1].wardrobe == "men"
 

@@ -26,7 +26,7 @@ from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
 from app.tools import garment, suggest
-from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items
+from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items, picked_items
 from app.validation import (
     MAX_CHAT_CHARS,
     SESSION_TOKEN_RE,
@@ -82,14 +82,18 @@ def health() -> dict:
     }
 
 
-SAMPLE_WARDROBES = ("men", "women")
+SAMPLE_WARDROBES = ("men", "women", "both")
+SAMPLE_NAMES = {"men": "men's", "women": "women's", "both": "mixed"}
+STYLES = {"menswear": "men", "womenswear": "women", "both": "both"}  # About you -> sample wardrobe
+AGE_RANGES = ("18-24", "25-34", "35-44", "45+")
+MAX_PHOTOS = 4
 MAX_OWN_ITEMS_PER_DAY = 10  # photos of your own clothes analysed per visitor per day
 THUMB_SIDE = 320
 
 
 @app.get("/api/wardrobe")
 def wardrobe(set: str = DEFAULT_WARDROBE) -> dict:  # noqa: A002 - query name
-    """A sample wardrobe ('men' or 'women') for the side panel."""
+    """A sample wardrobe ('men', 'women' or 'both') for the side panel."""
     name = set if set in SAMPLE_WARDROBES else DEFAULT_WARDROBE
     return {"wardrobe": name, "items": [i.model_dump() for i in load_wardrobe(wardrobe=name)]}
 
@@ -270,32 +274,43 @@ async def check(
     place_session: str = Form("", max_length=64),
     city_lat: str = Form("", max_length=32),
     city_lng: str = Form("", max_length=32),
-    photo: UploadFile | None = File(None),
+    picked: str = Form("", max_length=20_000),
+    style: str = Form("", max_length=20),
+    age: str = Form("", max_length=10),
+    photo: list[UploadFile] | None = File(None),
 ):
     """Start an outfit check; streams research steps and the result (SSE).
 
+    The outfit: up to 4 photos (field `photo`, repeated), words, and/or pieces picked in the wardrobe
+    (`picked`, JSON), in any mix; all photos and words go into ONE fast-model call.
     The optional starting point (origin_*) is rounded to ~200 m, used once for the distance and dropped;
-    it is never stored or logged.
+    it is never stored or logged. About you (`style`, `age`) only tunes the advice: kept in this check's
+    memory for an hour, never written to disk or logged.
     """
     try:
         form = validate_check(venue, city, date, start, end, outfit_text)
     except InputError as exc:
         return bad_request(str(exc))
 
-    image_jpeg = None
-    if photo is not None and photo.filename:
-        if photo.content_type and not photo.content_type.startswith("image/") \
-                and photo.content_type != "application/octet-stream":
+    uploads = [f for f in (photo or []) if f is not None and f.filename]
+    if len(uploads) > MAX_PHOTOS:
+        return bad_request(f"Please add at most {MAX_PHOTOS} photos of your outfit.")
+    images: list[bytes] = []
+    for upload in uploads:
+        if upload.content_type and not upload.content_type.startswith("image/") \
+                and upload.content_type != "application/octet-stream":
             return bad_request("Please upload an image file (JPG or PNG).")
-        data = await photo.read(MAX_UPLOAD_BYTES + 1)
+        data = await upload.read(MAX_UPLOAD_BYTES + 1)
+        await upload.close()
         if len(data) > MAX_UPLOAD_BYTES:
             return bad_request("The photo is too big. Please use a photo under 8 MB.", 413)
         try:
-            image_jpeg = await asyncio.to_thread(to_jpeg, data)  # keep the event loop free
+            images.append(await asyncio.to_thread(to_jpeg, data))  # keep the event loop free
         except BadImage as exc:
             return bad_request(str(exc))
-    if not image_jpeg and not form.outfit_text:
-        return bad_request("Please add a photo of your outfit or describe it.")
+    picked_pieces = picked_items(picked)
+    if not images and not form.outfit_text and not picked_pieces:
+        return bad_request("Please add a photo of your outfit, describe it, or tap your pieces in the wardrobe.")
 
     s = get_settings()
     ip = client_ip(request)
@@ -318,17 +333,19 @@ async def check(
     pid, place_token = clean_place(place_id, place_session)
     origin_pid, origin_token = clean_place(origin_place_id, origin_session) if not origin else ("", "")
     items = None
+    style = style if style in STYLES else ""
     if wardrobe == "mine":
         items = own_items(my_items) or None
         if items is None:  # nothing added yet: use the sample wardrobe the visitor picked, and say so
             wardrobe = sample if sample in SAMPLE_WARDROBES else DEFAULT_WARDROBE
-            notes.append(f"Your wardrobe is empty, so I used the sample {wardrobe}'s wardrobe.")
+            notes.append(f"Your wardrobe is empty, so I used the {SAMPLE_NAMES[wardrobe]} sample wardrobe.")
     elif wardrobe not in SAMPLE_WARDROBES:
         wardrobe = DEFAULT_WARDROBE
     session = agent.new_session(
         agent.CheckRequest(
             venue=form.venue, city=form.city, date=form.date, start_time=form.start, end_time=form.end,
-            outfit_text=form.outfit_text, image_jpeg=image_jpeg,
+            outfit_text=form.outfit_text, images=images, picked=picked_pieces,
+            style=style, age=age if age in AGE_RANGES else "",
             wardrobe=wardrobe, wardrobe_items=items,
             notes=notes,
             occasion=clean_occasion(occasion),

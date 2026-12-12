@@ -97,6 +97,36 @@ def own_items(raw: str | None) -> list[WardrobeItem]:
     return list(items.values())
 
 
+MAX_PICKED = 8  # pieces tapped as tonight's outfit
+
+
+def picked_items(raw: str | None) -> list[WardrobeItem]:
+    """Pieces the visitor tapped in the wardrobe as tonight's outfit, sent as JSON by their browser.
+    A sample piece is taken from our own files (never trusted from the browser); an own piece ("my-...") is
+    cleaned like own_items(). Unknown ids, duplicates and more than MAX_PICKED pieces are dropped."""
+    try:
+        data = json.loads(raw or "[]")
+    except (ValueError, TypeError):
+        return []
+    if not isinstance(data, list):
+        return []
+    samples = {i.id: i for i in load_wardrobe(wardrobe="both")}
+    out: dict[str, WardrobeItem] = {}
+    for x in data[:MAX_PICKED * 2]:
+        item_id = str(x.get("id") or "") if isinstance(x, dict) else str(x or "")
+        if item_id in out:
+            continue
+        if item_id in samples:
+            out[item_id] = samples[item_id]
+        elif isinstance(x, dict) and OWN_ID.match(item_id):
+            own = own_items(json.dumps([x]))
+            if own:
+                out[item_id] = own[0]
+        if len(out) >= MAX_PICKED:
+            break
+    return list(out.values())
+
+
 DARK = {"black", "charcoal", "navy", "dark", "dark grey", "dark brown", "dark green", "burgundy"}
 
 
@@ -106,7 +136,14 @@ def wardrobe_path(name: str | None) -> Path:
 
 
 def load_wardrobe(path: Path | None = None, *, wardrobe: str | None = None) -> list[WardrobeItem]:
-    """Items of a wardrobe file (cached until the file changes)."""
+    """Items of a wardrobe file (cached until the file changes). "both": the men's and women's samples
+    together (a piece in both, same id, is listed once)."""
+    if path is None and (wardrobe or "").lower() == "both":
+        seen: dict[str, WardrobeItem] = {}
+        for name in ("men", "women"):
+            for item in load_wardrobe(wardrobe=name):
+                seen.setdefault(item.id, item)
+        return list(seen.values())
     p = path or (wardrobe_path(wardrobe) if wardrobe else WARDROBE_PATH)
     return list(_load(str(p), _mtime(p)))
 

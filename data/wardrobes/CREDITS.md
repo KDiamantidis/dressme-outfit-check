@@ -53,6 +53,37 @@ shrunk to max 600 px and stored here (no hotlinking).
 | `photos/px-9611374.jpg` | White crew-neck t-shirt | [T-Shirtbedrucken](https://pixabay.com/users/T-Shirtbedrucken-50395966/) | https://pixabay.com/photos/t-shirt-white-t-shirt-t-shirt-mockup-9611374/ |
 | `photos/px-4792212.jpg` | Black sleeveless dress with beaded shoulders | [Engin_Akyurt](https://pixabay.com/users/Engin_Akyurt-3656355/) | https://pixabay.com/photos/dress-black-clothes-fashion-design-4792212/ |
 | `photos/px-775217.jpg` | Rainbow striped midi skirt | [mingkeiho](https://pixabay.com/users/mingkeiho-1041777/) | https://pixabay.com/photos/skirt-striped-rainbow-colors-775217/ |
+| `photos/px-4058734.jpg` | Red sleeveless shift dress | [OrnaW](https://pixabay.com/users/OrnaW-8155178/) | https://pixabay.com/photos/fashion-dress-red-pendant-necklace-4058734/ |
+| `photos/px-4202487.jpg` | Cream tulle evening dress | [OrnaW](https://pixabay.com/users/OrnaW-8155178/) | https://pixabay.com/photos/fashion-dress-white-mannequin-4202487/ |
+| `photos/px-235798.jpg` | Black lace dress | [Hans](https://pixabay.com/users/Hans-2/) | https://pixabay.com/photos/mannequin-puppet-dress-fashion-235798/ |
+| `photos/px-223456.jpg` | Royal blue midi dress | [70154](https://pixabay.com/users/70154-70154/) | https://pixabay.com/photos/mannequin-display-clothes-fashion-223456/ |
+| `photos/px-1470613.jpg` | Navy tartan mini skirt | [Alba_Benavides](https://pixabay.com/users/Alba_Benavides-2751586/) | https://pixabay.com/photos/skirt-tartan-pictures-rock-1470613/ |
+| `photos/px-970262.jpg` | Grey tweed jacket (cropped from the photo) | [vargazs](https://pixabay.com/users/vargazs-817090/) | https://pixabay.com/photos/showcase-blazer-clothing-puppet-970262/ |
+| `photos/px-589195.jpg` | Black pointed pumps | [621hjmit](https://pixabay.com/users/621hjmit-679872/) | https://pixabay.com/photos/black-shoes-shoe-dress-shoes-pump-589195/ |
+| `photos/px-2811567.jpg` | Grey suede platform heels | [No-longer-here](https://pixabay.com/users/No-longer-here-19203/) | https://pixabay.com/photos/shoes-isolated-fashion-footwear-2811567/ |
+| `photos/px-335003.jpg` | Navy block-heel Mary Janes | [ariesa66](https://pixabay.com/users/ariesa66-174241/) | https://pixabay.com/photos/high-heels-shoes-blue-paragraphs-335003/ |
+| `photos/px-9041400.jpg` | Brown leather oxfords | [Gifennse](https://pixabay.com/users/Gifennse-44441221/) | https://pixabay.com/photos/shoes-footwear-leather-fashion-9041400/ |
+| `photos/px-2752226.jpg` | Black leather derby shoes | [xaytham](https://pixabay.com/users/xaytham-6450391/) | https://pixabay.com/photos/black-shoes-leather-shoes-used-shoes-2752226/ |
+| `photos/px-2661249.jpg` | Black patent dress shoes | [shawnlee2008](https://pixabay.com/users/shawnlee2008-6217402/) | https://pixabay.com/photos/leather-shoes-product-photography-2661249/ |
+| `photos/px-1853535.jpg` | Burgundy leather loafers | [Pexels](https://pixabay.com/users/Pexels-2286921/) | https://pixabay.com/photos/brown-classic-color-design-fashion-1853535/ |
+| `photos/px-2688317.jpg` | Navy suit jacket | [clangs](https://pixabay.com/users/clangs-825633/) | https://pixabay.com/photos/suit-suits-mens-suits-2688317/ |
+| `photos/px-1159436.jpg` | Royal blue blazer | [AS_Photography](https://pixabay.com/users/AS_Photography-1546875/) | https://pixabay.com/photos/suit-fashion-gallery-elegance-1159436/ |
+| `photos/px-991221.jpg` | Light blue oxford shirt | [esztinogradi](https://pixabay.com/users/esztinogradi-1405911/) | https://pixabay.com/photos/premium-premium-shirt-polo-shirt-991221/ |
+| `photos/px-591750.jpg` | Blue striped dress shirt | [Gadini](https://pixabay.com/users/Gadini-388416/) | https://pixabay.com/photos/shirts-dress-shirts-clothing-591750/ |
+| `photos/px-591750-dark.jpg` | Charcoal pinstripe shirt (cropped from the photo) | [Gadini](https://pixabay.com/users/Gadini-388416/) | https://pixabay.com/photos/shirts-dress-shirts-clothing-591750/ |
+| `photos/px-3558931.jpg` | Cream linen band-collar shirt | [Cnippato78](https://pixabay.com/users/Cnippato78-520619/) | https://pixabay.com/photos/shirt-vintage-fabric-white-linen-3558931/ |
+| `photos/px-7047682.jpg` | Grey wool trousers | [Servetphotograph](https://pixabay.com/users/Servetphotograph-6643463/) | https://pixabay.com/photos/fashion-outfit-belt-clothing-suit-7047682/ |
+| `photos/px-7047682-belt.jpg` | Black leather belt (cropped from the photo) | [Servetphotograph](https://pixabay.com/users/Servetphotograph-6643463/) | https://pixabay.com/photos/fashion-outfit-belt-clothing-suit-7047682/ |
+| `photos/px-756226-red.jpg` | Red striped silk tie (cropped from the photo) | [krawatte_net](https://pixabay.com/users/krawatte_net-1002519/) | https://pixabay.com/photos/ties-mens-clothing-tie-knot-756226/ |
+| `photos/px-756226-blue.jpg` | Turquoise silk tie (cropped from the photo) | [krawatte_net](https://pixabay.com/users/krawatte_net-1002519/) | https://pixabay.com/photos/ties-mens-clothing-tie-knot-756226/ |
+| `photos/px-756226-yellow.jpg` | Yellow striped tie (cropped from the photo) | [krawatte_net](https://pixabay.com/users/krawatte_net-1002519/) | https://pixabay.com/photos/ties-mens-clothing-tie-knot-756226/ |
+| `photos/px-2806401-bow.jpg` | Red bow tie (cropped from the photo) | [elizabethfischer77](https://pixabay.com/users/elizabethfischer77-6596216/) | https://pixabay.com/photos/red-bow-tie-blue-suit-bowtie-formal-2806401/ |
+| `photos/px-2688310.jpg` | Black tailored blazer | [clangs](https://pixabay.com/users/clangs-825633/) | https://pixabay.com/photos/suit-suits-mens-suits-2688310/ |
+| `photos/px-8511604.jpg` | Camel wool overcoat (cropped from the photo) | [Surprising_Media](https://pixabay.com/users/Surprising_Media-11873433/) | https://pixabay.com/photos/man-fashion-street-outdoors-young-8511604/ |
+| `photos/px-6079036.jpg` | Cognac horsebit loafers | [smithnoah373](https://pixabay.com/users/smithnoah373-19530830/) | https://pixabay.com/photos/loafers-shoes-leather-brown-shoes-6079036/ |
+| `photos/px-2182849.jpg` | Black graphic hoodie | [toughitup](https://pixabay.com/users/toughitup-4538805/) | https://pixabay.com/photos/hoodie-sweater-clothing-sweatshirt-2182849/ |
+| `photos/px-9488191.jpg` | Navy wool overcoat (cropped to the coat; the face and a bag logo are not shown) | [Surprising_Media](https://pixabay.com/users/Surprising_Media-11873433/) | https://pixabay.com/photos/man-asiatic-eyeglasses-casual-9488191/ |
 
-Two items have no photo (no clean, face-free Pixabay photo was found) and show as a color swatch:
-*Navy wool overcoat* (men) and *Black silk blouse* (women).
+One item has no photo (no clean, face-free Pixabay photo was found) and shows as a color swatch: *Black silk blouse* (women).
+
+Some photos were cropped to one piece, and small brand names on insoles, a belt tag and a bag were blurred, so no real brand shows.

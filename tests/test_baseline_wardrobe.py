@@ -103,7 +103,7 @@ def test_demo_wardrobes_are_valid_and_credited():
             assert (DATA_DIR / "wardrobes" / "photos" / photo).exists(), i.id
             assert photo in credits, f"{photo} missing from CREDITS.md"
             assert i.credit.endswith("/ Pixabay") and i.source_url.startswith("https://pixabay.com/")
-            pid = photo.removeprefix("px-").removesuffix(".jpg")
+            pid = photo.removeprefix("px-").removesuffix(".jpg").split("-")[0]  # crops: px-<id>-<piece>.jpg
             assert not meta[pid].get("rejected"), f"{i.id} uses a rejected photo"
         assert WARDROBE_SETS[name].parent.name == name
 

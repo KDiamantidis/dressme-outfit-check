@@ -61,7 +61,7 @@ def test_photo_upload_is_resized(monkeypatch):
     seen = {}
 
     def capture(session, emit):
-        seen["img"] = session.request.image_jpeg
+        seen["img"] = session.request.photos()[0]
         return fake_run_check(session, emit)
 
     monkeypatch.setattr(agent, "run_check", capture)

@@ -49,8 +49,16 @@ class OutfitPiece(BaseModel):
     slot: Literal["top", "bottom", "dress", "shoes", "outerwear", "accessory"]
     keep: bool = Field(description="true = a piece the user already wears stays; false = a wardrobe piece")
     wardrobe_item_id: str = Field(description="For keep=false: the id from wardrobe_options; for keep=true: empty")
-    why_this_one: str = Field(description="For keep=false: ONE short line on why this piece and not the other "
-                              "options of its type; for keep=true: empty")
+    why_this_one: str = Field(description="ONE short line on what this piece does in this look, for kept and new "
+                              "pieces alike, e.g. 'Black heels: make you look taller and fit the dressy crowd here.'")
+
+
+class Look(BaseModel):
+    intention: str = Field(description="Plain words: the idea of the look, then its key pieces, e.g. 'Elegant and "
+                           "taller: black dress + black heels'. Max 70 characters")
+    pieces: list[OutfitPiece] = Field(description="The full outfit, one entry per slot: top and bottom (or a dress), "
+                                      "shoes, outerwear only if travel or the weather needs it, at most one accessory")
+    score: int = Field(description="Your estimate (0-100) of the fit score with this look, same scale and crowd")
 
 
 class WeatherBlock(BaseModel):
@@ -64,11 +72,10 @@ class FinalAnswer(BaseModel):
                            "score_guide.expected_score_range; below it only for a clear non-formality reason")
     reasons: list[str] = Field(description="2-4 short reasons for the score")
     main_change: MainChange
-    suggested_outfit: list[OutfitPiece] = Field(
-        default_factory=list, description="The full outfit you suggest, one entry per slot: top and bottom (or a dress), shoes, "
-        "outerwear only if travel or the weather needs it, at most one accessory. Includes the main change")
-    suggested_score: int = Field(default=-1, description="Your estimate (0-100) of the fit score with the suggested outfit. "
-                                 "Never below fit_score")
+    looks: list[Look] = Field(
+        default_factory=list, description="1-3 complete looks. Look 1 = the best fit, built around main_change, its score "
+        "never below fit_score. Looks 2-3 = other good ways to dress for this place, clearly different from look 1 "
+        "and each other; only looks you estimate at 60 or more")
     alternatives: list[Alternative] = Field(description="2-3 options using the user's wardrobe")
     weather: WeatherBlock
     fit_notes: str = Field(description="Fit/proportion notes if the photo shows the outfit worn; else empty")
@@ -182,6 +189,8 @@ def fact_lines(facts: dict, req_city: str = "") -> list[str]:
         lines.append("Your outfit is from a photo of it being worn.")
     elif kind == "text":
         lines.append("Your outfit is from your description (no photo).")
+    elif kind == "wardrobe":
+        lines.append("Your outfit is the pieces you picked in your wardrobe.")
     w = facts.get("weather") or {}
     if w.get("available"):
         lines.append(f"Hourly forecast for {w.get('start', '')[11:16]}–{w.get('end', '')[11:16]} from Open-Meteo.")

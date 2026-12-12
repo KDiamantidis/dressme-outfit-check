@@ -65,7 +65,7 @@ def test_both_photo_and_words_go_in_one_fast_call_with_the_photo_first(monkeypat
 
 def test_check_shows_the_line_and_tells_the_model_the_photo_won(monkeypatch):
     fake_tools(monkeypatch)
-    monkeypatch.setattr(agent.outfit_mod, "analyze_outfit", lambda img, txt: analysis(
+    monkeypatch.setattr(agent.outfit_mod, "analyze_outfit", lambda img=None, text=None, images=None: analysis(
         words_mismatch=True, photo_piece="black hoodie", words_piece="white t-shirt"))
     seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])
     s = make_session(text_outfit="white t-shirt, jeans")

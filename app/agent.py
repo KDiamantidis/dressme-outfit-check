@@ -196,13 +196,26 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
         return w.for_agent()
 
     if name == "analyze_outfit":
-        step("Looking at your outfit…")
-        o = outfit_mod.analyze_outfit(req.image_jpeg, req.outfit_text)
-        conflict = outfit_mod.photo_words_line(o, req.outfit_text) if req.image_jpeg else ""
+        photos, picked = req.photos(), list(req.picked)
+        if picked and not photos and not req.outfit_text:  # only pieces picked from the wardrobe: no AI needed
+            n = len(picked)
+            step(f"Reading the {n} piece{'s' if n != 1 else ''} you picked…")
+            session.facts["outfit"] = outfit_mod.from_wardrobe(picked)
+            o_f = session.facts["outfit"]["overall_formality"]
+            step(f"Your outfit ({n} piece{'s' if n != 1 else ''} from your wardrobe): formality {o_f}/5", done=True)
+            return session.facts["outfit"]
+        step("Looking at your outfit…" if len(photos) < 2 else f"Looking at your {len(photos)} outfit photos…")
+        o = outfit_mod.analyze_outfit(text=req.outfit_text, images=photos)
+        conflict = outfit_mod.photo_words_line(o, req.outfit_text) if photos else ""
         o.words_mismatch, o.photo_piece, o.words_piece = bool(conflict), "", ""
-        session.facts["outfit"] = o.model_dump(exclude={"words_mismatch", "photo_piece", "words_piece"})
+        session.facts["outfit"] = outfit_mod.with_picked(
+            o.model_dump(exclude={"words_mismatch", "photo_piece", "words_piece"}), picked)
         kind = {"worn": "worn photo", "flat_lay": "flat-lay photo", "text": "your description"}.get(o.photo_kind, "photo")
-        step(f"Your outfit ({kind}): {o.vibe}, formality {o.overall_formality}/5", done=True)
+        if len(photos) > 1:
+            kind = f"{len(photos)} photos"
+        if picked:
+            kind += f" + {len(picked)} picked piece{'s' if len(picked) != 1 else ''}"
+        step(f"Your outfit ({kind}): {o.vibe}, formality {session.facts['outfit']['overall_formality']}/5", done=True)
         if conflict:
             session.facts["photo_words"] = conflict
             req.notes.append(conflict)  # shown on the result, and tells the main model the photo won
@@ -210,7 +223,7 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
         return session.facts["outfit"]
 
     if name == "search_wardrobe":
-        needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:6]
+        needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:7]
         step("Searching your wardrobe for " + (", ".join(n.slot for n in needs) or "options") + "…")
         results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_items(session), facts=session.facts)
         found = sum(len(r.matches) for r in results)
@@ -280,6 +293,8 @@ def research(session: Session, emit: Emit) -> dict:
 async def _research(session: Session, emit: Emit) -> dict:
     req = session.request
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
+    if req.age or req.style:
+        session.facts["about"] = {"age": req.age, "style": req.style}
 
     def tool(name: str, args: dict):
         return asyncio.to_thread(run_tool, session, name, args, emit)
@@ -317,6 +332,13 @@ async def _research(session: Session, emit: Emit) -> dict:
     if guide:
         facts["score_guide"] = out["score_guide"] = guide
     needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"), facts.get("travel"))
+    # Every main type the wardrobe has, so the model can build up to 3 complete looks (top 3 of each type).
+    target = (guide or {}).get("crowd_formality") or crowd.get("formality")
+    have = {i.type for i in wardrobe_items(session)}
+    for slot in ("top", "bottom", "dress", "shoes"):
+        if slot in have and all(n.slot != slot for n in needs):
+            needs.append(wardrobe_mod.Need(slot=slot, target_formality=target if isinstance(target, int) else None,
+                                           reason=f"{slot} for a complete look"))
     needs.append(wardrobe_mod.Need(slot="accessory", reason="at most one accessory, only if it helps"))
     out["wardrobe_options"] = await tool("search_wardrobe", {"needs": [n.model_dump(exclude_defaults=True) for n in needs]})
     return out
@@ -326,6 +348,9 @@ def _check_research(session: Session) -> None:
     """Stop early (with a clear message) when the answer would be hollow."""
     facts, req = session.facts, session.request
     outfit = facts.get("outfit")
+    if (not outfit or not outfit.get("garments")) and req.picked:
+        facts["outfit"] = outfit_mod.from_wardrobe(list(req.picked))  # the photo failed: the picked pieces still count
+        outfit = facts["outfit"]
     if not outfit or not outfit.get("garments"):
         if "analyze_outfit" in session.quota_hits:
             raise QuotaError("fast model out of quota: no outfit analysis")
@@ -546,9 +571,17 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
     """The one message the main model gets: the request, the user's own words and all research."""
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
     own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
-    if own_words and req.image_jpeg is None and findings.get("outfit", {}).get("photo_kind") in ("worn", "flat_lay"):
+    if own_words and not req.photos() and findings.get("outfit", {}).get("photo_kind") in ("worn", "flat_lay"):
         own_words = (f"My outfit, in my words (there is also a photo: for garment types and colours the photo "
                      f"wins): {req.outfit_text}\n")
+    if req.picked:
+        own_words += ("Pieces I picked from my wardrobe for tonight (in the outfit analysis with their item_id; "
+                      "they are what I wear, so keep=true for them): " + ", ".join(i.name for i in req.picked) + "\n")
+    about = ""
+    if req.style or req.age:
+        bits = [f"style {req.style}" if req.style else "", f"age range {req.age}" if req.age else ""]
+        about = ("About me (I chose this; use it only to tune the advice, never mention my age or judge me by it): "
+                 + ", ".join(b for b in bits if b) + ".\n")
     notes = "".join(f"Note: {n}\n" for n in req.notes)
     occasion = ""
     if req.occasion:
@@ -561,7 +594,7 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
         )
     return (
         f"Venue: {req.venue}\nCity: {req.city}\n"
-        f"Time (venue local time): start {start}, end {end}\n{occasion}{own_words}{notes}\n"
+        f"Time (venue local time): start {start}, end {end}\n{occasion}{about}{own_words}{notes}\n"
         "Research already done (JSON):\n"
         f"{json.dumps(_jsonable(findings), ensure_ascii=False)}\n\n"
         "Judge my outfit for this place and time. Search my wardrobe if a change would help, then answer."
@@ -575,20 +608,30 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     all_items = {i.id: i.model_dump() for i in wardrobe_items(session)}
     adjustments = clean_answer(answer, facts, set(all_items), {i: v.get("name", "") for i, v in all_items.items()})
 
-    plan = outfit_plan.build_plan(answer.model_dump(), facts, all_items, outfit_plan.ranked_ids(facts))
-    answer.suggested_score = plan["suggested_score"]
-    adjustments += plan["notes"]
-    if plan["notes"]:
-        log.info("outfit adjusted: %s", "; ".join(plan["notes"]))
+    picked = {i.id: i.model_dump() for i in session.request.picked}
+    names = {i: v.get("name", "") for i, v in {**picked, **all_items}.items()}
+    built = outfit_plan.build_looks(answer.model_dump(), facts, {**picked, **all_items}, outfit_plan.ranked_ids(facts))
+    looks = built["looks"]
+    for look in looks:  # ids are for the id fields only
+        look["intention"] = strip_ids(look["intention"], names)
+        for piece in look["pieces"]:
+            piece["why"] = strip_ids(piece["why"], names)
+    adjustments += built["notes"]
+    if built["notes"]:
+        log.info("looks adjusted: %s", "; ".join(built["notes"]))
+    pieces = [p for look in looks for p in look["pieces"]]
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
-    used_ids |= {p["item_id"] for p in plan["pieces"]} | {i for p in plan["pieces"] for i in p["also_works"]}
+    used_ids |= {p["item_id"] for p in pieces} | {i for p in pieces for i in p["also_works"]}
     used_ids.discard("")
+    answer_out = answer.model_dump(exclude={"looks"})
+    answer_out["suggested_score"] = looks[0]["score"] if looks else -1
     return {
         "session_id": session.id,
-        "answer": answer.model_dump(),
-        "outfit_plan": plan["pieces"],
-        "suggested_by": plan["suggested_by"],
-        "items": {i: all_items.get(i) or hits.get(i) for i in used_ids},
+        "answer": answer_out,
+        "looks": looks,
+        "outfit_plan": looks[0]["pieces"] if looks else [],
+        "suggested_by": looks[0]["by"] if looks else "agent",
+        "items": {i: all_items.get(i) or picked.get(i) or hits.get(i) for i in used_ids},
         "venue": facts.get("venue"),
         "profile": facts.get("profile"),
         "baseline_used": bool(facts.get("baseline")),
@@ -619,7 +662,7 @@ def run_check(session: Session, emit: Emit) -> dict:
     try:
         findings = research(session, emit)
     finally:
-        session.request.image_jpeg = None  # do not keep the photo longer than needed, even if research fails
+        session.request.drop_photos()  # do not keep the photos longer than needed, even if research fails
     t_research = time.perf_counter() - t0
 
     emit({"type": "step", "text": "Comparing your outfit with the crowd and the weather…"})
