@@ -2,93 +2,206 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>dressme — Outfit Check</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+  <meta name="description" content="Does your outfit fit the place you are going tonight? dressme studies the real venue, the weather hour by hour and your wardrobe, then gives you one clear change.">
+  <meta name="theme-color" content="#F3EEE6">
+  <link rel="preload" href="/static/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-style='italic' font-size='22' text-anchor='middle' fill='%23F3EEE6'%3Ed%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="masthead">
-    <p class="brand">dressme</p>
-    <h1>Outfit Check</h1>
-    <p class="tagline">Tell us where you are going. We look at the place, the crowd and the weather — then tell you what to wear.</p>
+  <a class="skip" href="#check">Skip to the outfit check</a>
+
+  <div id="demo-banner" class="demo-banner" role="status" hidden>
+    <p><strong>Demo replay.</strong> You are watching recorded real runs: no live AI calls are made.
+      <a id="demo-exit" href="/">Switch to live checks</a></p>
+  </div>
+
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="dressme Outfit Check, home">dressme <span class="wordmark-sub">— Outfit Check</span></a>
+    <nav class="topnav" aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#wardrobe-title">Wardrobe</a>
+    </nav>
   </header>
 
-  <main class="layout">
-    <section class="check">
-      <form id="check-form" class="form" autocomplete="off">
-        <fieldset>
-          <legend>Where</legend>
-          <div class="row">
-            <label>Venue
-              <input name="venue" placeholder="Blå" required>
-            </label>
-            <label>City
-              <input name="city" placeholder="Oslo" required>
-            </label>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Does your outfit fit the place you are going <em>tonight?</em></h1>
+      <p class="hero-lede">Not a rating app. dressme studies the real venue — what its guests wear in their
+        Google Maps photos and reviews — the weather for every hour you are out, and your own wardrobe.
+        Then it tells you the one change that matters, and how sure it is.</p>
+      <div class="hero-try" role="group" aria-label="Try a demo">
+        <p class="try-label">Same outfit, two very different rooms:</p>
+        <div class="try-buttons">
+          <button type="button" class="try" data-demo="work-work">
+            <span class="try-kicker">Try</span> Work-Work, Trondheim
+          </button>
+          <button type="button" class="try" data-demo="vog-club">
+            <span class="try-kicker">Try</span> VOG CLUB, Thessaloniki
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <figure class="still-life" aria-label="Pieces from the demo wardrobes">
+      <div class="still still-a">
+        <img src="/wardrobes/photos/px-947395.jpg" alt="Black leather jacket on a hook" width="400" height="600">
+      </div>
+      <div class="still still-b">
+        <img src="/wardrobes/photos/px-4792212.jpg" alt="Black sleeveless dress with beaded shoulders on a hanger" width="400" height="600">
+      </div>
+      <div class="still still-c">
+        <img src="/wardrobes/photos/px-2202191.jpg" alt="Brown leather Chelsea boots" width="600" height="439">
+      </div>
+      <figcaption>
+        <span>Leather jacket for a rock bar at −6°.</span>
+        <span>A beaded dress for bouzoukia.</span>
+        <span>Boots for icy streets.</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <main class="layout" id="check">
+    <div class="work">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title" class="section-title">Your night out</h2>
+        <form id="check-form" class="form" autocomplete="off" novalidate>
+          <fieldset>
+            <legend>Where</legend>
+            <div class="row">
+              <label class="field">
+                <span class="field-label">Venue</span>
+                <input name="venue" placeholder="Blå" required maxlength="120" autocapitalize="words">
+              </label>
+              <label class="field">
+                <span class="field-label">City</span>
+                <input name="city" placeholder="Oslo" required maxlength="80" autocapitalize="words">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>When</legend>
+            <div class="row three">
+              <label class="field">
+                <span class="field-label">Date</span>
+                <input type="date" name="date" required>
+              </label>
+              <label class="field">
+                <span class="field-label">From</span>
+                <input type="time" name="start" value="23:00" required>
+              </label>
+              <label class="field">
+                <span class="field-label">Until</span>
+                <input type="time" name="end" value="03:00" required>
+              </label>
+            </div>
+            <p class="hint">Past midnight is fine: 23:00 until 03:00 means the next morning.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>What you plan to wear</legend>
+            <div class="outfit-input">
+              <label class="drop" id="drop">
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
+                <img id="photo-preview" class="photo-preview" alt="Your outfit photo" hidden>
+                <span class="drop-text" id="drop-text">
+                  <span class="drop-title">Add a photo</span>
+                  <span class="drop-sub">You wearing it, or the clothes laid out flat. JPG or PNG, under 8 MB.</span>
+                </span>
+              </label>
+              <button type="button" id="photo-clear" class="link-button" hidden>Remove photo</button>
+              <label class="field">
+                <span class="field-label">Or describe it</span>
+                <textarea name="outfit_text" rows="2" maxlength="1000"
+                          placeholder="Black jeans, white sneakers, grey hoodie"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="submit-row">
+            <button type="submit" class="primary" id="submit">
+              <span class="btn-label">Check my outfit</span>
+            </button>
+            <p class="hint" id="wardrobe-hint">Using the <strong>men's</strong> demo wardrobe.</p>
           </div>
-        </fieldset>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
 
-        <fieldset>
-          <legend>When</legend>
-          <div class="row three">
-            <label>Date
-              <input type="date" name="date" required>
-            </label>
-            <label>From
-              <input type="time" name="start" value="23:00" required>
-            </label>
-            <label>To
-              <input type="time" name="end" value="03:00" required>
-            </label>
-          </div>
-        </fieldset>
+      <section class="panel research" id="research" aria-labelledby="research-title" hidden>
+        <div class="research-head">
+          <h2 id="research-title" class="section-title">The research</h2>
+          <p id="research-clock" class="clock" aria-hidden="true"></p>
+        </div>
+        <ol id="progress" class="steps" aria-live="polite"></ol>
+      </section>
 
-        <fieldset>
-          <legend>Your outfit</legend>
-          <label class="upload">Photo — you wearing it, or the clothes laid out
-            <input type="file" name="photo" accept="image/jpeg,image/png,image/webp">
-          </label>
-          <img id="photo-preview" class="photo-preview" alt="Your outfit photo" hidden>
-          <label>Or describe it
-            <textarea name="outfit_text" rows="2" placeholder="Light blue jeans, white sneakers, grey hoodie"></textarea>
-          </label>
-        </fieldset>
+      <section id="notice" class="notice" role="alert" hidden></section>
 
-        <button type="submit" class="primary">Check my outfit</button>
-      </form>
+      <article id="result" class="verdict" aria-labelledby="verdict-title" hidden tabindex="-1"></article>
 
-      <ol id="progress" class="progress" aria-live="polite"></ol>
+      <section id="how" class="how" aria-labelledby="how-title">
+        <h2 id="how-title" class="section-title">How the agent works</h2>
+        <ol class="how-list">
+          <li>
+            <h3>The venue</h3>
+            <p>Finds the place on Google Maps and looks at up to ten of its photos. Only photos that show
+              guests count. It notes formality, shoes, colours, and what reviews say about the door.</p>
+          </li>
+          <li>
+            <h3>The night</h3>
+            <p>Hourly forecast for exactly the hours you are out, so it plans for the coldest one — usually
+              the walk home.</p>
+          </li>
+          <li>
+            <h3>Your outfit and wardrobe</h3>
+            <p>Reads your photo or words, compares them with this crowd, then picks the single change with
+              the biggest effect from clothes you already own.</p>
+          </li>
+          <li>
+            <h3>Honest about evidence</h3>
+            <p>Few guests in the photos, summer pictures, or a place in another city: it says so, and its
+              confidence drops.</p>
+          </li>
+        </ol>
+      </section>
 
-      <article id="result" class="card" hidden></article>
-
-      <section id="chat" class="chat" hidden>
-        <h3>Ask a follow-up</h3>
-        <div id="chat-log" class="chat-log"></div>
+      <section id="chat" class="chat" aria-labelledby="chat-title" hidden>
+        <h2 id="chat-title" class="section-title">Ask a follow-up</h2>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <div id="chat-suggestions" class="chips" role="group" aria-label="Suggested questions"></div>
         <form id="chat-form" class="chat-form">
-          <input name="message" placeholder="What if I wear the black boots?">
+          <label class="visually-hidden" for="chat-input">Your question</label>
+          <input id="chat-input" name="message" maxlength="500" placeholder="What if I wear the black boots?">
           <button type="submit">Ask</button>
         </form>
       </section>
-    </section>
+    </div>
 
     <aside class="wardrobe" aria-labelledby="wardrobe-title">
-      <h2 id="wardrobe-title">Your wardrobe</h2>
-      <fieldset class="switch" aria-label="Which wardrobe">
+      <div class="wardrobe-head">
+        <h2 id="wardrobe-title" class="section-title">Your wardrobe</h2>
+        <p id="wardrobe-count" class="muted small">Loading…</p>
+      </div>
+      <fieldset class="switch">
+        <legend class="visually-hidden">Which demo wardrobe</legend>
         <label><input type="radio" name="wardrobe" value="men" form="check-form" checked><span>Men</span></label>
         <label><input type="radio" name="wardrobe" value="women" form="check-form"><span>Women</span></label>
       </fieldset>
-      <p id="wardrobe-count" class="muted">Loading…</p>
       <div id="wardrobe-list" class="rail"></div>
-      <p class="credit muted">Photos from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></p>
+      <p class="credit muted small">Demo wardrobe photos from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>.
+        Pieces without a photo show their colour.</p>
     </aside>
   </main>
 
   <footer class="footer">
-    <span>dressme — Outfit Check</span>
-    <span id="status" class="muted">Checking service…</span>
+    <p class="footer-mark">dressme</p>
+    <p>Venue data from Google Maps · Weather from Open-Meteo · Photos from Pixabay</p>
+    <p>Built during Agent Stack 48 · <span id="status">Checking the service…</span></p>
   </footer>
 
   <script src="/static/app.js"></script>

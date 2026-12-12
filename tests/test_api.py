@@ -144,3 +144,18 @@ def test_check_passes_the_chosen_wardrobe(monkeypatch):
     client.post("/api/check", data={**FORM, "wardrobe": "hacker"})
     client.post("/api/check", data=FORM)
     assert seen == ["women", "men", "men"]
+
+
+def test_ui_has_demo_buttons_hero_and_credits():
+    html = client.get("/").text
+    assert "Does your outfit fit the place you are going" in html
+    assert 'data-demo="work-work"' in html and "Work-Work, Trondheim" in html
+    assert 'data-demo="vog-club"' in html and "VOG CLUB, Thessaloniki" in html
+    assert "Venue data from Google Maps" in html and "Photos from Pixabay" in html
+    assert 'id="demo-banner"' in html and "Demo replay" in html
+
+
+def test_self_hosted_fonts_are_served():
+    for name in ("bodoni-moda.woff2", "bodoni-moda-italic.woff2", "jost.woff2"):
+        r = client.get(f"/static/fonts/{name}")
+        assert r.status_code == 200 and len(r.content) > 10_000

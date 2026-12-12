@@ -28,3 +28,6 @@ Thumbs.db
 
 # Pixabay search cache (24 h, never commit)
 data/wardrobes/.cache/
+
+# Local browser QA scratch (Playwright MCP)
+.playwright-mcp/
