@@ -127,9 +127,11 @@ def test_wardrobe_endpoint_sets():
     assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
 
 
-def test_ui_has_wardrobe_switch_and_pixabay_credit():
+def test_ui_has_about_you_style_and_pixabay_credit():
     html = client.get("/").text
-    assert 'name="sample" value="men"' in html and 'name="sample" value="women"' in html
+    assert 'name="style" value="menswear"' in html and 'name="style" value="womenswear"' in html
+    assert 'name="sample"' not in html  # the Men/Women switch is gone: the style picks the sample wardrobe
+    assert 'type="time"' not in html and 'type="date"' not in html  # our own 24-hour pickers
     assert "Sample photos: Pixabay" in html
 
 

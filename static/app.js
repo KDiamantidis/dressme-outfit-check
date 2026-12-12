@@ -65,10 +65,10 @@ function swatch(color) {
 const FORMALITY = ["", "Very casual", "Casual", "Smart casual", "Dressy", "Formal"];
 const WARMTH = ["", "Light", "Light", "Mid-weight", "Warm", "Very warm"];
 
-function piece(item, { meta = false, used = false } = {}) {
+function piece(item, { meta = false, used = false, decorative = false } = {}) {
   if (!item) return null;
   const visual = item.image
-    ? el("img", { src: item.image, alt: item.name, loading: "lazy", decoding: "async", width: "300", height: "375" })
+    ? el("img", { src: item.image, alt: decorative ? "" : item.name, loading: "lazy", decoding: "async", width: "300", height: "375" })
     : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, role: "img",
         "aria-label": item.name });
   return el("figure", { class: `piece-photo${used ? " used" : ""}` },
@@ -155,19 +155,27 @@ function replayFor(venue, wardrobeName) {
 }
 
 // ---------- form helpers ----------
-// Which sample wardrobe (men/women): used for recorded runs, and for live checks when "My wardrobe" is empty.
+// About you (optional, kept only in this browser): the style picks the sample wardrobe; no style = both.
+const STYLE_SAMPLE = { menswear: "men", womenswear: "women", both: "both" };
+const SAMPLE_STYLE = { men: "menswear", women: "womenswear", both: "both" };
+const SAMPLE_NAMES = { men: "men's", women: "women's", both: "mixed" };
+const checkedValue = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || "";
+const selectedStyle = () => checkedValue("style");
+const selectedAge = () => checkedValue("age");
+// Which sample wardrobe: used for recorded runs, and for live checks when "My wardrobe" is empty.
 function selectedWardrobe() {
-  return (document.querySelector('input[name="sample"]:checked') || {}).value || "men";
+  return STYLE_SAMPLE[selectedStyle()] || "both";
 }
 function wardrobeSource() {
   return (document.querySelector('input[name="wardrobe_source"]:checked') || {}).value || "sample";
 }
 const usingMine = () => wardrobeSource() === "mine" && !demoMode;
 
+// For a recorded run: show the sample wardrobe it used (not saved: only the visitor's own choice is saved).
 function setWardrobe(name) {
-  const radio = document.querySelector(`input[name="sample"][value="${name}"]`);
+  const radio = document.querySelector(`input[name="style"][value="${SAMPLE_STYLE[name]}"]`);
   let reload = false;
-  if (radio && !radio.checked) { radio.checked = true; reload = true; }
+  if (radio && !radio.checked) { radio.checked = true; reload = true; syncAbout(); }
   if (demoMode && wardrobeSource() !== "sample") { // recorded runs used a sample wardrobe: show that one
     document.querySelector('input[name="wardrobe_source"][value="sample"]').checked = true;
     reload = true;
@@ -177,7 +185,7 @@ function setWardrobe(name) {
 }
 
 function updateWardrobeHint() {
-  const sample = el("strong", { text: selectedWardrobe() === "women" ? "women's" : "men's" });
+  const sample = el("strong", { text: SAMPLE_NAMES[selectedWardrobe()] });
   const hint = $("#wardrobe-hint");
   if (demoMode) hint.replaceChildren(el("strong", { text: "Demo replay:" }), " plays a recorded real run, with no AI calls.");
   else if (!usingMine()) hint.replaceChildren("Using the ", sample, " sample wardrobe.");
@@ -187,9 +195,9 @@ function updateWardrobeHint() {
 
 function fillForm(d) {
   mainWhere.fill({ city: d.city, venue: d.venue });
-  form.elements.date.value = demoMode && d.date ? d.date : todayISO();
-  form.elements.start.value = d.start || "23:00";
-  form.elements.end.value = d.end || "03:00";
+  setDate(demoMode && d.date ? d.date : todayISO());
+  setTime("start", d.start || "23:00");
+  setTime("end", d.end || "03:00");
   form.elements.outfit_text.value = d.outfit_text || "";
   clearPhoto();
   setOccasion(d.occasion || "");
@@ -197,16 +205,89 @@ function fillForm(d) {
   form.elements.origin_text.value = d.origin_text || "";
   clearOriginPick();
   setTravelMode(d.travel_mode || "");
-  if (document.querySelector(`input[name="sample"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
-  else if (!d.wardrobe) setWardrobe("men");
+  if (SAMPLE_STYLE[d.wardrobe]) setWardrobe(d.wardrobe);
   hideFormError();
 }
+
+// ---------- date and time: our own pickers (always 24-hour, English labels, whatever the phone's language) ----------
+const pad = (n) => String(n).padStart(2, "0");
+const DAYS_AHEAD = 16;
+
+function fillTimeSelects() {
+  document.querySelectorAll("select[data-time]").forEach((s) => {
+    const values = s.dataset.part === "h" ? [...Array(24).keys()] : [0, 15, 30, 45];
+    s.replaceChildren(...values.map((v) => el("option", { value: pad(v), text: pad(v) })));
+  });
+}
+
+// "HH:MM" -> both selects and the hidden field (minutes to the nearest quarter).
+function setTime(name, hhmm) {
+  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || "");
+  let h = m ? Math.min(23, Number(m[1])) : 23;
+  let mi = m ? Math.round(Number(m[2]) / 15) * 15 : 0;
+  if (mi === 60) { mi = 0; h = (h + 1) % 24; }
+  $(`#${name}-h`).value = pad(h);
+  $(`#${name}-m`).value = pad(mi);
+  form.elements[name].value = `${pad(h)}:${pad(mi)}`;
+  nightNote();
+}
+
+// The night can cross midnight: 23:00 -> 03:00 ends the next day.
+function nightNote() {
+  const a = form.elements.start.value;
+  const b = form.elements.end.value;
+  $("#night-note").textContent = a && b && b < a ? `Ends at ${b} the next day.` : "";
+}
+
+function dateLabel(iso, i) {
+  const d = prettyDate(iso);
+  return i === 0 ? `Today · ${d}` : i === 1 ? `Tomorrow · ${d}` : d;
+}
+
+// Today and the next 15 days; a recorded run's own date is added when it is not in the list.
+function setDate(iso) {
+  const days = [...Array(DAYS_AHEAD).keys()].map((i) => todayISO(i));
+  const options = days.map((d, i) => el("option", { value: d, text: dateLabel(d, i) }));
+  if (iso && !days.includes(iso)) options.unshift(el("option", { value: iso, text: prettyDate(iso) }));
+  form.elements.date.replaceChildren(...options);
+  form.elements.date.value = iso || days[0];
+}
+
+document.querySelectorAll("select[data-time]").forEach((s) => s.addEventListener("change", () => {
+  const name = s.dataset.time;
+  form.elements[name].value = `${$(`#${name}-h`).value}:${$(`#${name}-m`).value}`;
+  nightNote();
+  hideFormError();
+}));
+
+// ---------- about you (optional; only in this browser, never on our server) ----------
+const ABOUT_KEY = "dressme-about";
+function syncAbout() {
+  $("#about-clear").hidden = !selectedStyle() && !selectedAge();
+}
+function saveAbout() {
+  try { localStorage.setItem(ABOUT_KEY, JSON.stringify({ style: selectedStyle(), age: selectedAge() })); } catch { /* private mode */ }
+}
+document.querySelectorAll('input[name="style"], input[name="age"]').forEach((r) => r.addEventListener("change", () => {
+  saveAbout();
+  syncAbout();
+  if (r.name === "style") { loadWardrobe(); updateWardrobeHint(); }
+}));
+$("#about-clear").addEventListener("click", () => {
+  document.querySelectorAll('input[name="style"], input[name="age"]').forEach((r) => { r.checked = false; });
+  try { localStorage.removeItem(ABOUT_KEY); } catch { /* private mode */ }
+  syncAbout();
+  loadWardrobe();
+  updateWardrobeHint();
+  $("#style-label").scrollIntoView({ block: "nearest" });
+});
 
 function showFormError(text, field) {
   formError.textContent = text;
   formError.hidden = false;
   form.querySelectorAll("[aria-invalid]").forEach((n) => n.removeAttribute("aria-invalid"));
-  if (field && form.elements[field]) form.elements[field].setAttribute("aria-invalid", "true");
+  const target = field === "start" || field === "end" ? $(`#${field}-h`) : field ? form.elements[field] : null;
+  if (target) target.setAttribute("aria-invalid", "true");
 }
 function hideFormError() {
   formError.hidden = true;
@@ -330,11 +411,9 @@ function validate(fd) {
   if (where) return [where[0], where[1].name];
   if (!fd.get("date")) return ["Please pick a date.", "date"];
   if (demoMode) return null;
-  const photo = fd.get("photo");
-  if ((!photo || !photo.size) && !String(fd.get("outfit_text") || "").trim()) {
-    return ["Please add a photo of your outfit, or describe it in a few words.", "outfit_text"];
+  if (!photos.length && !String(fd.get("outfit_text") || "").trim() && !picked.size) {
+    return ["Please add a photo of your outfit, describe it, or tap your pieces in the wardrobe.", "outfit_text"];
   }
-  if (photo && photo.size > 8 * 1024 * 1024) return ["The photo is too big. Please use a photo under 8 MB.", null];
   if (fd.get("start") && fd.get("start") === fd.get("end")) return ["The start and end time are the same.", "end"];
   return null;
 }
@@ -382,6 +461,11 @@ async function runCheck(opts = {}) {
   fd.set("wardrobe", usingMine() ? "mine" : selectedWardrobe());
   fd.set("sample", selectedWardrobe());
   if (usingMine()) fd.set("my_items", JSON.stringify(myItems.map(({ image, seen, prev, ok, ...rest }) => rest))); // photos stay here
+  fd.delete("photo");
+  if (!demoMode) {
+    for (const f of photos) fd.append("photo", await shrink(f)); // all of them go into one analysis
+    if (picked.size) fd.set("picked", pickedPayload());
+  }
   let body = fd;
   let url = "/api/check";
   if (demoMode) {
@@ -395,9 +479,9 @@ async function runCheck(opts = {}) {
       Object.assign(req, r.request);
       if (!cmp) {
         mainWhere.fill({ city: r.request.city, venue: r.request.venue });
-        if (r.request.date) form.elements.date.value = r.request.date;
-        if (r.request.start) form.elements.start.value = r.request.start;
-        if (r.request.end) form.elements.end.value = r.request.end;
+        if (r.request.date) setDate(r.request.date);
+        if (r.request.start) setTime("start", r.request.start);
+        if (r.request.end) setTime("end", r.request.end);
       }
     }
   }
@@ -1051,6 +1135,69 @@ function mergeItems(remote) {
   return out;
 }
 
+// ---------- tonight's outfit: pieces tapped in the wardrobe (my or sample), any number up to 8 ----------
+const MAX_PICKED = 8;
+const picked = new Map(); // id -> item
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function thumbOf(it) {
+  return el("span", { class: "op-thumb" }, it.image
+    ? el("img", { src: it.image, alt: "", loading: "lazy", width: "60", height: "75" })
+    : el("span", { class: "swatch", style: `background:${swatch(it.color)}` }));
+}
+
+function togglePick(item) {
+  if (picked.has(item.id)) picked.delete(item.id);
+  else if (picked.size >= MAX_PICKED) { setStatus(`You can pick up to ${MAX_PICKED} pieces.`); return; }
+  else picked.set(item.id, item);
+  setStatus("");
+  renderTonight();
+  syncPicks();
+  hideFormError();
+}
+
+function syncPicks() {
+  document.querySelectorAll("#wardrobe-list [data-id]").forEach((n) => {
+    const on = picked.has(n.dataset.id);
+    n.classList.toggle("picked", on);
+    const b = n.querySelector(".pick");
+    if (b) b.setAttribute("aria-pressed", String(on));
+  });
+}
+
+function renderTonight() {
+  $("#tonight").hidden = !picked.size;
+  $("#tonight-list").replaceChildren(...[...picked.values()].map((it) => {
+    const x = el("button", { type: "button", class: "tonight-x", "aria-label": `Remove ${it.name} from tonight's outfit`, text: "×" });
+    x.addEventListener("click", () => {
+      const all = [...$("#tonight-list").querySelectorAll(".tonight-x")];
+      const at = all.indexOf(x);
+      togglePick(it);
+      const next = $("#tonight-list").querySelectorAll(".tonight-x")[Math.max(0, at - 1)];
+      (next || $("#go-wardrobe")).focus();
+    });
+    return el("li", { class: "tonight-item" }, thumbOf(it), el("span", { class: "tonight-name", text: it.name }), x);
+  }));
+}
+
+// Sample pieces go as their id (the server takes them from its own files); own pieces with their words, never the photo.
+function pickedPayload() {
+  return JSON.stringify([...picked.values()].map(({ image, seen, prev, ok, ...rest }) => (rest.id.startsWith("my-") ? rest : { id: rest.id })));
+}
+
+function pickButton(item, inner) {
+  const b = el("button", { type: "button", class: "pick", "aria-pressed": String(picked.has(item.id)) },
+    inner, el("span", { class: "pick-check" }, svg(CHECK)));
+  b.addEventListener("click", () => togglePick(item));
+  return b;
+}
+
+$("#go-wardrobe").addEventListener("click", () => {
+  const rail = $("#wardrobe-list");
+  rail.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  (rail.querySelector(".pick") || rail).focus({ preventScroll: true });
+});
+
 function renderGroups(list, items, card) {
   list.replaceChildren(...GROUPS.flatMap(([type, label]) => {
     const group = items.filter((i) => i.type === type);
@@ -1063,11 +1210,11 @@ async function loadWardrobe() {
   const list = $("#wardrobe-list");
   const mine = wardrobeSource() === "mine";
   $("#my-add").hidden = !mine;
-  $("#sample-switch").hidden = mine && myItems.length > 0;
   if (mine) {
     wardrobe = Object.fromEntries(myItems.map((i) => [i.id, i]));
     $("#wardrobe-count").textContent = `${myItems.length} piece${myItems.length === 1 ? "" : "s"}`;
     renderGroups(list, myItems, myCard);
+    syncPicks();
     updateWardrobeHint();
     return;
   }
@@ -1078,7 +1225,9 @@ async function loadWardrobe() {
     if (set !== selectedWardrobe() || wardrobeSource() === "mine") return; // the user switched again meanwhile
     wardrobe = Object.fromEntries(items.map((i) => [i.id, i]));
     $("#wardrobe-count").textContent = `${items.length} pieces`;
-    renderGroups(list, items, (item) => el("li", { "data-id": item.id }, piece(item, { meta: true })));
+    renderGroups(list, items, (item) => el("li", { "data-id": item.id },
+      pickButton(item, piece(item, { meta: true, decorative: true }))));
+    syncPicks();
   } catch {
     $("#wardrobe-count").textContent = "Could not load the wardrobe.";
   } finally {
@@ -1086,9 +1235,9 @@ async function loadWardrobe() {
   }
 }
 
-document.querySelectorAll('input[name="sample"], input[name="wardrobe_source"]').forEach((r) => r.addEventListener("change", () => {
+document.querySelectorAll('input[name="wardrobe_source"]').forEach((r) => r.addEventListener("change", () => {
   try {
-    localStorage.setItem(r.name === "sample" ? "dressme-wardrobe" : "dressme-wardrobe-source", r.value);
+    localStorage.setItem("dressme-wardrobe-source", r.value);
   } catch { /* private mode */ }
   setStatus("");
   loadWardrobe();
@@ -1174,14 +1323,16 @@ function myCard(item) {
   const remove = el("button", { type: "button", class: "link-button my-remove", text: "Remove", "aria-label": `Remove ${item.name}` });
   remove.addEventListener("click", () => {
     myItems = myItems.filter((i) => i.id !== item.id);
+    if (picked.delete(item.id)) renderTonight();
     saveMyItems();
     loadWardrobe();
   });
+  const photo = el("figure", { class: "piece-photo" }, el("div", { class: "frame" },
+    item.image ? el("img", { src: item.image, alt: "", width: "300", height: "375" })
+      : el("span", { class: "swatch", style: `background:${swatch(item.color)}` })),
+    el("figcaption", { class: "visually-hidden", text: `Wear tonight: ${item.name}` }));
   return el("li", { "data-id": item.id, class: "my-piece" },
-    el("figure", { class: "piece-photo" }, el("div", { class: "frame" },
-      item.image ? el("img", { src: item.image, alt: item.name, width: "300", height: "375" })
-        : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, role: "img", "aria-label": item.name }))),
-    name, type, remove, conflictWarning(item));
+    pickButton(item, photo), name, type, remove, conflictWarning(item));
 }
 
 // Shrink a phone photo before upload (faster on mobile data); the server shrinks it again anyway.
@@ -1241,39 +1392,50 @@ async function addPhotos(files) {
 
 ["#my-upload", "#my-camera"].forEach((sel) => $(sel).addEventListener("change", (e) => addPhotos([...e.target.files])));
 
-// ---------- photo input ----------
-const photoInput = form.elements.photo;
-const preview = $("#photo-preview");
+// ---------- outfit photos: up to 4 (worn or laid flat), all in one analysis ----------
+const MAX_PHOTOS = 4;
+let photos = [];
+const photoInput = $("#photo-input");
+const photoList = $("#photo-list");
 const drop = $("#drop");
 
-function showPhoto(file) {
-  if (preview.src) URL.revokeObjectURL(preview.src);
-  if (file) {
-    preview.src = URL.createObjectURL(file);
-    preview.hidden = false;
-    $(".drop-title").textContent = file.name.length > 40 ? `${file.name.slice(0, 37)}…` : file.name;
-    $("#photo-clear").hidden = false;
-  } else {
-    preview.hidden = true;
-    preview.removeAttribute("src");
-    $(".drop-title").textContent = "Add a photo";
-    $("#photo-clear").hidden = true;
-  }
+function addOutfitPhotos(files) {
+  const images = files.filter((f) => !f.type || f.type.startsWith("image/"));
+  const room = MAX_PHOTOS - photos.length;
+  photos.push(...images.slice(0, Math.max(0, room)));
+  renderPhotos(images.length > room ? `Only ${MAX_PHOTOS} photos fit: the rest were left out.` : "");
+  hideFormError();
 }
-function clearPhoto() { photoInput.value = ""; showPhoto(null); }
 
-photoInput.addEventListener("change", () => { showPhoto(photoInput.files[0]); hideFormError(); });
-$("#photo-clear").addEventListener("click", clearPhoto);
+function renderPhotos(extra = "") {
+  photoList.querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src));
+  photoList.replaceChildren(...photos.map((f, i) => {
+    const remove = el("button", { type: "button", class: "photo-x", "aria-label": `Remove photo ${i + 1}`, text: "×" });
+    remove.addEventListener("click", () => {
+      photos.splice(i, 1);
+      renderPhotos();
+      const next = photoList.querySelectorAll(".photo-x")[Math.min(i, photos.length - 1)];
+      (next || photoInput).focus();
+    });
+    return el("li", { class: "photo-item" },
+      el("img", { src: URL.createObjectURL(f), alt: `Outfit photo ${i + 1}`, width: "72", height: "90" }), remove);
+  }));
+  photoList.hidden = !photos.length;
+  const full = photos.length >= MAX_PHOTOS;
+  photoInput.disabled = full;
+  drop.classList.toggle("is-full", full);
+  $(".drop-title").textContent = full ? `${MAX_PHOTOS} photos added` : photos.length ? "Add another photo" : "Add photos";
+  $("#photo-count").textContent = (photos.length ? `${photos.length} of ${MAX_PHOTOS}. ` : `Up to ${MAX_PHOTOS}. `)
+    + "Worn, or laid out flat." + (extra ? ` ${extra}` : "");
+}
+function clearPhoto() { photos = []; renderPhotos(); }
+
+photoInput.addEventListener("change", () => { addOutfitPhotos([...photoInput.files]); photoInput.value = ""; });
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("dragging"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, () => drop.classList.remove("dragging")));
 drop.addEventListener("drop", (e) => {
   e.preventDefault();
-  const file = e.dataTransfer.files[0];
-  if (!file) return;
-  const dt = new DataTransfer();
-  dt.items.add(file);
-  photoInput.files = dt.files;
-  showPhoto(file);
+  addOutfitPhotos([...e.dataTransfer.files]);
 });
 
 // ---------- getting there (optional) ----------
@@ -1605,17 +1767,23 @@ const cmpWhere = pickerOf("cmp-");
 
 // ---------- start ----------
 try {
-  const saved = localStorage.getItem("dressme-wardrobe");
-  const radio = saved && document.querySelector(`input[name="sample"][value="${saved}"]`);
-  if (radio) radio.checked = true;
+  const about = JSON.parse(localStorage.getItem(ABOUT_KEY) || "{}");
+  for (const name of ["style", "age"]) {
+    const radio = about && typeof about[name] === "string" && document.querySelector(`input[name="${name}"][value="${CSS.escape(about[name])}"]`);
+    if (radio) radio.checked = true;
+  }
+  localStorage.removeItem("dressme-wardrobe"); // the old men/women switch: the style in About you replaces it
   const source = localStorage.getItem("dressme-wardrobe-source");
   const src = source && document.querySelector(`input[name="wardrobe_source"][value="${source}"]`);
   if (src) src.checked = true;
 } catch { /* private mode */ }
 
-form.elements.date.value = todayISO();
-form.elements.date.min = todayISO(-1);
-form.elements.date.max = todayISO(365);
+fillTimeSelects();
+setDate(todayISO());
+setTime("start", "23:00");
+setTime("end", "03:00");
+syncAbout();
+renderPhotos();
 setDemoMode(demoMode);
 loadWardrobe();
 // Demo replay (/?demo=1): the form starts filled with the first recorded run, so one tap plays it.

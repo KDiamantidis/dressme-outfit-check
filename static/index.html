@@ -46,6 +46,10 @@
     <div class="work">
       <section class="panel" aria-labelledby="form-title">
         <h2 id="form-title" class="section-title">Your night out</h2>
+        <div id="tonight" class="tonight" hidden>
+          <p class="field-label" id="tonight-label">Tonight's outfit</p>
+          <ul id="tonight-list" class="tonight-list" aria-labelledby="tonight-label"></ul>
+        </div>
         <form id="check-form" class="form" autocomplete="off" novalidate>
           <fieldset>
             <legend>Where</legend>
@@ -74,17 +78,28 @@
             <div class="row three">
               <label class="field">
                 <span class="field-label">Date</span>
-                <input type="date" name="date" required>
+                <select name="date" id="date-select" class="pick-select" required></select>
               </label>
-              <label class="field">
-                <span class="field-label">From</span>
-                <input type="time" name="start" value="23:00" required>
-              </label>
-              <label class="field">
-                <span class="field-label">Until</span>
-                <input type="time" name="end" value="03:00" required>
-              </label>
+              <div class="field" role="group" aria-labelledby="start-label">
+                <span class="field-label" id="start-label">From</span>
+                <span class="hm">
+                  <select id="start-h" class="pick-select" data-time="start" data-part="h" aria-label="From: hour"></select>
+                  <span class="hm-sep" aria-hidden="true">:</span>
+                  <select id="start-m" class="pick-select" data-time="start" data-part="m" aria-label="From: minutes"></select>
+                </span>
+                <input type="hidden" name="start" value="23:00">
+              </div>
+              <div class="field" role="group" aria-labelledby="end-label">
+                <span class="field-label" id="end-label">Until</span>
+                <span class="hm">
+                  <select id="end-h" class="pick-select" data-time="end" data-part="h" aria-label="Until: hour"></select>
+                  <span class="hm-sep" aria-hidden="true">:</span>
+                  <select id="end-m" class="pick-select" data-time="end" data-part="m" aria-label="Until: minutes"></select>
+                </span>
+                <input type="hidden" name="end" value="03:00">
+              </div>
             </div>
+            <p id="night-note" class="night-note" aria-live="polite"></p>
             <div class="occasion-field" id="occasion">
               <label class="field">
                 <span class="field-label">What's the occasion? <span class="optional">(optional)</span></span>
@@ -129,29 +144,54 @@
 
           <fieldset>
             <legend>What you plan to wear</legend>
+            <p class="wear-help">Tap pieces in your wardrobe, add photos, or describe it. Any mix works.
+              <button type="button" id="go-wardrobe" class="link-button">Pick from the wardrobe</button></p>
             <div class="outfit-input">
               <label class="drop" id="drop">
-                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden">
-                <img id="photo-preview" class="photo-preview" alt="Your outfit photo" hidden>
+                <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden"
+                       aria-describedby="photo-count">
                 <span class="drop-text" id="drop-text">
-                  <span class="drop-title">Add a photo</span>
-                  <span class="drop-sub">Worn, or laid out flat.</span>
+                  <span class="drop-title">Add photos</span>
+                  <span class="drop-sub" id="photo-count">Up to 4. Worn, or laid out flat.</span>
                 </span>
               </label>
-              <button type="button" id="photo-clear" class="link-button" hidden>Remove photo</button>
+              <ul id="photo-list" class="photo-list" aria-label="Your outfit photos" hidden></ul>
               <label class="field">
-                <span class="field-label">Or describe it</span>
+                <span class="field-label">Describe it <span class="optional">(optional)</span></span>
                 <textarea name="outfit_text" rows="2" maxlength="1000"
                           placeholder="Black jeans, white sneakers, grey hoodie"></textarea>
               </label>
             </div>
           </fieldset>
 
+          <fieldset class="about" id="about">
+            <legend>About you <span class="optional">(optional)</span></legend>
+            <p class="about-note">Only kept in this browser, never on our server. It tunes the advice; we never guess it from photos.</p>
+            <div class="occasion" role="radiogroup" aria-labelledby="style-label">
+              <span class="field-label" id="style-label">Style</span>
+              <div class="occasion-chips">
+                <label><input type="radio" name="style" value="menswear"><span>Menswear</span></label>
+                <label><input type="radio" name="style" value="womenswear"><span>Womenswear</span></label>
+                <label><input type="radio" name="style" value="both"><span>Both</span></label>
+              </div>
+            </div>
+            <div class="occasion" role="radiogroup" aria-labelledby="age-label">
+              <span class="field-label" id="age-label">Age range</span>
+              <div class="occasion-chips">
+                <label><input type="radio" name="age" value="18-24"><span>18–24</span></label>
+                <label><input type="radio" name="age" value="25-34"><span>25–34</span></label>
+                <label><input type="radio" name="age" value="35-44"><span>35–44</span></label>
+                <label><input type="radio" name="age" value="45+"><span>45+</span></label>
+              </div>
+            </div>
+            <button type="button" id="about-clear" class="link-button about-clear" hidden>Clear</button>
+          </fieldset>
+
           <div class="submit-row">
             <button type="submit" class="primary" id="submit">
               <span class="btn-label">Check my outfit</span>
             </button>
-            <p class="hint" id="wardrobe-hint">Using the <strong>men's</strong> demo wardrobe.</p>
+            <p class="hint" id="wardrobe-hint">Using the <strong>mixed</strong> sample wardrobe.</p>
           </div>
           <p id="form-error" class="form-error" role="alert" hidden></p>
         </form>
@@ -223,11 +263,7 @@
         <label><input type="radio" name="wardrobe_source" value="mine"><span>My wardrobe</span></label>
         <label><input type="radio" name="wardrobe_source" value="sample" checked><span>Sample wardrobe</span></label>
       </fieldset>
-      <fieldset class="switch sub" id="sample-switch">
-        <legend class="visually-hidden">Which sample wardrobe</legend>
-        <label><input type="radio" name="sample" value="men" checked><span>Men</span></label>
-        <label><input type="radio" name="sample" value="women"><span>Women</span></label>
-      </fieldset>
+      <p class="muted small rail-help" id="rail-help">Tap a piece to wear it tonight.</p>
       <div id="my-add" class="my-add" hidden>
         <label class="add-btn">
           <input type="file" id="my-upload" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden">
