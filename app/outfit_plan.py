@@ -137,7 +137,9 @@ def _score(item: dict, slot: str, nt: dict, kept: list[dict], need: dict | None,
     target = (need or {}).get("target_formality") or nt["target"]
     f = int(item.get("formality") or 3)
     gap = abs(f - target)
-    a = -10.0 * gap - (2.0 if f < target else 0.0)
+    # A coat is judged by warmth first: on a cold walk a dressy coat beats a casual light jacket.
+    f_weight = 5.0 if slot == "outerwear" else 10.0
+    a = -f_weight * gap - (2.0 if f < target else 0.0)
     if gap == 0:
         why.append("as dressed up as the crowd here")
     elif gap == 1:
@@ -145,7 +147,8 @@ def _score(item: dict, slot: str, nt: dict, kept: list[dict], need: dict | None,
 
     need_w = (need or {}).get("min_warmth") or nt["warmth"].get(slot)
     warmth = int(item.get("warmth") or 2)
-    b = -3.0 * max(0, need_w - warmth) if need_w else 0.0
+    w_weight = 6.0 if slot == "outerwear" or (slot == "shoes" and nt["feels"] is not None and nt["feels"] < 0) else 3.0
+    b = -w_weight * max(0, need_w - warmth) if need_w else 0.0
     if need_w and warmth >= need_w and nt["feels"] is not None:
         why.append(f"warm enough for {round(nt['feels'])}°C".replace("-", "−"))
     if not need_w and nt["feels"] is not None and nt["feels"] >= 18 and warmth >= 4:
@@ -459,7 +462,7 @@ def intention_for(pieces: list[dict], ref: list[dict]) -> str:
 
 
 def build_looks(answer: dict, facts: dict, items: dict[str, dict], candidates: dict, *,
-                raw_looks: list[dict] | None = None) -> dict:
+                raw_looks: list[dict] | None = None, enrich: bool = True) -> dict:
     """Up to 3 checked looks: {"looks": [{"intention", "score", "pieces", "by"}], "notes": [...]}.
 
     answer: the model's answer as a dict (main_change, looks, fit_score). Look 1 is built around the main
@@ -509,6 +512,8 @@ def build_looks(answer: dict, facts: dict, items: dict[str, dict], candidates: d
         ref = looks[0]["pieces"] if looks else [{**g, "slot": g["type"]} for g in kept_garments(facts)]
         intention = " ".join(str(r.get("intention") or "").split())[:80] or intention_for(pieces, ref)
         looks.append({"intention": intention, "score": s, "pieces": pieces, "by": plan["suggested_by"]})
+    if enrich:
+        enrich_looks(looks, facts, items)
     return {"looks": looks, "notes": notes}
 
 
@@ -547,10 +552,219 @@ def looks_for_replay(data: dict, wardrobe_items: list[dict]) -> dict:
     for slot in ("shoes", "bottom", "outerwear"):
         if next_best(slot):
             raw.append(swapped(next_best(slot)))
-    built = build_looks(answer, facts, by_id, facts["candidates"], raw_looks=raw)
+    built = build_looks(answer, facts, by_id, facts["candidates"], raw_looks=raw, enrich=False)
     # Code estimates for looks 2-3: a little under look 1 (they are other good ways, not better ones).
     looks = built["looks"]
     for n, look in enumerate(looks[1:], 1):
         look["score"] = min(look["score"], looks[0]["score"] - 3 * n)
     built["looks"] = [x for x in looks if x["score"] >= MIN_LOOK_SCORE]
+    enrich_looks(built["looks"], facts, by_id)
     return built
+
+
+# ---- (4) other combinations, "why this one", "also works" (code only, no AI) ---------------
+#
+# After the looks are checked, every look gets, from the same ranking as above:
+#   - "others": up to 3 other combinations (the look with one or two pieces swapped for the next-best ones),
+#     each with its own fit %, never above the look and never under MIN_LOOK_SCORE;
+#   - per new piece "also": up to 2 other pieces of the same type with their own %, similar pieces first;
+#   - per new piece "why_pick": one plain line on why this piece beat a close one (three black dresses:
+#     "Long sleeves: warmer for the walk home at −8°C").
+# The % of a swap comes from the ranking gap: the look's score minus 1.5 points per ranking point lost
+# (one formality step away from the crowd = 10 ranking points = 15 %), at least 2 % per swap.
+
+MAX_OTHERS = 3
+MAX_ALSO = 2
+SWAP_SLOTS = ("dress", "top", "bottom", "shoes", "outerwear")
+CLOSE_POINTS = 12.0  # pieces this close in the ranking count as "close"
+WARM_MATERIALS = {"wool", "knit", "cashmere", "down", "leather", "suede", "shearling", "fleece", "tweed",
+                  "velvet", "boucle", "corduroy", "faux fur"}
+SLEEVE_WARMTH = {"sleeveless": 0, "short": 1, "three-quarter": 2, "long": 3}
+PLAIN_WORDS = {"light", "pale", "bright", "deep", "dark", "and", "with", "the", "button-up", "shirt", "dress",
+               "top", "shoes", "boots", "jacket", "coat", "trousers", "jeans", "skirt"}
+LENGTH_WARMTH = {"cropped": 0, "mini": 0, "hip": 1, "knee": 1, "ankle": 1, "midi": 2, "long": 3, "knee-high": 3}
+
+
+def _minus(text: str) -> str:
+    return text.replace("-", "−")
+
+
+def _deg(v: float) -> str:
+    return _minus(f"{round(v)}°C")
+
+
+def _rank_table(items: dict[str, dict], facts: dict) -> dict[str, list[dict]]:
+    """Every wardrobe piece of the swappable types, ranked for tonight (best first)."""
+    pool = [i for i in items.values() if isinstance(i, dict) and i.get("id") and not str(i["id"]).startswith("photo-")]
+    feels = night(facts)["feels"]
+    if feels is not None and feels < 5:  # never offer a summer piece on a cold night
+        pool = [i for i in pool if not _words(f"{i.get('name', '')} {i.get('style', '')} {i.get('material', '')}")
+                & set(SUMMER_WORDS)]
+    return {slot: rank_items(pool, slot, facts, changing=SWAP_SLOTS) for slot in SWAP_SLOTS}
+
+
+def _piece_points(p: dict, table: dict[str, list[dict]], nt: dict, kept: list[dict]) -> float:
+    """Ranking points of a piece in a look (a piece you wear is scored like a wardrobe piece)."""
+    for r in table.get(p["slot"], []):
+        if r["item"]["id"] == p.get("item_id"):
+            return r["score"]
+    as_item = {"name": p.get("name", ""), "color": p.get("color", ""), "formality": p.get("formality") or 3,
+               "warmth": p.get("warmth") or 2, "style": ""}
+    return round(_score(as_item, p["slot"], nt, kept, None, set(SWAP_SLOTS))[0], 2)
+
+
+def swap_pct(look_score: int, lost: list[float]) -> int:
+    """The % of a look with some pieces swapped: lower than the look, by the ranking points lost."""
+    pen = sum(max(2, round(1.5 * d)) if d > 0 else 2 for d in lost)
+    return max(0, min(look_score - 1, look_score - pen))
+
+
+def _warmth_of(it: dict) -> tuple[int, int, int, int]:
+    mat = str(it.get("material") or "").lower()
+    return (int(it.get("warmth") or 2), SLEEVE_WARMTH.get(str(it.get("sleeves") or ""), -1),
+            LENGTH_WARMTH.get(str(it.get("length") or ""), -1), int(mat in WARM_MATERIALS))
+
+
+def _cold_where(nt: dict, facts: dict) -> str:
+    """'for the walk home at −12°C' / 'for a −12°C night' / '' (no forecast)."""
+    trip = facts.get("travel") or {}
+    if trip.get("available") and trip.get("mode") in ("walk", "transit"):
+        legs = [x for x in (trip.get("home"), trip.get("there")) if isinstance(x, dict) and x.get("minutes", 0) > 5
+                and isinstance(x.get("feels_like_c"), (int, float))]
+        if legs:
+            leg = min(legs, key=lambda x: x["feels_like_c"])
+            way = "walk" if trip.get("mode") == "walk" else "trip"
+            return f"for the {way} {'home' if leg.get('direction') == 'home' else 'there'} at {_deg(leg['feels_like_c'])}"
+    return f"for a {_deg(nt['feels'])} night" if nt["feels"] is not None else ""
+
+
+def _differs(p: dict, q: dict, *, warmer: bool = False) -> str:
+    """The detail that tells p from q, as a short label ('Long sleeves', 'Satin', 'Midi length')."""
+    ps, qs = str(p.get("sleeves") or ""), str(q.get("sleeves") or "")
+    pl, ql = str(p.get("length") or ""), str(q.get("length") or "")
+    pm, qm = str(p.get("material") or ""), str(q.get("material") or "")
+    pf, qf = str(p.get("fit") or ""), str(q.get("fit") or "")
+    order = []
+    if ps and ps != qs and (not warmer or SLEEVE_WARMTH.get(ps, -1) > SLEEVE_WARMTH.get(qs, -1)):
+        order.append("Sleeveless" if ps == "sleeveless" else f"{ps.capitalize()} sleeves")
+    if pm and pm != qm and (not warmer or (pm.lower() in WARM_MATERIALS and qm.lower() not in WARM_MATERIALS)):
+        order.append(pm[:1].upper() + pm[1:])
+    if pl and pl != ql and (not warmer or LENGTH_WARMTH.get(pl, -1) > LENGTH_WARMTH.get(ql, -1)):
+        order.append("Knee-high" if pl == "knee-high" else f"{pl.capitalize()} length")
+    if pf and pf != qf and not warmer:
+        order.append(f"{pf.capitalize()} fit")
+    if order:
+        return order[0]
+    extra = [w for w in re.findall(r"[A-Za-z][a-z-]+", str(p.get("name") or ""))
+             if w.lower() not in _words(str(q.get("name") or "")) and w.lower() not in COLOR_WORDS | PLAIN_WORDS]
+    return extra[0].capitalize() if extra and not warmer else ("Warmer" if warmer else "")
+
+
+def why_pick(p_item: dict, q_item: dict, nt: dict, facts: dict, p_pts: float, q_pts: float) -> str:
+    """One plain line: why p was picked over the close piece q."""
+    cold = nt["feels"] is not None and nt["feels"] < 8
+    wp, wq = _warmth_of(p_item), _warmth_of(q_item)
+    if cold and wp > wq:
+        label, where = _differs(p_item, q_item, warmer=True), _cold_where(nt, facts)
+        if label == "Warmer" and where:
+            return f"Warmer {where}."
+        if label and where:
+            return f"{label}: warmer {where}."
+    t = nt["target"]
+    fp, fq = int(p_item.get("formality") or 3), int(q_item.get("formality") or 3)
+    if abs(fp - t) < abs(fq - t):
+        label = _differs(p_item, q_item)
+        if label:
+            return f"{label}: {'dressier' if fp > fq else 'more relaxed'}, like this crowd."
+    if p_pts > q_pts:
+        label = _differs(p_item, q_item)
+        if label:
+            return f"{label}: goes better with the rest of the look."
+    return ""
+
+
+def _sig(pieces: list[dict]) -> frozenset:
+    return frozenset((p["slot"], p.get("item_id") or f"keep:{str(p.get('name', '')).lower()}")
+                     for p in pieces if p["slot"] in SWAP_SLOTS)
+
+
+def enrich_looks(looks: list[dict], facts: dict, items: dict[str, dict]) -> None:
+    """Add "others", per-piece "also" and "why_pick" to each look (in place). Never changes the looks."""
+    if not looks:
+        return
+    nt = night(facts)
+    kept = kept_garments(facts)
+    table = _rank_table(items, facts)
+    look_sigs = [_sig(lk["pieces"]) for lk in looks]
+    for lk in looks:
+        S = int(lk["score"])
+        in_look = {p.get("item_id") for p in lk["pieces"] if p.get("item_id")}
+        pts = {p["slot"]: _piece_points(p, table, nt, kept) for p in lk["pieces"]}
+        alts: dict[str, list[tuple[dict, int, float]]] = {}
+        for p in lk["pieces"]:
+            slot = p["slot"]
+            if slot not in SWAP_SLOTS:
+                p.setdefault("also", [])
+                p.setdefault("why_pick", "")
+                continue
+            ranked = [r for r in table.get(slot, []) if r["item"]["id"] not in in_look]
+            alts[slot] = [(r["item"], swap_pct(S, [pts[slot] - r["score"]]), r["score"]) for r in ranked[:6]]
+            p["why_pick"] = ""
+            p["also"] = []
+            if p["keep"]:
+                continue
+            me = items.get(p.get("item_id") or "") or {}
+            fam = color_family(str(me.get("color") or p.get("color") or ""))
+            close = [(it, pct, sc) for it, pct, sc in alts[slot]
+                     if fam and color_family(str(it.get("color") or "")) == fam and pts[slot] - sc <= CLOSE_POINTS]
+            if close and me:
+                p["why_pick"] = why_pick(me, close[0][0], nt, facts, pts[slot], close[0][2])
+            pool = sorted(alts[slot][:4], key=lambda x: (x not in close, -x[1]))
+            p["also"] = [{"id": it["id"], "score": pct} for it, pct, _ in pool if pct >= MIN_LOOK_SCORE][:MAX_ALSO]
+            p["also_works"] = [a["id"] for a in p["also"]]
+        # Other combinations: two pieces swapped first (singles repeat "Also works"), each item used once.
+        also_ids = {(p["slot"], a["id"]) for p in lk["pieces"] for a in p.get("also", [])}
+        slots = [s for s in SWAP_SLOTS if alts.get(s)]
+        options: list[tuple[int, list[tuple[str, dict]]]] = []
+        for i, s1 in enumerate(slots):
+            for s2 in slots[i + 1:]:
+                for a in alts[s1][:2]:
+                    for b in alts[s2][:2]:
+                        pct = swap_pct(S, [pts[s1] - a[2], pts[s2] - b[2]])
+                        options.append((pct, [(s1, a[0]), (s2, b[0])]))
+        for s in slots:
+            for a in alts[s][:3]:
+                if (s, a[0]["id"]) not in also_ids:
+                    options.append((a[1] - 6, [(s, a[0])]))  # singles come after the doubles (they echo "Also works")
+        options.sort(key=lambda o: (-o[0], [x[1]["id"] for x in o[1]]))
+        others, used = [], set()
+        for pct, swaps in options:
+            if len(others) >= MAX_OTHERS:
+                break
+            real = swap_pct(S, [pts[s] - next(r["score"] for r in table[s] if r["item"]["id"] == it["id"])
+                                for s, it in swaps])
+            if real < MIN_LOOK_SCORE or any(it["id"] in used for _, it in swaps):
+                continue
+            new_pieces = [p for p in lk["pieces"] if p["slot"] not in {s for s, _ in swaps}]
+            new_pieces += [{"slot": s, "keep": False, "item_id": it["id"], "name": it.get("name", ""),
+                            "color": it.get("color", ""), "formality": it.get("formality"), "warmth": it.get("warmth")}
+                           for s, it in swaps]
+            if _sig(new_pieces) in look_sigs:
+                continue
+            used |= {it["id"] for _, it in swaps}
+            others.append({"score": real, "label": intention_for(new_pieces, lk["pieces"]),
+                           "swaps": [{"slot": s, "item_id": it["id"], "name": it.get("name", ""),
+                                      "replaces": next((p.get("name", "") for p in lk["pieces"] if p["slot"] == s), "")}
+                                     for s, it in swaps]})
+        lk["others"] = others
+
+
+def look_item_ids(looks: list[dict]) -> set[str]:
+    """Every wardrobe id a set of looks shows (pieces, also works, other combinations)."""
+    ids = set()
+    for lk in looks:
+        for p in lk.get("pieces", []):
+            ids |= {p.get("item_id") or ""} | set(p.get("also_works") or []) | {a["id"] for a in p.get("also") or []}
+        ids |= {s["item_id"] for o in lk.get("others", []) for s in o["swaps"]}
+    ids.discard("")
+    return ids

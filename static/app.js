@@ -821,13 +821,21 @@ function normalize(data) {
   const SLOTS = ["outerwear", "dress", "top", "bottom", "shoes", "accessory"];
   const cleanPieces = (list) => (Array.isArray(list) ? list : []).filter((p) => isObj(p) && SLOTS.includes(p.slot) && str(p.name))
     .map((p) => ({ slot: p.slot, keep: p.keep === true, main: p.main === true, name: str(p.name), item_id: str(p.item_id),
-      color: str(p.color), why: str(p.why), also_works: strs(p.also_works).slice(0, 2) }));
+      color: str(p.color), why: str(p.why), why_pick: str(p.why_pick), also_works: strs(p.also_works).slice(0, 2),
+      also: (Array.isArray(p.also) ? p.also : []).filter((x) => isObj(x) && str(x.id) && Number.isFinite(x.score) && x.score >= 60)
+        .map((x) => ({ id: str(x.id), score: Math.min(100, Math.round(x.score)) })).slice(0, 2) }));
   const plan = cleanPieces(data.outfit_plan);
   // Up to 3 complete looks; never one under 60 (the server already drops them: this is a second guard).
   let looks = (Array.isArray(data.looks) ? data.looks : []).filter(isObj).map((l) => ({
     intention: str(l.intention), pieces: cleanPieces(l.pieces),
     score: Number.isFinite(l.score) ? Math.max(0, Math.min(100, Math.round(l.score))) : -1,
+    others: (Array.isArray(l.others) ? l.others : []).filter((o) => isObj(o) && Number.isFinite(o.score) && o.score >= 60)
+      .map((o) => ({ score: Math.round(o.score), label: str(o.label),
+        swaps: (Array.isArray(o.swaps) ? o.swaps : []).filter((x) => isObj(x) && str(x.item_id))
+          .map((x) => ({ item_id: str(x.item_id), name: str(x.name), replaces: str(x.replaces) })) }))
+      .filter((o) => o.swaps.length).slice(0, 3),
   })).filter((l) => l.pieces.length && l.score >= 60).slice(0, 3);
+  looks.forEach((l) => { l.others = l.others.filter((o) => o.score < l.score); });
   if (!looks.length && plan.length && a.suggested_score !== null && a.suggested_score >= 60) {
     looks = [{ intention: "", pieces: plan, score: a.suggested_score }];
   }
@@ -954,6 +962,12 @@ function fitBadge(score, { size = "sm", label = "", start = null } = {}) {
     ring, el("span", { class: "fit-num", "aria-hidden": "true", text: String(start === null ? score : start) }));
 }
 
+function thumb(it) {
+  return el("span", { class: "op-thumb" },
+    it.image ? el("img", { src: it.image, alt: it.name, loading: "lazy", width: "60", height: "75" })
+      : el("span", { class: "swatch", style: `background:${swatch(it.color)}`, role: "img", "aria-label": it.name }));
+}
+
 // Up to 3 complete looks, piece by piece: keep or new, one short reason per piece, the ONE main change marked
 // in look 1, and "Also works" with thumbnails there.
 function looksBlock(data, items) {
@@ -963,25 +977,37 @@ function looksBlock(data, items) {
       const known = p.item_id && items[p.item_id];
       const item = known ? { ...known, name: p.name } : { name: p.name, color: p.color };
       const tag = p.main ? "The one change" : p.keep ? "Keep" : "New";
-      const also = n === 0 ? p.also_works.map((id) => items[id]).filter(Boolean) : [];
+      // "Also works": other pieces of the same type, each with its own fit % (older payloads: ids only).
+      const also = (p.also.length ? p.also : (n === 0 ? p.also_works.map((id) => ({ id, score: null })) : []))
+        .map((x) => ({ ...x, it: items[x.id] })).filter((x) => x.it);
       return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}${item.image ? " has-photo" : ""}` },
         piece(item),
         el("p", { class: "op-tag", text: tag }),
         p.why ? el("p", { class: "op-why", text: p.why }) : null,
+        p.why_pick ? el("p", { class: "op-pick", text: p.why_pick }) : null,
         also.length ? el("div", { class: "op-also" },
-          el("p", { class: "op-also-label", text: `Also works: ${also.length} more` }),
-          el("div", { class: "op-also-row" }, also.map((it) => el("span", { class: "op-thumb", title: it.name },
-            it.image ? el("img", { src: it.image, alt: it.name, loading: "lazy", width: "60", height: "75" })
-              : el("span", { class: "swatch", style: `background:${swatch(it.color)}`, role: "img", "aria-label": it.name }))))) : null,
+          el("p", { class: "op-also-label", text: "Also works" }),
+          el("div", { class: "op-also-row" }, also.map((x) => el("span", { class: "op-alt", title: x.it.name },
+            thumb(x.it),
+            x.score !== null ? el("span", { class: "op-pct", style: `--fit:${fitColor(x.score)}`, "aria-label": `${x.it.name}: about ${x.score}%`, text: `${x.score}%` }) : null)))) : null,
       );
     });
+    const others = look.others.length ? el("details", { class: "look-others" },
+      el("summary", {}, el("span", { text: "Other combinations" }), el("span", { class: "lo-count", text: String(look.others.length) })),
+      el("ul", { class: "lo-list" }, look.others.map((o) => el("li", { class: "lo-row" },
+        fitBadge(o.score, { size: "xs", label: `About ${o.score} out of 100, estimated` }),
+        el("span", { class: "lo-thumbs" }, o.swaps.map((x) => items[x.item_id] ? thumb(items[x.item_id]) : null)),
+        el("span", { class: "lo-text" },
+          el("span", { class: "lo-label", text: o.label }),
+          el("span", { class: "lo-swap", text: o.swaps.map((x) => x.replaces ? `${x.name} instead of ${lowerFirst(x.replaces)}` : x.name).join(" · ") })))))) : null;
     return el("li", { class: `look-card${n === 0 ? " is-best" : ""}` },
       el("div", { class: "look-head" },
         fitBadge(look.score, { label: `Look ${n + 1}: about ${look.score} out of 100, estimated` }),
         el("div", { class: "look-head-text" },
           el("p", { class: "look-n", text: n === 0 ? "Look 1 · Best fit" : `Look ${n + 1}` }),
           look.intention ? el("p", { class: "look-intent", text: look.intention }) : null)),
-      el("ol", { class: "outfit-pieces", tabindex: "0", "aria-label": `Look ${n + 1}, piece by piece` }, pieces));
+      el("ol", { class: "outfit-pieces", tabindex: "0", "aria-label": `Look ${n + 1}, piece by piece` }, pieces),
+      others);
   });
   return el("section", { class: "block looks-block" },
     el("h3", { class: "block-title", text: data.looks.length === 1 ? "Your look for tonight" : `${data.looks.length} looks for tonight` }),

@@ -14,6 +14,7 @@ from tests.test_agent import FINAL, fake_tools, make_session, resp, scripted_llm
 from tests.test_api import FORM, client, fake_run_check
 from tests.test_outfit_plan import facts
 
+MIN = outfit_plan.MIN_LOOK_SCORE
 ITEMS = {
     "dress-black": {"id": "dress-black", "name": "Black dress", "type": "dress", "color": "black", "formality": 4, "warmth": 2},
     "dress-red": {"id": "dress-red", "name": "Red dress", "type": "dress", "color": "red", "formality": 4, "warmth": 2},
@@ -59,7 +60,8 @@ def test_three_looks_each_complete_with_a_reason_per_piece():
     assert all(p["why"] for x in looks for p in x["pieces"])  # kept pieces get a line too
     kept = next(p for p in looks[2]["pieces"] if p["keep"])
     assert kept["name"] == "black jeans" and kept["why"].startswith("Yours already")
-    assert all(not p["also_works"] for x in looks[1:] for p in x["pieces"])
+    # every look gets its own "Also works" (with a %), never under 60 and never above the look
+    assert all(MIN <= a["score"] < x["score"] for x in looks for p in x["pieces"] for a in p["also"])
 
 
 def test_looks_under_60_are_dropped_and_fewer_are_shown():

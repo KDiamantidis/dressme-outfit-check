@@ -196,7 +196,8 @@ def test_check_payload_has_the_full_outfit_and_both_scores(monkeypatch):
     assert a["fit_score"] == 60 and a["suggested_score"] == 60  # only a coat changed: same fit
     plan = payload["outfit_plan"]
     assert plan[0]["main"] and plan[0]["why"] == "Warmer than the denim jacket for -11°C"
-    assert plan[0]["also_works"] and all(i in payload["items"] for i in plan[0]["also_works"])
+    # the look is at 60, so other coats (always a little lower) are not shown: nothing under 60
+    assert plan[0]["also_works"] == [] and all(a["score"] >= 60 for p in plan for a in p["also"])
 
 
 def test_recordings_without_a_full_outfit_get_one_in_code():
@@ -217,7 +218,7 @@ def test_page_shows_the_fit_badges_and_the_looks():
 
     from app.main import app
     js = TestClient(app).get("/static/app.js").text
-    for s in ("Look scores are estimated.", "looks for tonight", "Look 1 · Best fit", "Also works: ", "The one change",
+    for s in ("Look scores are estimated.", "looks for tonight", "Look 1 · Best fit", "Also works", "Other combinations", "op-pick", "The one change",
               "Your outfit", "fitBadge", "hsl(", "from tonight's outfit", "Ends at ", "the next day."):
         assert s in js
 

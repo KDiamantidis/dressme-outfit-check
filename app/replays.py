@@ -143,7 +143,7 @@ def with_outfit_plan(data: dict, wardrobe: str | None) -> dict:
     looks = outfit_plan.looks_for_replay(data, items)["looks"]
     by_id = {i["id"]: i for i in items}
     pieces = [p for look in looks for p in look["pieces"]]
-    ids = {p["item_id"] for p in pieces} | {i for p in pieces for i in p["also_works"]}
+    ids = outfit_plan.look_item_ids(looks)
     data = json.loads(json.dumps(data))
     data["items"] = {**{i: by_id[i] for i in ids if i in by_id}, **(data.get("items") or {})}
     data["answer"]["suggested_score"] = looks[0]["score"] if looks else -1

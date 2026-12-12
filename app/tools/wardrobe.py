@@ -41,6 +41,12 @@ class WardrobeItem(BaseModel):
     image: str | None = None
     credit: str = ""  # photo author, e.g. "Alexas_Fotos / Pixabay"
     source_url: str = ""  # photo page
+    # Details written by hand for the sample pieces ("" when unknown or not relevant): they tell close
+    # pieces apart (three black dresses) and give the one-line "why this one" reason.
+    material: str = ""  # e.g. "wool", "satin", "cotton", "leather", "denim"
+    sleeves: str = ""  # "long", "short", "sleeveless", "three-quarter" (tops, dresses, outerwear)
+    length: str = ""  # "cropped", "hip", "mini", "knee", "midi", "long", "ankle", "knee-high"
+    fit: str = ""  # "slim", "regular", "relaxed", "oversized", "fitted", "flowing"
 
 
 class Need(BaseModel):

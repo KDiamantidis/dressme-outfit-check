@@ -630,12 +630,13 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         look["intention"] = strip_ids(look["intention"], names)
         for piece in look["pieces"]:
             piece["why"] = strip_ids(piece["why"], names)
+            piece["why_pick"] = strip_ids(piece.get("why_pick", ""), names)
     adjustments += built["notes"]
     if built["notes"]:
         log.info("looks adjusted: %s", "; ".join(built["notes"]))
     pieces = [p for look in looks for p in look["pieces"]]
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
-    used_ids |= {p["item_id"] for p in pieces} | {i for p in pieces for i in p["also_works"]}
+    used_ids |= outfit_plan.look_item_ids(looks)
     used_ids.discard("")
     answer_out = answer.model_dump(exclude={"looks"})
     answer_out["suggested_score"] = looks[0]["score"] if looks else -1
