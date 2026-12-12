@@ -24,9 +24,9 @@ vulnerabilities.** Every problem found along the way was fixed, and each fix is 
 
 Each line was checked on both desktop and phone.
 
-- **Try Work-Work:** fills venue, city, outfit, 23:00–03:00 and the Men wardrobe. The result shows the verdict, the score (84), and "Bring tonight" with a warm winter coat and a hat and gloves. The breakdown's weather row says "no outer layer". The formality scale shows you and the crowd at the same step. "Under the hood" shows the numbers. The page offers a "Next: same outfit at…" button.
+- **Try Work-Work** (these buttons were removed later; see the last section): fills venue, city, outfit, 23:00–03:00 and the Men wardrobe. The result shows the verdict, the score (84), and "Bring tonight" with a warm winter coat and a hat and gloves. The breakdown's weather row says "no outer layer". The formality scale shows you and the crowd at the same step. "Under the hood" shows the numbers. The page offers a "Next: same outfit at…" button.
 - **Try VOG CLUB:** switches to the Women wardrobe, and the rail shows women's pieces. "At the door" shows the review lines plus "check with the venue". The checklist includes an umbrella with a time. The checklist can be ticked.
-- **Same outfit, two rooms:** after two checks, both venues are shown side by side.
+- **Same outfit, two rooms:** after two checks, both venues are shown side by side (now opt-in: "Compare with another place", see the last section).
 - **Share card:** "Save as image" downloads `dressme-vog-club-thessaloniki.png`. We looked at the image: it has no photo of the user, and it was also checked with long names and an item without a photo.
 - **Follow-up chat:** the reply is shown with "New venue fit: 82 / 100".
 - **Men/Women switch by hand:** the rail reloads.
@@ -195,4 +195,14 @@ docker build -t dressme . && docker run --rm -p 8000:8000 -e TZ=UTC dressme   # 
 | Automated tests | `pytest -q` (Gemini mocked; 21 new in `tests/test_travel.py`: very close venue, long walk, taxi, public transport at night, no trip given, start in another city, queue in reviews, no forecast, rounding, no location in the brief or the logs, API form fields) | **575 pass** |
 | One real check with a trip | `record_replay.py "Work-Work" Trondheim --travel walk --from Bakklandet`: 1 Places search (crowd profile cached), 1 fast + 1 main call, + 1 main call for the follow-up | "≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat"; the model's one change was the coat "for the cold walk". The recording holds no starting point |
 | Form and result, phone 390 and desktop 1280 | Playwright: Getting there section, *Use my location* with a mocked position, second tap clears the chosen way, the trip line and Bring tonight on the result | 0 page errors, no sideways scroll; the browser sent 63.42796 for 63.428234 (rounded), nothing in localStorage |
+| Accessibility (axe) | not run again | — |
+
+## After the form changes for real users (Sat 12 Dec, evening)
+
+| Check | How | Result |
+|---|---|---|
+| Automated tests | `pytest -q` (Gemini, Google and Open-Meteo mocked): city suggestions (fields, de-duplication, cache, min 2 letters), venue suggestions (15 km bias, origin, session token, key never in the answer, bad token dropped, far places only when nothing near), daily cap per visitor (cached answers not counted), burst limit per minute, soft failure, place id + city point reach the check, Place Details by id with the session token (no text search), fallback to the text search, no city lookup when the city was picked, occasion in free text (cut at 120, hint from the words), page markup (4 comboboxes, no demo buttons, compare hidden) | **587 pass** |
+| Real venue suggestions | 5 real Places Autocomplete requests through `/api/suggest/venue` (cap 10): Blå (Oslo), Ypovryhio (Thessaloniki), Work-Work (Trondheim, twice), OSCAR (Thessaloniki) | All 200. The first run showed far places (London, Canada) for "Work-Work": the bias is only a bias. Fixed with `origin` + distance (places within 60 km first); the 5th call returned only Work-Work, Munkegata. Ypovryhio came back in Kavala (151 km): now shown only with "151 km away" |
+| Place Details with a session token | mocked only (no real check was run, to save Gemini and Places calls) | request shape checked in `tests/test_place_pick.py` |
+| Browser, desktop 1280 and phone 390 | Playwright on a local server: type city (real Open-Meteo), ArrowDown + Enter, venue opens and gets focus, venue list (mocked), pick by click and by tap, occasion idea fills the field, the form sends city_lat/lng, place_id, place_session and the occasion; `/?demo=1` starts filled, plays Work-Work, no comparison until the button, Compare → Thessaloniki → VOG CLUB from the recordings with 0 Google calls | 0 page errors, no sideways scroll; summary "Your outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt." |
 | Accessibility (axe) | not run again | — |

@@ -39,6 +39,8 @@ class Settings:
     google_places_api_key: str
     max_requests_per_ip_per_day: int
     max_checks_per_day: int
+    max_autocomplete_per_ip_per_day: int
+    max_autocomplete_per_day: int
     trusted_proxy_hops: int
     thinking_level: str
     thinking_level_fast: str
@@ -58,6 +60,9 @@ def get_settings() -> Settings:
         max_requests_per_ip_per_day=_int_env("MAX_REQUESTS_PER_IP_PER_DAY", 10),
         # Cap for ALL visitors together, so a public demo cannot burn the whole Gemini quota.
         max_checks_per_day=_int_env("MAX_CHECKS_PER_DAY", 300),
+        # Venue suggestions while typing (Places Autocomplete): per visitor, and for all visitors together.
+        max_autocomplete_per_ip_per_day=_int_env("MAX_AUTOCOMPLETE_PER_IP_PER_DAY", 150),
+        max_autocomplete_per_day=_int_env("MAX_AUTOCOMPLETE_PER_DAY", 3000),
         # Proxies in front of the app that append to X-Forwarded-For (BoxLite: 1). 0 = ignore the header.
         trusted_proxy_hops=_int_env("TRUSTED_PROXY_HOPS", 0),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),

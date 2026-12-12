@@ -25,9 +25,19 @@ from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
-from app.tools import garment
+from app.tools import garment, suggest
 from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items
-from app.validation import MAX_CHAT_CHARS, InputError, clean_occasion, clean_text, clean_trip, validate_check
+from app.validation import (
+    MAX_CHAT_CHARS,
+    SESSION_TOKEN_RE,
+    InputError,
+    clean_occasion,
+    clean_place,
+    clean_point,
+    clean_text,
+    clean_trip,
+    validate_check,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 # httpx logs every URL at INFO; Place Photo URLs carry the API key, so keep it quiet.
@@ -254,6 +264,10 @@ async def check(
     origin_lat: str = Form("", max_length=32),
     origin_lng: str = Form("", max_length=32),
     origin_text: str = Form("", max_length=200),
+    place_id: str = Form("", max_length=400),
+    place_session: str = Form("", max_length=64),
+    city_lat: str = Form("", max_length=32),
+    city_lng: str = Form("", max_length=32),
     photo: UploadFile | None = File(None),
 ):
     """Start an outfit check; streams research steps and the result (SSE).
@@ -299,6 +313,7 @@ async def check(
 
     notes = list(form.notes)
     mode, origin, origin_words = clean_trip(travel_mode, origin_lat, origin_lng, origin_text)
+    pid, place_token = clean_place(place_id, place_session)
     items = None
     if wardrobe == "mine":
         items = own_items(my_items) or None
@@ -315,6 +330,7 @@ async def check(
             notes=notes,
             occasion=clean_occasion(occasion),
             travel_mode=mode, origin=origin, origin_text=origin_words,
+            place_id=pid, place_session=place_token, city_point=clean_point(city_lat, city_lng),
         )
     )
     return StreamingResponse(
@@ -371,6 +387,64 @@ def chat(body: ChatIn, request: Request):
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
+
+
+# ---- suggestions while typing: city (Open-Meteo, free) and venue (Places Autocomplete) ---------
+
+SUGGEST_PER_MINUTE = 40  # per visitor, both fields together; the page waits 300 ms between letters
+_suggest_minute = suggest.MinuteLimiter(SUGGEST_PER_MINUTE)
+
+
+def _suggest_off(text: str = "Suggestions are paused for a moment. Type the full name instead.") -> JSONResponse:
+    return bad_request(text, 429, "limit")
+
+
+@app.get("/api/suggest/city")
+async def suggest_city(request: Request, q: str = ""):
+    """Cities for the letters typed (min 2): name, region, country, lat, lng."""
+    if len(" ".join(q.split())) < suggest.MIN_CHARS:
+        return {"suggestions": []}
+    if not _suggest_minute.allow("s:" + client_ip(request)):
+        return _suggest_off()
+    try:
+        return {"suggestions": await asyncio.to_thread(suggest.suggest_cities, q)}
+    except ExternalError as exc:
+        log.info("city suggestions failed: %s", exc)
+        return bad_request("City suggestions are not available right now.", 502, "error")
+
+
+@app.get("/api/suggest/venue")
+async def suggest_venue(request: Request, q: str = "", lat: float | None = None, lng: float | None = None,
+                        session: str = ""):
+    """Places near the chosen city for the letters typed (min 2): place id, name, short address.
+
+    The browser never sees the Places key. Limits per visitor: a burst limit per minute and a daily cap,
+    plus a daily cap for all visitors together.
+    """
+    if len(" ".join(q.split())) < suggest.MIN_CHARS:
+        return {"suggestions": []}
+    point = clean_point(str(lat) if lat is not None else "", str(lng) if lng is not None else "")
+    if point is None:
+        return bad_request("Pick the city first.")
+    token = session if SESSION_TOKEN_RE.match(session or "") else ""
+    ip = client_ip(request)
+    if not _suggest_minute.allow("s:" + ip):
+        return _suggest_off()
+    key = suggest.venue_cache_key(q, *point)
+    if suggest.venue_cache.get(key) is None:  # only a call to Google counts against the daily caps
+        s = get_settings()
+        allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + ip, s.max_autocomplete_per_ip_per_day)
+        if not allowed:
+            return _suggest_off("You have used today's venue suggestions. Type the full venue name instead.")
+        allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + GLOBAL_KEY, s.max_autocomplete_per_day)
+        if not allowed:
+            await asyncio.to_thread(db.refund, "ac:" + ip)
+            return _suggest_off("Venue suggestions are paused for today. Type the full venue name instead.")
+    try:
+        return {"suggestions": await asyncio.to_thread(suggest.suggest_venues, q, point[0], point[1], token)}
+    except ExternalError as exc:
+        log.info("venue suggestions failed: %s", exc)
+        return bad_request("Venue suggestions are not available right now. Type the full name instead.", 502, "error")
 
 
 # ---- demo replay (recorded real runs, no Gemini calls) -------------------------------------

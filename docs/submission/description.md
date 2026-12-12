@@ -49,8 +49,15 @@ Also on the page:
 - **Getting there (optional):** *Use my location* or an area name, and how you travel. One line on the result:
   *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A queue in the reviews adds time.
   No extra AI call; your location is rounded to about 200 m, used once and never stored or sent to the AI.
-- **Occasion (optional):** date, birthday, after work, club night or dinner shapes the advice (not the score).
-- **Same outfit, two rooms:** two checks side by side. It can also be installed on a phone like an app.
+- **City first, then the venue,** picked from suggestions as you type: cities from Open-Meteo's free geocoder,
+  venues from Google Places Autocomplete near that city, with the name and a short address so you know it is the
+  right place. A picked venue is looked up by its id, with no text search. The Places key stays on our server.
+- **Occasion (optional), in your own words:** *"my friend's birthday at a cocktail bar"*, or tap an idea (Date,
+  Birthday, Dinner…) to fill the field. It goes into the same single reasoning call and shapes the advice, not the score.
+- **Compare with another place (on request):** a button under the result asks for a second venue, runs one more
+  check and shows both side by side: *"Which place fits your outfit better?"* with one line on top, e.g. *"Your
+  outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt."*
+- It can also be installed on a phone like an app.
 - **How it works** (a separate page): the research steps and the numbers of your last check (time, photos and
   reviews looked at, AI calls, cache).
 
@@ -118,6 +125,7 @@ about 200 m, used once for the distance, then dropped.
 ### Links
 
 - Live demo: [BoxLite URL — to add]
-- Recorded demo (no AI calls): [BoxLite URL]/?demo=1
+- Recorded demo for judges (no AI calls, no key): [BoxLite URL]/?demo=1 (the form starts filled: press
+  **Check my outfit**, then **Compare with another place** → Thessaloniki → VOG CLUB)
 - Code: [GitHub URL — to add]
 - Video: [to add]

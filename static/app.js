@@ -20,17 +20,8 @@ let sessionId = null;
 let wardrobe = {};
 let replayList = [];
 let lastRequest = null;
-const pastChecks = []; // results seen on this page, newest first, one per venue
+let mainEntry = null; // the last result, for "Compare with another place"
 let running = false;
-
-// One-click demos: the same outfit at two very different venues.
-const DEMOS = {
-  "work-work": { venue: "Work-Work", city: "Trondheim", wardrobe: "men",
-    outfit_text: "black jeans, white sneakers, grey hoodie", start: "23:00", end: "03:00",
-    travel_mode: "walk", origin_text: "Bakklandet" },
-  "vog-club": { venue: "VOG CLUB Thessaloniki", city: "Thessaloniki", wardrobe: "women",
-    outfit_text: "black jeans, white sneakers, grey hoodie", start: "23:00", end: "03:00" },
-};
 
 // ---------- helpers ----------
 function el(tag, attrs = {}, ...children) {
@@ -141,11 +132,10 @@ function setDemoMode(on) {
   history.replaceState(null, "", url);
   updateWardrobeHint();
   // Recorded runs were made without an occasion: do not offer a choice that would be ignored.
-  const occ = document.querySelector(".occasion");
-  if (occ) {
-    occ.querySelectorAll("input").forEach((i) => { i.disabled = on; });
-    occ.classList.toggle("is-off", on);
-  }
+  const occ = $("#occasion");
+  occ.querySelectorAll("input, button").forEach((i) => { i.disabled = on; });
+  occ.classList.toggle("is-off", on);
+  if (typeof mainWhere !== "undefined") { mainWhere.syncVenue(); cmpWhere.syncVenue(); }
   // The same for the trip: a recorded run shows the trip it was recorded with.
   const trip = $("#trip");
   trip.querySelectorAll("input, button").forEach((i) => { i.disabled = on; });
@@ -189,21 +179,20 @@ function setWardrobe(name) {
 function updateWardrobeHint() {
   const sample = el("strong", { text: selectedWardrobe() === "women" ? "women's" : "men's" });
   const hint = $("#wardrobe-hint");
-  if (!usingMine()) hint.replaceChildren("Using the ", sample, " sample wardrobe.");
+  if (demoMode) hint.replaceChildren(el("strong", { text: "Demo replay:" }), " plays a recorded real run, with no AI calls.");
+  else if (!usingMine()) hint.replaceChildren("Using the ", sample, " sample wardrobe.");
   else if (myItems.length) hint.replaceChildren("Using ", el("strong", { text: "your wardrobe" }), ` (${myItems.length} piece${myItems.length === 1 ? "" : "s"}).`);
   else hint.replaceChildren("Your wardrobe is empty: using the ", sample, " sample wardrobe.");
 }
 
 function fillForm(d) {
-  form.elements.venue.value = d.venue;
-  form.elements.city.value = d.city;
+  mainWhere.fill({ city: d.city, venue: d.venue });
   form.elements.date.value = demoMode && d.date ? d.date : todayISO();
   form.elements.start.value = d.start || "23:00";
   form.elements.end.value = d.end || "03:00";
   form.elements.outfit_text.value = d.outfit_text || "";
   clearPhoto();
-  const occ = form.querySelector(`input[name="occasion"][value="${d.occasion || ""}"]`);
-  if (occ) occ.checked = true;
+  setOccasion(d.occasion || "");
   clearLocation();
   form.elements.origin_text.value = d.origin_text || "";
   setTravelMode(d.travel_mode || "");
@@ -318,8 +307,9 @@ function handleError(text, code) {
     });
     showNotice({ title: "No recording for this venue", text, actions });
   } else {
+    const again = compareRunning ? { compare: true } : {};
     const retry = el("button", { type: "button", text: "Try again" });
-    retry.addEventListener("click", () => runCheck());
+    retry.addEventListener("click", () => runCheck(again));
     showNotice({ title: "This check did not finish", text, actions: [retry] });
   }
 }
@@ -330,12 +320,13 @@ function setBusy(on) {
   submitBtn.disabled = on;
   submitBtn.classList.toggle("busy", on);
   submitBtn.querySelector(".btn-label").textContent = on ? (demoMode ? "Replaying…" : "Researching…") : "Check my outfit";
-  document.querySelectorAll(".try").forEach((b) => { b.disabled = on; });
+  $("#compare-submit").disabled = on;
+  $("#compare-submit").querySelector(".btn-label").textContent = on && compareRunning ? (demoMode ? "Replaying…" : "Researching…") : "Compare";
 }
 
 function validate(fd) {
-  if (!String(fd.get("venue") || "").trim()) return ["Please give the venue name.", "venue"];
-  if (!String(fd.get("city") || "").trim()) return ["Please give the city.", "city"];
+  const where = mainWhere.problem();
+  if (where) return [where[0], where[1].name];
   if (!fd.get("date")) return ["Please pick a date.", "date"];
   if (demoMode) return null;
   const photo = fd.get("photo");
@@ -347,23 +338,40 @@ function validate(fd) {
   return null;
 }
 
-async function runCheck() {
-  if (running) return;
-  const fd = new FormData(form);
-  const problem = validate(fd);
-  if (problem) { showFormError(...problem); return; }
-  hideFormError();
+// opts.compare: run one more check for another place (same outfit, same night) and show both side by side.
+let compareRunning = false;
+let compareRequest = null;
 
-  lastRequest = { venue: fd.get("venue"), city: fd.get("city"), date: fd.get("date"),
+async function runCheck(opts = {}) {
+  if (running) return;
+  const cmp = opts.compare || null;
+  const fd = new FormData(form);
+  (cmp ? cmpWhere : mainWhere).apply(fd);
+  if (!cmp) {
+    const problem = validate(fd);
+    if (problem) { showFormError(...problem); return; }
+    hideFormError();
+  }
+
+  const req = { venue: fd.get("venue"), city: fd.get("city"), date: fd.get("date"),
     start: fd.get("start"), end: fd.get("end"), wardrobe: selectedWardrobe() };
+  if (cmp) compareRequest = req; else lastRequest = req;
+  compareRunning = !!cmp;
   progress.replaceChildren();
   pending.clear();
   notice.hidden = true;
-  resultEl.hidden = true;
-  resultEl.classList.remove("reveal");
-  chat.hidden = true;
-  chatLog.replaceChildren();
-  sessionId = null;
+  $("#compare").hidden = true;
+  if (cmp) {
+    $("#compare-pick").hidden = true;
+  } else {
+    resultEl.hidden = true;
+    resultEl.classList.remove("reveal");
+    chat.hidden = true;
+    chatLog.replaceChildren();
+    sessionId = null;
+    mainEntry = null;
+    $("#compare-pick").hidden = true;
+  }
   research.hidden = false;
   clock.textContent = "";
   setBusy(true);
@@ -375,17 +383,20 @@ async function runCheck() {
   let body = fd;
   let url = "/api/check";
   if (demoMode) {
-    const r = replayFor(lastRequest.venue, lastRequest.wardrobe);
+    const r = replayFor(req.venue, req.wardrobe);
     body = new FormData();
     body.set("replay", r ? r.id : "");
-    body.set("venue", lastRequest.venue);
-    body.set("wardrobe", lastRequest.wardrobe);
+    body.set("venue", req.venue);
+    body.set("wardrobe", req.wardrobe);
     url = "/api/demo/check";
     if (r) {
-      Object.assign(lastRequest, r.request);
-      for (const k of ["venue", "city", "date"]) if (r.request[k]) form.elements[k].value = r.request[k];
-      if (r.request.start) form.elements.start.value = r.request.start;
-      if (r.request.end) form.elements.end.value = r.request.end;
+      Object.assign(req, r.request);
+      if (!cmp) {
+        mainWhere.fill({ city: r.request.city, venue: r.request.venue });
+        if (r.request.date) form.elements.date.value = r.request.date;
+        if (r.request.start) form.elements.start.value = r.request.start;
+        if (r.request.end) form.elements.end.value = r.request.end;
+      }
     }
   }
 
@@ -396,7 +407,8 @@ async function runCheck() {
     if (!res.ok) {
       const err = await errorOf(res);
       research.hidden = true;
-      if (err.code === "input") showFormError(err.text, fieldFor(err.text));
+      if (err.code === "input" && !cmp) showFormError(err.text, fieldFor(err.text));
+      else if (err.code === "input") { showCompareForm(); $("#compare-error").textContent = err.text; $("#compare-error").hidden = false; }
       else handleError(err.text, err.code);
       return;
     }
@@ -406,14 +418,17 @@ async function runCheck() {
         gotResult = true;
         finishSteps();
         stopClock();
-        sessionId = ev.data.session_id;
         progress.append(el("li", { class: "step summary", text: timingLine(ev.data) }));
         try {
-          renderResult(ev.data);
-          setupChat(ev.data);
+          if (cmp) renderCompare(mainEntry, entryOf(normalize(ev.data), req));
+          else {
+            sessionId = ev.data.session_id;
+            renderResult(ev.data);
+            setupChat(ev.data);
+          }
         } catch (err) {
           console.error(err);
-          resultEl.hidden = true;
+          if (!cmp) resultEl.hidden = true;
           handleError("The answer arrived, but part of it could not be shown. Please try again.", "error");
         }
       } else if (ev.type === "error") {
@@ -427,6 +442,8 @@ async function runCheck() {
   } finally {
     finishSteps();
     stopClock();
+    (cmp ? cmpWhere : mainWhere).endSession();
+    compareRunning = false;
     setBusy(false);
   }
 }
@@ -448,6 +465,11 @@ function countUp(node, target) {
 }
 
 const OCCASION_TEXT = { date: "Date", birthday: "Birthday", "after-work": "After work", club: "Club night", dinner: "Dinner" };
+function occasionLabel(v) {
+  const t = str(v);
+  if (OCCASION_TEXT[t]) return OCCASION_TEXT[t];
+  return t.length > 32 ? `${t.slice(0, 31)}…` : t;
+}
 const hhmm = (t) => (t || "").slice(11, 16);
 
 // One short line: what the advice is based on, with up to 3 plain reasons behind a "Why?" toggle.
@@ -587,7 +609,7 @@ async function drawShareCard(data, items) {
 
   const venue = data.venue ? data.venue.name : req.venue || "";
   ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#4d4841";
-  ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : "", OCCASION_TEXT[data.occasion] || ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
+  ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : "", occasionLabel(data.occasion)].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
   ctx.fillStyle = "#141210"; ctx.font = `600 72px ${serif}`;
   let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 80, 2);
 
@@ -686,8 +708,8 @@ function shareRow(data, items) {
   return el("div", { class: "share-row" }, buttons, status);
 }
 
-function renderResult(data) {
-  // The answer comes from a model: keep only well-formed parts, never show raw values.
+// The answer comes from a model: keep only well-formed parts, never show raw values.
+function normalize(data) {
   const raw = isObj(data.answer) ? data.answer : {};
   const mc = isObj(raw.main_change) ? raw.main_change : {};
   const wb = isObj(raw.weather) ? raw.weather : {};
@@ -718,6 +740,12 @@ function renderResult(data) {
     score_guide: isObj(data.score_guide) && [data.score_guide.outfit_formality, data.score_guide.crowd_formality]
       .every((n) => Number.isInteger(n) && n >= 1 && n <= 5) ? data.score_guide : null,
   };
+  return data;
+}
+
+function renderResult(input) {
+  const data = normalize(input);
+  const a = data.answer;
   const items = mergeItems(data.items);
   const req = lastRequest || {};
   const venue = data.venue;
@@ -796,60 +824,80 @@ function renderResult(data) {
   resultEl.classList.add("reveal");
   countUp(scoreNum, a.fit_score);
   markUsed(data);
-  remember(data, items);
+  mainEntry = entryOf(data, req);
   saveStats(data);
-  const next = nextDemo(req.venue);
-  if (next) resultEl.append(next);
-  renderCompare();
+  resultEl.append(compareButton());
   resultEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   resultEl.focus({ preventScroll: true });
 }
 
-// ---------- same outfit, two rooms ----------
-function outfitOf(req) {
-  return (form.elements.outfit_text.value || "").trim().toLowerCase() || (req && req.outfit_text) || "";
-}
-
-function remember(data, items) {
+// ---------- compare with another place (opt-in: one more check) ----------
+function entryOf(data, req) {
   const a = data.answer;
-  const req = lastRequest || {};
+  const items = mergeItems(data.items);
   const w = data.weather;
   const coldest = w && w.available && (w.hours || []).find((h) => h.time === w.coldest_time);
-  const entry = {
+  return {
     venue: data.venue ? data.venue.name : req.venue, city: req.city, score: a.fit_score, verdict: a.verdict,
-    change: a.main_change.change, item: items[a.main_change.wardrobe_item_id] || null, confidence: a.confidence,
-    crowd: data.profile && data.profile.crowd ? data.profile.crowd.formality : null,
+    change: a.main_change.change, item: items[a.main_change.wardrobe_item_id] || null,
     cold: coldest && typeof coldest.feels_like_c === "number" ? `${Math.round(coldest.feels_like_c)}° at ${(coldest.time || "").slice(11, 16)}` : null,
-    outfit: outfitOf(req), replay: !!data.replay,
+    replay: !!data.replay,
   };
-  const i = pastChecks.findIndex((h) => h.venue === entry.venue);
-  if (i >= 0) pastChecks.splice(i, 1);
-  pastChecks.unshift(entry);
-  pastChecks.length = Math.min(pastChecks.length, 2);
 }
 
-function nextDemo(venue) {
-  const v = (venue || "").toLowerCase();
-  const here = Object.entries(DEMOS).find(([, d]) => v && d.venue.toLowerCase().includes(v.split(" ")[0]));
-  if (!here || pastChecks.length > 1) return null;
-  const [, other] = Object.entries(DEMOS).find(([k]) => k !== here[0]);
-  const b = el("button", { type: "button", class: "next-demo" },
-    el("span", { class: "try-kicker", text: "Next" }), `Same outfit at ${other.venue.replace(" Thessaloniki", "")}, ${other.city}`);
-  b.addEventListener("click", () => {
-    const r = replayFor(other.venue, other.wardrobe);
-    fillForm(demoMode && r ? { ...other, ...r.request } : { ...other, outfit_text: form.elements.outfit_text.value || other.outfit_text });
-    runCheck();
-  });
+function compareButton() {
+  const b = el("button", { type: "button", class: "ghost compare-open" }, "Compare with another place");
+  b.addEventListener("click", showCompareForm);
   return el("p", { class: "next-row" }, b);
 }
 
-function renderCompare() {
+function showCompareForm() {
+  const box = $("#compare-pick");
+  if (box.hidden) {
+    const m = mainWhere.snapshot();
+    cmpWhere.fill({ city: m.city, lat: m.lat, lng: m.lng });
+    cmpWhere.setCityNote(m.note);
+    $("#compare-error").hidden = true;
+  }
+  box.hidden = false;
+  box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  cmpWhere.focus();
+}
+
+$("#compare-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const err = $("#compare-error");
+  const problem = cmpWhere.problem();
+  if (problem) { err.textContent = problem[0]; err.hidden = false; problem[1].setAttribute("aria-invalid", "true"); problem[1].focus(); return; }
+  err.hidden = true;
+  if (!mainEntry) { err.textContent = "Run a check first."; err.hidden = false; return; }
+  runCheck({ compare: true });
+});
+$("#compare-cancel").addEventListener("click", () => { $("#compare-pick").hidden = true; });
+
+const lowerFirst = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// "VOG CLUB Thessaloniki" in Thessaloniki reads better as "VOG CLUB".
+const shortVenue = (e) => (e.city ? e.venue.replace(new RegExp(`\\s+${escapeRe(e.city)}$`, "i"), "") : e.venue) || e.venue;
+
+// One line on top: which place fits better, and the one change for the other.
+function compareSummary(a, b) {
+  if (a.venue === b.venue) return "Both checks are for the same place.";
+  const close = Math.abs(a.score - b.score) < 5;
+  const [win, lose] = a.score >= b.score ? [a, b] : [b, a];
+  let line = close ? `Your outfit fits ${shortVenue(a)} and ${shortVenue(b)} about the same.` : `Your outfit fits ${shortVenue(win)} better.`;
+  if (lose.change) line += ` For ${shortVenue(lose)}, ${lowerFirst(lose.change.replace(/[.!\s]+$/, ""))}.`;
+  return line;
+}
+
+function renderCompare(a, b) {
   const box = $("#compare");
-  if (pastChecks.length < 2) { box.hidden = true; return; }
-  const sameOutfit = pastChecks[0].outfit && pastChecks[0].outfit === pastChecks[1].outfit;
-  const cols = [...pastChecks].reverse().map((h) => el("article", { class: "cmp" },
+  if (!a || !b) { box.hidden = true; return; }
+  const best = a.score === b.score ? null : (a.score > b.score ? a : b);
+  const cols = [a, b].map((h) => el("article", { class: `cmp${h === best ? " best" : ""}` },
     el("p", { class: "cmp-venue" }, el("span", { text: h.venue }), el("span", { class: "cmp-city", text: h.city || "" })),
-    el("p", { class: "cmp-score" }, el("span", { class: "cmp-num", text: String(h.score) }), el("span", { class: "cmp-of", text: "/ 100" })),
+    el("p", { class: "cmp-score" }, el("span", { class: "cmp-num", text: String(h.score) }), el("span", { class: "cmp-of", text: "/ 100" }),
+      h === best ? el("span", { class: "badge", text: "Better fit" }) : null),
     el("div", { class: "gauge" }, (() => { const s = el("span"); s.style.setProperty("--fit", h.score / 100); return s; })()),
     el("p", { class: "cmp-verdict", text: h.verdict }),
     h.cold ? el("p", { class: "cmp-cold", text: `Coldest: feels like ${h.cold}` }) : null,
@@ -857,12 +905,16 @@ function renderCompare() {
       h.item ? piece(h.item) : null,
       el("p", {}, el("span", { class: "cmp-label", text: "The one change" }), h.change)),
   ));
+  const again = el("button", { type: "button", class: "link-button" }, "Compare with another place");
+  again.addEventListener("click", showCompareForm);
   box.replaceChildren(
-    el("h2", { class: "section-title", id: "compare-title", text: sameOutfit ? "Same outfit, two rooms" : "Your last two checks" }),
-    sameOutfit ? el("p", { class: "cmp-outfit", text: `“${pastChecks[0].outfit}”` }) : null,
+    el("h2", { class: "section-title", id: "compare-title", text: "Which place fits your outfit better?" }),
+    el("p", { class: "cmp-summary", text: compareSummary(a, b) }),
     el("div", { class: "cmp-grid" }, cols),
+    el("p", { class: "cmp-again" }, again, (a.replay || b.replay) ? el("span", { class: "badge demo", text: "Demo" }) : null),
   );
   box.hidden = false;
+  box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 }
 
 function markUsed(data) {
@@ -1187,16 +1239,247 @@ form.querySelectorAll('input[name="travel_mode"]').forEach((r) => r.addEventList
   if (r.value === lastMode) { r.checked = false; lastMode = ""; } else lastMode = r.value;
 }));
 
-// ---------- demo buttons ----------
-document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () => {
-  const d = DEMOS[b.dataset.demo];
-  const r = replayFor(d.venue, d.wardrobe);
-  fillForm(demoMode && r ? { ...d, ...r.request } : d);
-  if (demoMode) { runCheck(); return; }
-  document.querySelector("#form-title").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  submitBtn.focus({ preventScroll: true });
-}));
+// ---------- city and venue suggestions (combobox) ----------
+// City first (Open-Meteo geocoder, through our API), then the venue (Places Autocomplete, through our API:
+// the Places key never reaches the browser). In demo replay both lists come from the recorded runs.
+const fold = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const newToken = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`);
+let comboCount = 0;
 
+function combo({ input, list, note, fetcher, label, onPick, onType, minChars = 2, delay = 300 }) {
+  let items = [];
+  let active = -1;
+  let timer = null;
+  let seq = 0;
+  let last = { q: null, items: [], ok: true };
+  const prefix = `opt${++comboCount}-`;
+
+  const open = (on) => { list.hidden = !on; input.setAttribute("aria-expanded", on ? "true" : "false"); };
+  const setActive = (i) => {
+    active = i;
+    [...list.children].forEach((li, n) => li.setAttribute("aria-selected", n === i ? "true" : "false"));
+    if (i >= 0 && list.children[i]) {
+      input.setAttribute("aria-activedescendant", list.children[i].id);
+      list.children[i].scrollIntoView({ block: "nearest" });
+    } else input.removeAttribute("aria-activedescendant");
+  };
+  const close = () => { open(false); setActive(-1); };
+  const render = () => {
+    list.replaceChildren(...items.map((it, n) => {
+      const { main, sub } = label(it);
+      const li = el("li", { role: "option", id: `${prefix}${n}`, "aria-selected": "false", class: "suggest-item" },
+        el("span", { class: "s-main", text: main }), sub ? el("span", { class: "s-sub", text: sub }) : null);
+      li.addEventListener("pointerdown", (e) => e.preventDefault()); // keep focus in the field
+      li.addEventListener("click", () => pick(n));
+      return li;
+    }));
+    open(items.length > 0 && document.activeElement === input);
+    setActive(-1);
+  };
+  const pick = (n) => {
+    const it = items[n];
+    if (!it) return;
+    close();
+    onPick(it);
+  };
+  const run = async () => {
+    const q = input.value.trim();
+    if (q.length < minChars) { items = []; render(); last = { q, items: [], ok: true }; return; }
+    const mine = ++seq;
+    let got;
+    let ok = true;
+    try { got = await fetcher(q); } catch (err) { got = []; ok = false; if (err && err.message) note.textContent = err.message; }
+    if (mine !== seq) return; // an older answer arrived late
+    items = Array.isArray(got) ? got : [];
+    last = { q, items, ok };
+    render();
+    if (onType) onType({ q, items, ok, settled: true });
+  };
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    if (onType) onType({ q: input.value.trim(), items: [], ok: true, settled: false });
+    timer = setTimeout(run, delay);
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (list.hidden && items.length) open(true);
+      setActive(Math.min(items.length - 1, active + 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive(Math.max(-1, active - 1));
+    } else if (e.key === "Enter") {
+      if (!list.hidden && active >= 0) { e.preventDefault(); pick(active); }
+      else if (!list.hidden && items.length === 1) { e.preventDefault(); pick(0); }
+    } else if (e.key === "Escape") {
+      if (!list.hidden) { e.preventDefault(); close(); }
+    } else if (e.key === "Tab") close();
+  });
+  input.addEventListener("focus", () => { if (items.length && input.value.trim() === last.q) open(true); });
+  input.addEventListener("blur", () => setTimeout(close, 120));
+  return {
+    last: () => last,
+    reset: () => { clearTimeout(timer); seq++; items = []; last = { q: null, items: [], ok: true }; list.replaceChildren(); close(); },
+  };
+}
+
+// One "where" picker: a city field and a venue field that opens once a city is picked.
+function wherePicker({ cityInput, cityList, cityNote, venueInput, venueList, venueNote }) {
+  const state = { city: null, cityLoose: false, venue: null, session: newToken() };
+
+  const venueReady = () => !!state.city || state.cityLoose || demoMode;
+  const syncVenue = () => {
+    const ready = venueReady();
+    venueInput.disabled = !ready;
+    venueInput.placeholder = ready ? "Start typing the place's name" : "Pick a city first";
+  };
+  const setCityNote = (text) => { cityNote.textContent = text || ""; };
+  const setVenueNote = (text) => { venueNote.textContent = text || ""; };
+
+  const fetchCities = async (q) => {
+    if (demoMode) {
+      const seen = new Map();
+      for (const r of replayList) {
+        const c = r.request.city || "";
+        if (c && fold(c).startsWith(fold(q)) && !seen.has(c)) seen.set(c, { name: c, region: "", country: r.country || "", demo: true });
+      }
+      return [...seen.values()];
+    }
+    const res = await fetch(`/api/suggest/city?q=${encodeURIComponent(q)}`);
+    if (!res.ok) throw new Error((await errorOf(res)).text);
+    return (await res.json()).suggestions || [];
+  };
+  const fetchVenues = async (q) => {
+    if (demoMode) {
+      const city = fold(cityInput.value);
+      const seen = new Map();
+      for (const r of replayList) {
+        const name = r.venue_name || r.request.venue || "";
+        if ((!city || fold(r.request.city) === city) && fold(name).includes(fold(q)) && !seen.has(name)) {
+          seen.set(name, { name, address: r.address || "", place_id: "", demo: true });
+        }
+      }
+      return [...seen.values()];
+    }
+    if (!state.city) return []; // typed a city we could not place: no suggestions, the text search runs
+    const p = new URLSearchParams({ q, lat: state.city.lat, lng: state.city.lng, session: state.session });
+    const res = await fetch(`/api/suggest/venue?${p}`);
+    if (!res.ok) throw new Error((await errorOf(res)).text);
+    return (await res.json()).suggestions || [];
+  };
+
+  const cityCombo = combo({
+    input: cityInput, list: cityList, note: cityNote, fetcher: fetchCities,
+    label: (c) => ({ main: c.name, sub: c.demo ? `${c.country ? `${c.country} · ` : ""}recorded demo` : [c.region, c.country].filter(Boolean).join(", ") }),
+    onPick: (c) => setCity(c),
+    onType: ({ q, items, ok, settled }) => {
+      if (!settled) {
+        if (state.city && cityInput.value !== state.city.name) {
+          state.city = null; state.session = newToken();
+          if (state.venue) { state.venue = null; setVenueNote(""); }
+        }
+        state.cityLoose = false;
+        setCityNote("");
+      } else if (!state.city && q.length >= 2 && (!ok || !items.length)) {
+        // The geocoder is down, or does not know this place: go on with the city as typed.
+        state.cityLoose = true;
+        if (ok) setCityNote("Not in the list: using the city as you typed it.");
+      }
+      syncVenue();
+    },
+  });
+  const venueCombo = combo({
+    input: venueInput, list: venueList, note: venueNote, fetcher: fetchVenues,
+    label: (v) => ({ main: v.name, sub: v.demo ? `${v.address ? `${v.address} · ` : ""}recorded demo` : v.address }),
+    onPick: (v) => setVenue(v),
+    onType: ({ settled }) => {
+      if (!settled && state.venue && venueInput.value !== state.venue.name) { state.venue = null; setVenueNote(""); }
+    },
+  });
+
+  // Typed a city in full and moved on without picking: take the list's exact match, if there is one.
+  cityInput.addEventListener("change", () => {
+    if (state.city) return;
+    const hit = cityCombo.last().items.find((c) => fold(c.name) === fold(cityInput.value));
+    if (hit) setCity(hit);
+  });
+
+  function setCity(c, { focusVenue = true } = {}) {
+    const changed = !state.city || state.city.name !== c.name || state.city.lat !== c.lat;
+    state.city = c.lat !== undefined && c.lat !== null && c.lat !== "" ? { name: c.name, lat: c.lat, lng: c.lng } : null;
+    state.cityLoose = !state.city;
+    cityInput.value = c.name;
+    setCityNote([c.region, c.country].filter(Boolean).join(", "));
+    if (changed) {
+      state.session = newToken();
+      venueCombo.reset();
+      state.venue = null; venueInput.value = ""; setVenueNote(""); // a venue from the old city no longer fits
+    }
+    cityInput.removeAttribute("aria-invalid");
+    syncVenue();
+    if (focusVenue && !venueInput.value) venueInput.focus();
+  }
+  function setVenue(v) {
+    state.venue = v.place_id ? { name: v.name, place_id: v.place_id, address: v.address || "" } : null;
+    venueInput.value = v.name;
+    setVenueNote(v.address || "");
+    venueInput.removeAttribute("aria-invalid");
+  }
+  function fill({ city = "", venue = "", lat = null, lng = null, region = "", country = "" } = {}) {
+    cityCombo.reset(); venueCombo.reset();
+    state.city = null; state.venue = null; state.session = newToken();
+    if (city) setCity({ name: city, lat, lng, region, country }, { focusVenue: false });
+    else { cityInput.value = ""; setCityNote(""); state.cityLoose = false; }
+    venueInput.value = venue;
+    setVenueNote("");
+    syncVenue();
+  }
+  // Fields for the check request: the picked place skips the text search; the point skips a city lookup.
+  function apply(fd) {
+    fd.set("city", cityInput.value.trim());
+    fd.set("venue", venueInput.value.trim());
+    if (state.city) { fd.set("city_lat", state.city.lat); fd.set("city_lng", state.city.lng); }
+    if (state.venue && state.venue.name === venueInput.value) {
+      fd.set("place_id", state.venue.place_id);
+      fd.set("place_session", state.session);
+    }
+  }
+  // Problem with the fields, as [message, input] or null.
+  function problem() {
+    if (!cityInput.value.trim()) return ["Please type your city and pick it from the list.", cityInput];
+    if (!venueReady()) return ["Please pick your city from the list.", cityInput];
+    if (!venueInput.value.trim()) return ["Please give the venue name.", venueInput];
+    return null;
+  }
+  // After a check: the Places session ended with its Place Details call, so start a new one.
+  const endSession = () => { state.session = newToken(); };
+  const snapshot = () => ({ city: cityInput.value.trim(), venue: venueInput.value.trim(),
+    lat: state.city ? state.city.lat : null, lng: state.city ? state.city.lng : null, note: cityNote.textContent });
+  syncVenue();
+  return { state, fill, apply, problem, endSession, snapshot, syncVenue,
+    cityInput, venueInput, setCityNote, focus: () => (venueReady() ? venueInput : cityInput).focus() };
+}
+
+// ---------- occasion: free text, ideas fill the field ----------
+const occasionInput = $("#occasion-input");
+function setOccasion(text) {
+  occasionInput.value = text;
+  document.querySelectorAll(".idea").forEach((b) => b.setAttribute("aria-pressed", b.dataset.occasion === text ? "true" : "false"));
+}
+document.querySelectorAll(".idea").forEach((b) => b.addEventListener("click", () => {
+  setOccasion(occasionInput.value === b.dataset.occasion ? "" : b.dataset.occasion); // tap again to clear
+  occasionInput.focus({ preventScroll: true });
+}));
+occasionInput.addEventListener("input", () => setOccasion(occasionInput.value));
+
+// ---------- where: city first, then the venue ----------
+const pickerOf = (pre) => wherePicker({
+  cityInput: $(`#${pre}city-input`), cityList: $(`#${pre}city-list`), cityNote: $(`#${pre}city-note`),
+  venueInput: $(`#${pre}venue-input`), venueList: $(`#${pre}venue-list`), venueNote: $(`#${pre}venue-note`),
+});
+const mainWhere = pickerOf("");
+const cmpWhere = pickerOf("cmp-");
 
 // ---------- start ----------
 try {
@@ -1213,7 +1496,10 @@ form.elements.date.min = todayISO(-1);
 form.elements.date.max = todayISO(365);
 setDemoMode(demoMode);
 loadWardrobe();
-loadReplays();
+// Demo replay (/?demo=1): the form starts filled with the first recorded run, so one tap plays it.
+loadReplays().then(() => {
+  if (demoMode && replayList.length && !mainWhere.venueInput.value) fillForm({ ...replayList[0].request });
+});
 
 // Install as an app (PWA). Network first, so it never serves an old version when online.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

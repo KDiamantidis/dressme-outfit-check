@@ -58,11 +58,35 @@ def numbers(ww: dict | None, vog: dict | None) -> dict[str, str]:
         out[f"{key}.trip"] = t["line"] if t.get("available") and t.get("line") else f"Coldest: feels like {out[f'{key}.cold']}"
         out[f"{key}.evidence"] = (f"{p.get('photos_with_people', 0)} of {p['photos_used']} venue photos show guests"
                                   if p.get("photos_used") else TODO)
+    out["cmp.summary"] = compare_summary(ww, vog)
     times = [r["timing"]["total_ms"] / 1000 for r in (ww, vog) if r and (r.get("timing") or {}).get("total_ms")]
     out["seconds"] = f"{statistics.median(times):.0f} s" if times else "–"
     dates = sorted({r["_recorded_at"][:10] for r in (ww, vog) if r and r.get("_recorded_at")})
     out["recorded"] = ", ".join(dates) or TODO
     return out
+
+
+def compare_summary(a: dict | None, b: dict | None) -> str:
+    """The page's one line on top of "Which place fits your outfit better?" (same rule as static/app.js)."""
+    def entry(res: dict | None) -> tuple[str, int, str] | None:
+        if not res:
+            return None
+        ans = res.get("answer") or {}
+        name = (res.get("venue") or {}).get("name") or ""
+        city = ((res.get("venue") or {}).get("address") or "")
+        for c in ("Thessaloniki", "Trondheim", "Oslo"):  # "VOG CLUB Thessaloniki" reads as "VOG CLUB"
+            if name.endswith(" " + c) and c in city:
+                name = name[: -len(c) - 1]
+        return name, int(ans.get("fit_score", 0)), (ans.get("main_change") or {}).get("change", "")
+    ea, eb = entry(a), entry(b)
+    if not ea or not eb:
+        return TODO
+    win, lose = (ea, eb) if ea[1] >= eb[1] else (eb, ea)
+    line = (f"Your outfit fits {ea[0]} and {eb[0]} about the same." if abs(ea[1] - eb[1]) < 5
+            else f"Your outfit fits {win[0]} better.")
+    if lose[2]:
+        line += f" For {lose[0]}, {lose[2][0].lower()}{lose[2][1:].rstrip('. ')}."
+    return line
 
 
 def test_count() -> str:
@@ -101,7 +125,7 @@ def main() -> None:
     ap.add_argument("--live-url", default="[live URL]")
     ap.add_argument("--repo-url", default="[GitHub URL]")
     ap.add_argument("--ww", default="work-work-walk")
-    ap.add_argument("--vog", default="vog-club-women")
+    ap.add_argument("--vog", default="vog-club-men")  # same wardrobe as the Work-Work run, like the page's comparison
     ap.add_argument("--seconds", help="override the check time shown (e.g. '5 s' from a normal-load run)")
     ap.add_argument("--pdf", action="store_true", help="only combine docs/submission/slides/*.png into slides.pdf")
     args = ap.parse_args()

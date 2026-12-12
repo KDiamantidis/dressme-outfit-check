@@ -13,10 +13,11 @@ Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 ## What it does
 
 You give:
-- **Where:** venue name + city (for example "Blå, Oslo")
+- **Where:** the city first, then the venue, each picked from suggestions as you type (for example Oslo, then Blå)
 - **When:** date, start time and end time (for example Saturday 23:00–03:00)
 - **Your outfit:** a photo (you wearing it, or the clothes laid out flat) or a short text
 - **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (men / women)
+- **Occasion (optional):** in your own words, for example *"my friend's birthday at a cocktail bar"*, or tap an idea (Night out, Date, Birthday, After work, Club night, Dinner) to fill the field
 - **Getting there (optional):** where you are coming from (*Use my location*, or an area name) and how: walk, taxi or car, public transport
 
 The agent researches live on the page and answers with one short result card, only what helps you decide:
@@ -31,8 +32,8 @@ Then you can ask follow-up questions in the same chat: *"What if I wear the blac
 Also on the page, with **no extra AI calls** (all in `static/app.js`):
 
 - **Share card:** "Save as image" draws a 1080×1350 card in the browser (venue, score, verdict, the one change, the coldest hour). Nothing is uploaded and it never contains a photo of you.
-- **Same outfit, two rooms:** after two checks, both side by side.
-- **Occasion (optional):** night out, date, birthday, after work, club night or dinner. It adds one line to the brief the model already gets (for example "a dinner: the top half and the shoes matter most"); the score stays the fit with the crowd.
+- **Compare with another place** (opt-in, never automatic): a button under the result asks for a second venue (the same city and venue picker), runs **one** more check and shows both side by side under the title *"Which place fits your outfit better?"*, with one line on top: *"Your outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt."*
+- **Occasion (optional):** free text, sent as the visitor's own words in the **same single reasoning call** (no extra AI call). When the words name a known kind of night (birthday, date, after work, dinner, club), one short hint goes with them (for example "a dinner: the top half and the shoes matter most"); the score stays the fit with the crowd.
 - **How it works** (`/about`): the four research steps, the numbers of your last check (time, research steps, venue photos and reviews looked at, AI calls, cached or fresh), privacy and sources.
 - **Install as an app:** web app manifest + a network-first service worker (never serves old code when online; API calls are never cached).
 
@@ -44,9 +45,13 @@ The page keeps credits to one footer line: *Venue info: Google Maps · Weather: 
 |---|---|---|
 | ![steps](docs/screenshots/03-live-steps.png) | ![card](docs/screenshots/05-result-card.png) | ![chat](docs/screenshots/06-chat.png) |
 
-| Same outfit, two rooms | My wardrobe | Share card |
+| City, then venue, with suggestions | Which place fits your outfit better? | My wardrobe |
 |---|---|---|
-| ![compare](docs/screenshots/14-compare.png) | ![mine](docs/screenshots/17-my-wardrobe.png) | ![share](docs/screenshots/15-share-card.png) |
+| ![venue suggestions](docs/screenshots/21-venue-suggestions.png) | ![compare](docs/screenshots/14-compare.png) | ![mine](docs/screenshots/17-my-wardrobe.png) |
+
+| Share card | Occasion in your words |
+|---|---|
+| ![share](docs/screenshots/15-share-card.png) | ![occasion](docs/screenshots/22-occasion.png) |
 
 | Getting there (form) | The walk home (phone) |
 |---|---|
@@ -55,14 +60,30 @@ The page keeps credits to one footer line: *Venue info: Google Maps · Weather: 
 Screenshots of checks come from the recorded real runs (12 Dec 2026), played back with no AI calls. The "My wardrobe"
 screenshot uses the descriptions from a real run on three photos ([evals/results/own_wardrobe_real.md](evals/results/own_wardrobe_real.md)).
 
-More in [docs/screenshots](docs/screenshots) (phone width, the "Based on" line with its reasons, the About page).
+More in [docs/screenshots](docs/screenshots) (phone width, the "Based on" line with its reasons, the About page, the city list, the compare form).
+The venue list in `21-venue-suggestions` is a mocked answer in the shape of a real one, so taking screenshots makes no Places call.
 
 ## Try it without a key: demo replay
 
-Open the page with **`?demo=1`** (or click *Watch a recorded run* when the AI limit is reached).
+**For judges: open `/?demo=1`** (for example `http://localhost:8000/?demo=1`). The main page has no demo buttons; the replay
+lives only at this link (and behind *Watch a recorded run* when the AI limit is reached). The form starts filled with the
+first recording (Work-Work, Trondheim, walking from Bakklandet), so **Check my outfit** plays it. Then **Compare with another
+place** → Thessaloniki → VOG CLUB plays the second recording side by side. In demo replay the city and venue suggestions come
+from the recordings, so nothing calls Google.
 It plays back **recorded real runs** (`data/replays/*.json`; the Work-Work one walks from Bakklandet, 0.7 km away) with their recorded step timing (long model waits are shortened to a few seconds), and makes
 **no** Gemini or Google calls. A small **Demo** badge next to the score says so.
 Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-walk --title "Work-Work, Trondheim" --text "black jeans, white sneakers, grey hoodie" --travel walk --from Bakklandet --ask "What if I wear the boots?"` (`--from` takes an area name, never a home address).
+
+## Where: city first, then the venue
+
+1. **City.** Type 2 letters: suggestions from Open-Meteo's free geocoder (name, region, country), 300 ms after you stop typing. Pick one; its point is kept for the weather and the venue search.
+2. **Venue.** Opens once a city is picked. Suggestions from **Google Places Autocomplete (New)**, biased to that city (a 15 km circle), with a **session token** per search. Each row shows the name and a short address, so you can be sure it is the right place. Google also returns each place's distance from the city: places within 60 km come first, and far ones only show when nothing near matches (marked "151 km away").
+3. **Picked a venue:** the check uses its place id directly (Place Details, with the same session token, which closes the session), so there is **no text search**. Typed a name without picking: the text search runs, as before.
+
+- Keyboard and touch: arrow keys move through the list, Enter picks, Escape closes, a tap picks. ARIA combobox + listbox, so screen readers announce the options. Fonts are 17 px, so phones do not zoom in.
+- **The Places key stays on the server:** the browser calls `GET /api/suggest/venue`, our server calls Google. City suggestions go through `GET /api/suggest/city`.
+- **Limits:** 40 suggestion requests a minute per visitor (both fields), and for venues `MAX_AUTOCOMPLETE_PER_IP_PER_DAY` (default 150) per visitor and `MAX_AUTOCOMPLETE_PER_DAY` (default 3000) for everyone. Answers are cached for 10 minutes, and a cached answer does not count. At a limit, the list stops and the page says to type the full name; the check still works.
+- If the city is not in the geocoder (or it is down), the city is used as typed, the venue field opens without suggestions, and the text search runs.
 
 ## Getting there (optional)
 
@@ -210,7 +231,7 @@ How one check works:
 
 | Tool | What it does | Data source |
 |---|---|---|
-| `find_venue(name, city)` | Finds the place: id, address, lat/lng, types, price level, rating, up to 5 reviews, photo references. Reports other matches. | Google Places API (New) Text Search, with FieldMask |
+| `find_venue(name, city)` | Finds the place: id, address, lat/lng, types, price level, rating, up to 5 reviews, photo references. Reports other matches. When the venue was picked from the suggestions, the place id is looked up directly instead (no text search). | Google Places API (New): Place Details by id, or Text Search; both with FieldMask |
 | `build_venue_style_profile(place_id)` | Downloads up to 10 venue photos (all that Places gives), asks Gemini which ones show guests and what they wear (formality 1–5, tops, bottoms, shoes, outerwear, colors, vibe), and scans reviews for dress code / door policy. Cached for 7 days. | Place Photos (New) + Gemini vision |
 | `get_weather_window(lat, lng, start, end)` | Hourly weather in your time window: coldest "feels like" moment, rain chance, wind, and a "what to bring" hint. Clear message if the date is more than 16 days ahead. | Open-Meteo (free, no key) |
 | `analyze_outfit(photo or text)` | Lists your garments (type, color, style, formality 1–5). Detects if the photo is **worn** (then it also comments on fit and proportions) or a **flat lay** (then it says fit cannot be judged). | Gemini vision |
@@ -272,6 +293,8 @@ On the page, use **My wardrobe**. For scripts and evals you can also build `data
 | `GEMINI_MODEL_FAST_FALLBACKS` | no | The same for the fast model, e.g. `gemini-3.5-flash-lite,gemini-3.1-flash-lite`. |
 | `GOOGLE_PLACES_API_KEY` | yes | Google Maps Platform key with *Places API (New)* enabled |
 | `MAX_REQUESTS_PER_IP_PER_DAY` | no (default 10) | Outfit checks per visitor per day |
+| `MAX_AUTOCOMPLETE_PER_IP_PER_DAY` | no (default 150) | Venue suggestions (Places Autocomplete) per visitor per day. Cached answers do not count |
+| `MAX_AUTOCOMPLETE_PER_DAY` | no (default 3000) | Venue suggestions for all visitors together per day |
 | `MAX_CHECKS_PER_DAY` | no (default 300) | Outfit checks per day for **all** visitors together (protects the Gemini quota). When reached, the page offers the recorded demo |
 | `TRUSTED_PROXY_HOPS` | no (code default 0; the Docker image sets 1) | How many proxies sit in front of the app. The visitor IP is taken from that position in `X-Forwarded-For`, counted from the right, so visitors cannot fake it. `0` = no proxy |
 | `GEMINI_THINKING_LEVEL` | no (default `low`) | Gemini thinking level for agent calls (`minimal`, `low`, `medium`, `high`). Empty = model default. Low keeps checks fast. |
@@ -289,6 +312,7 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 - **Fallback chains:** when a model is out of quota (HTTP 429), the next model in its chain is used. Out-of-quota models are remembered in SQLite (per-minute limits for about a minute, daily limits until the daily reset at midnight Pacific time), so no request is wasted on them. `/api/health` lists them.
 - Uploads: **max 8 MB**, images only; every photo is shrunk to 1024 px before it goes to Gemini. Venue photos are fetched at 800 px.
 - Places requests use **FieldMask** so only the needed fields are requested and billed.
+- **Venue suggestions** go through our server (the key never reaches the browser), with session tokens, a 10-minute cache, 40 requests a minute per visitor and daily caps (see *Where*). A venue picked from the list skips the text search.
 - The venue style profile is **cached for 7 days** per venue, so popular venues cost almost nothing after the first check. `scripts/prewarm.py` fills it before a demo.
 - Timeouts and retries on every outside call. If one tool fails, the agent continues and says what is missing.
 - Places returns at most 10 photos per venue, so the crowd profile uses up to 10 photos.
@@ -334,14 +358,14 @@ See [DEPLOY.md](DEPLOY.md) for the Docker image and step-by-step BoxLite Cloud i
 
 ```
 app/
-  main.py          FastAPI app: page, /about, /api/check, /api/chat (SSE), /api/wardrobe, /api/wardrobe/item, /api/health
+  main.py          FastAPI app: page, /about, /api/check, /api/chat (SSE), /api/suggest/city, /api/suggest/venue, /api/wardrobe, /api/wardrobe/item, /api/health
   agent.py         agent loop, tool declarations, follow-ups
   answer.py        answer schema + guardrails (one change, score band, confidence cap, evidence)
   prompts.py       system prompt and nudges
   sessions.py      in-memory check sessions
   validation.py    form checks (dates, times, text limits)
   replays.py       demo replay of recorded real runs
-  tools/           venue, venue_style, weather, outfit, wardrobe, garment (one clothing photo), baseline, travel (the trip)
+  tools/           venue, venue_style, weather, outfit, wardrobe, garment (one clothing photo), baseline, travel (the trip), suggest (city and venue suggestions)
   llm.py           Gemini client: structured output, retries
   http.py          httpx client: timeouts, retries
   db.py            SQLite: profile cache, rate limits, request log
@@ -375,6 +399,7 @@ by milestone:
 12. Editorial UI redesign
 13. Decluttered page (only what helps you decide), How it works on `/about`, and My wardrobe from your own photos
 14. Getting there: minutes outside on the way there and home decide the coat (in code, no extra AI call)
+15. Form for real users: city then venue with suggestions (Places Autocomplete through our server), occasion in your own words, comparison only on request
 
 Stack: Python, FastAPI, Google Gemini (`google-genai`, function calling + structured output + vision),
 Google Places API (New), Open-Meteo, SQLite, vanilla HTML/CSS/JS.

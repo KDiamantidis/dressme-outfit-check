@@ -36,7 +36,7 @@ from app.tools import venue as venue_mod
 from app.tools import venue_style as style_mod
 from app.tools import wardrobe as wardrobe_mod
 from app.tools import weather as weather_mod
-from app.validation import OCCASIONS
+from app.validation import OCCASIONS, occasion_hint
 
 log = logging.getLogger(__name__)
 
@@ -141,13 +141,20 @@ def run_tool(session: Session, name: str, args: dict, emit: Emit) -> dict:
 def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) -> dict:
     if name == "find_venue":
         step("Finding the venue…")
-        v = venue_mod.find_venue(str(args.get("name") or req.venue), str(args.get("city") or req.city))
+        v = None
+        if req.place_id:  # picked from the suggestions: look it up by id, no text search
+            try:
+                v = venue_mod.venue_by_id(req.place_id, req.place_session)
+            except (ExternalError, venue_mod.VenueNotFound) as exc:
+                log.info("place id lookup failed, falling back to text search: %s", type(exc).__name__)
+        if v is None:
+            v = venue_mod.find_venue(str(args.get("name") or req.venue), str(args.get("city") or req.city))
         session.facts["venue"] = {
             "name": v.name, "address": v.address, "place_id": v.place_id,
             "types": v.types[:4], "primary_type": v.primary_type, "lat": v.lat, "lng": v.lng,
         }
         step(f"Found {v.name} — {v.address or req.city}", done=True)
-        mismatch = _city_mismatch(v, req.city)
+        mismatch = _city_mismatch(v, req.city, req.city_point)
         if mismatch:
             session.facts["venue_mismatch"] = mismatch
             step(f"Heads up: this place is about {mismatch['km']:.0f} km from {req.city}. "
@@ -239,15 +246,18 @@ def wardrobe_items(session: Session) -> list[wardrobe_mod.WardrobeItem]:
 CITY_RADIUS_KM = 60
 
 
-def _city_mismatch(v: venue_mod.Venue, city: str) -> dict | None:
+def _city_mismatch(v: venue_mod.Venue, city: str, city_point: tuple[float, float] | None = None) -> dict | None:
     """If the place found is far from the city the user typed, say how far (None = looks right or unknown)."""
     if venue_mod.address_mentions(v.address, city):
         return None
-    try:
-        loc = weather_mod.geocode_city(city)
-    except Exception as exc:  # the check is a nice-to-have; never block on it
-        log.info("city check skipped: %s", exc)
-        return None
+    if city_point:  # picked from the suggestions: no lookup needed
+        loc = city_point
+    else:
+        try:
+            loc = weather_mod.geocode_city(city)
+        except Exception as exc:  # the check is a nice-to-have; never block on it
+            log.info("city check skipped: %s", exc)
+            return None
     if not loc or (v.lat == 0 and v.lng == 0):
         return None
     km = venue_mod.distance_km(v.lat, v.lng, loc[0], loc[1])
@@ -376,6 +386,9 @@ def _queue_reviews(venue: dict | None) -> int:
 
 def _weather_by_city(session: Session, start: str, end: str, emit: Emit) -> dict:
     """Venue not found: get the city's coordinates from Open-Meteo, then the weather."""
+    if session.request.city_point:
+        lat, lng = session.request.city_point
+        return run_tool(session, "get_weather_window", {"lat": lat, "lng": lng, "start": start, "end": end}, emit)
     try:
         loc = weather_mod.geocode_city(session.request.city)
     except ExternalError as exc:
@@ -519,8 +532,15 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
     own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
     notes = "".join(f"Note: {n}\n" for n in req.notes)
-    occ = OCCASIONS.get(req.occasion)
-    occasion = f"Occasion: {occ[0]} ({occ[1]}). It shapes the advice only: the score is still the fit with this crowd (keep it inside score_guide), and never invent a dress code or door policy that is not in the research.\n" if occ else ""
+    occasion = ""
+    if req.occasion:
+        hint = OCCASIONS.get(occasion_hint(req.occasion) or "")
+        occasion = (
+            f"Occasion, in my words: \"{req.occasion}\""
+            + (f" (hint: {hint[1]})" if hint else "")
+            + ". It shapes the advice only: the score is still the fit with this crowd (keep it inside score_guide), "
+            "and never invent a dress code or door policy that is not in the research.\n"
+        )
     return (
         f"Venue: {req.venue}\nCity: {req.city}\n"
         f"Time (venue local time): start {start}, end {end}\n{occasion}{own_words}{notes}\n"

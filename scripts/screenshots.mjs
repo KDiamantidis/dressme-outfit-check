@@ -17,6 +17,15 @@ const base = process.argv[2] || "http://localhost:8000";
 const out = (process.argv[3] || "docs/screenshots").replace(/\/?$/, "/");
 mkdirSync(out, { recursive: true });
 
+// Pick a city, then a venue, from the suggestion lists (in demo replay they come from the recordings).
+async function pickWhere(page, pre, city, venue) {
+  await page.fill(`#${pre}city-input`, "");
+  await page.locator(`#${pre}city-input`).pressSequentially(city.slice(0, 4), { delay: 40 });
+  await page.locator(`#${pre}city-list li`, { hasText: city }).first().click();
+  await page.locator(`#${pre}venue-input`).pressSequentially(venue.slice(0, 3), { delay: 40 });
+  await page.locator(`#${pre}venue-list li`, { hasText: venue }).first().click();
+}
+
 async function walkthrough(page) {
   // Final screenshots from the recorded real runs (demo replay: no AI calls). Run with one dev server on :8000.
   
@@ -31,7 +40,8 @@ async function walkthrough(page) {
   await page.waitForSelector("#wardrobe-list li");
   await page.waitForTimeout(1200);
   await shot("01-start");
-  await page.click('button[data-demo="work-work"]');
+  await page.waitForFunction(() => document.querySelector("#venue-input").value !== ""); // first recording, filled
+  await page.click("#submit");
   await page.waitForTimeout(2600);
   await el("#research", "03-live-steps");
   await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
@@ -43,8 +53,12 @@ async function walkthrough(page) {
   const why = page.locator("#result .why-toggle");
   if (await why.count()) { await why.click(); await page.waitForTimeout(300); }
   await el("#result .based", "10-based-on");
-  // second venue -> comparison
-  await page.click(".next-demo");
+  // opt-in comparison: "Compare with another place" -> second venue -> side by side
+  await page.click(".compare-open");
+  await pickWhere(page, "cmp-", "Thessaloniki", "VOG CLUB");
+  await page.waitForTimeout(300);
+  await el("#compare-pick", "13-compare-pick");
+  await page.click("#compare-submit");
   await page.waitForSelector("#compare:not([hidden])", { timeout: 60000 });
   await page.waitForTimeout(2200);
   await el("#compare", "14-compare");
@@ -90,6 +104,28 @@ async function walkthrough(page) {
   await page.unroute("**/api/wardrobe/item");
 
   // getting there (optional): the form section, filled like the recorded Work-Work walk (nothing is sent)
+  // city first, then venue, with suggestions (venue answer mocked like a real one: no Places call)
+  await page.route("**/api/suggest/venue**", (r) => r.fulfill({ json: { suggestions: [
+    { place_id: "ChIJQ10xXZsxbUYRfU9OX7DetVU", name: "Work-Work", address: "Munkegata, Trondheim, Norway" },
+    { place_id: "ChIJmockWorkshop01", name: "Workshop Bar", address: "Olav Tryggvasons gate, Trondheim, Norway" }] } }));
+  await page.goto(`${base}/`);
+  await page.locator("#city-input").pressSequentially("Trond", { delay: 60 });
+  await page.waitForSelector("#city-list:not([hidden]) li", { timeout: 10000 });
+  await page.waitForTimeout(300);
+  await el("#where-main", "20-city-suggestions");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.locator("#venue-input").pressSequentially("Work", { delay: 60 });
+  await page.waitForSelector("#venue-list:not([hidden]) li");
+  await page.waitForTimeout(300);
+  await page.evaluate(() => document.querySelector("#form-title").scrollIntoView({ behavior: "instant" }));
+  await shot("21-venue-suggestions");
+  await page.locator("#venue-list li").first().click();
+  await page.click('.idea[data-occasion="Birthday"]');
+  await page.fill("#occasion-input", "my friend's birthday at a cocktail bar");
+  await el("#occasion", "22-occasion");
+  await page.unroute("**/api/suggest/venue**");
+
   await page.goto(`${base}/`);
   await page.fill("#origin-text", "Bakklandet");
   await page.click('input[name="travel_mode"][value="walk"] + span');
@@ -102,7 +138,9 @@ async function walkthrough(page) {
   await page.waitForSelector("#wardrobe-list li");
   await page.waitForTimeout(1000);
   await shot("07-mobile");
-  await page.click('button[data-demo="vog-club"]');
+  await page.check('input[name="sample"][value="women"]', { force: true });
+  await pickWhere(page, "", "Thessaloniki", "VOG CLUB");
+  await page.click("#submit");
   await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
   await page.waitForTimeout(2200);
   await el("#result", "16-mobile-result");
@@ -112,7 +150,9 @@ async function walkthrough(page) {
   // phone: the walk home in the result (recorded Work-Work run with a trip)
   await page.goto(`${base}/?demo=1`);
   await page.waitForSelector("#wardrobe-list li");
-  await page.click('button[data-demo="work-work"]');
+  await page.check('input[name="sample"][value="men"]', { force: true });
+  await page.waitForFunction(() => document.querySelector("#venue-input").value !== "");
+  await page.click("#submit");
   await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
   await page.waitForTimeout(2200);
   await el("#result .weather-block", "19-mobile-trip");

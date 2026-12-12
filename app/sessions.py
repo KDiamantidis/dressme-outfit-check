@@ -35,7 +35,11 @@ class CheckRequest:
     # "mine": the visitor's own pieces, sent from their browser with each check; kept only in this session.
     wardrobe_items: list[WardrobeItem] | None = None
     notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
-    occasion: str = ""  # optional key from validation.OCCASIONS
+    occasion: str = ""  # optional, in the visitor's own words ("my friend's birthday at a cocktail bar")
+    # Picked from the suggestions: the place id (Place Details, no text search) and the city's point.
+    place_id: str = ""
+    place_session: str = ""  # Places Autocomplete session token, closed by the Place Details call
+    city_point: tuple[float, float] | None = None
     # Optional trip: how they get there, and from where. The starting point is rounded to ~200 m,
     # used once to measure the distance, then dropped with the photo (never stored, logged or sent to the AI).
     travel_mode: str = ""  # "walk", "taxi", "transit" or ""

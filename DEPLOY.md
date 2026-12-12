@@ -32,7 +32,7 @@ Nothing was created or changed on BoxLite. These are the things I could not conf
 Required: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GOOGLE_PLACES_API_KEY`.
 Recommended: `GEMINI_MODEL_FAST`, `GEMINI_MODEL_FALLBACKS`, `GEMINI_MODEL_FAST_FALLBACKS`,
 `GEMINI_THINKING_LEVEL=low`, `MAX_REQUESTS_PER_IP_PER_DAY=10`, `MAX_CHECKS_PER_DAY=300`,
-`TRUSTED_PROXY_HOPS=1`, `PORT=8000`. Never `PIXABAY_API_KEY` (only for a local script).
+`MAX_AUTOCOMPLETE_PER_IP_PER_DAY=150`, `MAX_AUTOCOMPLETE_PER_DAY=3000`, `TRUSTED_PROXY_HOPS=1`, `PORT=8000`. Never `PIXABAY_API_KEY` (only for a local script).
 
 The recorded demo (`/?demo=1`) works even without any key, so judges can always see a full run.
 

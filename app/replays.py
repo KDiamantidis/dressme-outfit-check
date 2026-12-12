@@ -52,9 +52,18 @@ def all_replays() -> dict[str, dict]:
 
 def summary(r: dict) -> dict:
     """What the page needs to list a replay and fill the form."""
+    venue = {}
+    for item in r.get("events", []):
+        ev = item.get("event", {})
+        if ev.get("type") == "result" and isinstance(ev.get("data", {}).get("venue"), dict):
+            venue = ev["data"]["venue"]
+    address = str(venue.get("address") or "")
     return {"id": r["id"], "title": r.get("title", r["id"]), "recorded_at": r.get("recorded_at", ""),
             "request": r.get("request", {}), "questions": [c["question"] for c in r.get("chat", [])],
-            "order": r.get("order", 99)}
+            "order": r.get("order", 99),
+            # for the venue and city suggestions in demo replay (no Google call there)
+            "venue_name": str(venue.get("name") or ""), "address": address,
+            "country": address.rsplit(",", 1)[-1].strip() if "," in address else ""}
 
 
 def find(replay_id: str | None = None, venue: str | None = None, wardrobe: str | None = None) -> dict | None:

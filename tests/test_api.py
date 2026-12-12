@@ -147,13 +147,23 @@ def test_check_passes_the_chosen_wardrobe(monkeypatch):
     assert seen == ["women", "men", "men"]
 
 
-def test_ui_has_demo_buttons_hero_and_credits():
+def test_ui_hero_pickers_and_credits():
     html = client.get("/").text
+    js = client.get("/static/app.js").text
     assert "Does your outfit fit the place you are going" in html
-    assert 'data-demo="work-work"' in html and "Work-Work, Trondheim" in html
-    assert 'data-demo="vog-club"' in html and "VOG CLUB, Thessaloniki" in html
+    assert "data-demo=" not in html and "Try</span>" not in html  # no demo buttons: replay only via /?demo=1
     assert html.count("Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay") == 1
-    assert 'id="compare"' in html  # "Same outfit, two rooms", filled by app.js
+    # city first, then venue, both comboboxes with a listbox
+    assert html.index('id="city-input"') < html.index('id="venue-input"')
+    for field in ("city", "venue", "cmp-city", "cmp-venue"):
+        assert f'id="{field}-input"' in html and f'aria-controls="{field}-list"' in html
+        assert f'id="{field}-list" class="suggest" role="listbox"' in html
+    assert html.count('role="combobox"') == 4
+    # the comparison is opt-in: a button under the result, never shown by itself
+    assert 'id="compare"' in html and 'id="compare-pick"' in html and "hidden" in html
+    assert "Compare with another place" in js and "Which place fits your outfit better?" in js
+    assert "Same outfit, two rooms" not in html + js and "nextDemo" not in js
+    assert "/api/suggest/city" in js and "/api/suggest/venue" in js and "AIza" not in js
     assert 'href="/about"' in html
 
 
@@ -283,7 +293,7 @@ def test_malformed_requests_get_a_short_message_without_internals():
     assert r.status_code == 422 and "missing or not valid" in r.json()["error"]
 
 
-def test_occasion_reaches_the_brief_without_extra_calls(monkeypatch):
+def test_occasion_free_text_reaches_the_brief_without_extra_calls(monkeypatch):
     from app.agent import user_brief
     from app.sessions import CheckRequest
     seen = {}
@@ -293,14 +303,162 @@ def test_occasion_reaches_the_brief_without_extra_calls(monkeypatch):
         return fake_run_check(session, emit)
 
     monkeypatch.setattr(agent, "run_check", capture)
-    client.post("/api/check", data={**FORM, "occasion": "date"})
-    assert seen["occasion"] == "date"
-    client.post("/api/check", data={**FORM, "occasion": "<script>"})
-    assert seen["occasion"] == ""  # unknown values are ignored
+    client.post("/api/check", data={**FORM, "occasion": "  my friend's birthday\x00 at a cocktail bar "})
+    assert seen["occasion"] == "my friend's birthday  at a cocktail bar".replace("  ", " ")
+    client.post("/api/check", data={**FORM, "occasion": "x" * 500})
+    assert len(seen["occasion"]) == 120  # cut, never an error
     req = CheckRequest(venue="v", city="c", date="2026-12-12", start_time="23:00", end_time="03:00",
-                       outfit_text="x", occasion="dinner")
+                       outfit_text="x", occasion="my friend's birthday at a cocktail bar")
     brief = user_brief(req, {})
-    assert "Occasion: A dinner" in brief and "the score is still the fit with this crowd" in brief
+    assert 'Occasion, in my words: "my friend\'s birthday at a cocktail bar"' in brief
+    assert "festive is welcome" in brief  # the birthday hint is added from the words
+    assert "the score is still the fit with this crowd" in brief
+    req.occasion = "a quiet evening"
+    assert "hint:" not in user_brief(req, {}) and "a quiet evening" in user_brief(req, {})
     req.occasion = ""
     assert "Occasion" not in user_brief(req, {})
-    assert 'name="occasion"' in client.get("/").text
+    page = client.get("/").text
+    assert 'name="occasion"' in page and 'data-occasion="Dinner"' in page  # chips fill the field
+
+
+def test_occasion_words_pick_the_right_hint():
+    from app.validation import clean_occasion, occasion_hint
+    assert occasion_hint("First date at a wine bar") == "date"
+    assert occasion_hint("Drinks after work") == "after-work"
+    assert occasion_hint("Dinner with my parents") == "dinner"
+    assert occasion_hint("Club night") == "club"
+    assert occasion_hint("An update party") is None  # whole words only
+    assert clean_occasion("after-work") == "After work"  # an old preset key still works
+
+
+# ---- suggestions while typing (Open-Meteo and Google mocked) --------------------------------
+
+import httpx  # noqa: E402
+import respx  # noqa: E402
+
+from app.tools import suggest  # noqa: E402
+from app.tools.weather import GEOCODE_URL  # noqa: E402
+
+GEO = {"results": [
+    {"name": "Thessaloniki", "admin1": "Central Macedonia", "country": "Greece", "latitude": 40.64361, "longitude": 22.93086},
+    {"name": "Thessaloniki", "admin1": "Central Macedonia", "country": "Greece", "latitude": 40.6, "longitude": 22.9},
+    {"name": "Thessalon", "admin1": "Ontario", "country": "Canada", "latitude": 46.25, "longitude": -83.55},
+    {"name": "broken"},
+]}
+AUTO = {"suggestions": [
+    {"placePrediction": {"placeId": "ChIJvog12345", "text": {"text": "VOG CLUB, 26is Oktovriou 23, Thessaloniki"},
+                         "structuredFormat": {"mainText": {"text": "VOG CLUB"},
+                                              "secondaryText": {"text": "26is Oktovriou 23, Thessaloniki, Greece"}}}},
+    {"queryPrediction": {"text": {"text": "vog near Thessaloniki"}}},
+    {"placePrediction": {"placeId": "ChIJother6789", "text": {"text": "Vogue Bar"}}},
+]}
+
+
+def _fresh_suggest():
+    suggest.city_cache.clear()
+    suggest.venue_cache.clear()
+    from app import main
+    main._suggest_minute = suggest.MinuteLimiter(main.SUGGEST_PER_MINUTE)
+
+
+@respx.mock
+def test_city_suggestions_name_region_country_and_point():
+    _fresh_suggest()
+    route = respx.get(GEOCODE_URL).mock(return_value=httpx.Response(200, json=GEO))
+    r = client.get("/api/suggest/city", params={"q": "Thes"})
+    assert r.status_code == 200
+    got = r.json()["suggestions"]
+    assert got[0] == {"name": "Thessaloniki", "region": "Central Macedonia", "country": "Greece", "lat": 40.6436, "lng": 22.9309}
+    assert [c["name"] for c in got] == ["Thessaloniki", "Thessalon"]  # same name+region+country once; broken rows dropped
+    assert route.calls.last.request.url.params["name"] == "Thes"
+    client.get("/api/suggest/city", params={"q": "thes"})
+    assert route.call_count == 1  # cached
+    assert client.get("/api/suggest/city", params={"q": "T"}).json() == {"suggestions": []}  # min 2 characters
+    assert route.call_count == 1
+
+
+@respx.mock
+def test_venue_suggestions_are_biased_to_the_city_and_keep_the_key_server_side():
+    _fresh_suggest()
+    route = respx.post(suggest.AUTOCOMPLETE_URL).mock(return_value=httpx.Response(200, json=AUTO))
+    r = client.get("/api/suggest/venue", params={"q": "vog", "lat": 40.64, "lng": 22.93, "session": "0b7c6a3e-1f2d-4c5b-9a8e-123456789abc"})
+    assert r.status_code == 200
+    got = r.json()["suggestions"]
+    assert got == [{"place_id": "ChIJvog12345", "name": "VOG CLUB", "address": "26is Oktovriou 23, Thessaloniki, Greece"},
+                   {"place_id": "ChIJother6789", "name": "Vogue Bar", "address": ""}]
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["input"] == "vog"
+    assert sent["locationBias"]["circle"] == {"center": {"latitude": 40.64, "longitude": 22.93}, "radius": 15000.0}
+    assert sent["sessionToken"] == "0b7c6a3e-1f2d-4c5b-9a8e-123456789abc"
+    assert route.calls.last.request.headers["X-Goog-Api-Key"] == "test-places-key"
+    assert "test-places-key" not in r.text
+    # a bad session token is dropped, not sent to Google; no city point -> refused
+    client.get("/api/suggest/venue", params={"q": "vogue", "lat": 40.64, "lng": 22.93, "session": "bad token!"})
+    assert "sessionToken" not in json.loads(route.calls.last.request.content)
+    assert client.get("/api/suggest/venue", params={"q": "vog"}).status_code == 400
+    assert client.get("/api/suggest/venue", params={"q": "v", "lat": 40.6, "lng": 22.9}).json() == {"suggestions": []}
+
+
+@respx.mock
+def test_venue_suggestions_have_a_daily_cap_per_visitor(monkeypatch):
+    _fresh_suggest()
+    monkeypatch.setenv("MAX_AUTOCOMPLETE_PER_IP_PER_DAY", "2")
+    from app import config
+    config.get_settings.cache_clear()
+    route = respx.post(suggest.AUTOCOMPLETE_URL).mock(return_value=httpx.Response(200, json=AUTO))
+    p = {"lat": 40.64, "lng": 22.93}
+    assert client.get("/api/suggest/venue", params={**p, "q": "ab"}).status_code == 200
+    assert client.get("/api/suggest/venue", params={**p, "q": "ab"}).status_code == 200  # cached: not counted
+    assert client.get("/api/suggest/venue", params={**p, "q": "abc"}).status_code == 200
+    r = client.get("/api/suggest/venue", params={**p, "q": "abcd"})
+    assert r.status_code == 429 and r.json()["code"] == "limit" and "Type the full venue name" in r.json()["error"]
+    assert route.call_count == 2
+
+
+def test_suggestions_have_a_burst_limit_per_minute():
+    lim = suggest.MinuteLimiter(3)
+    assert [lim.allow("a", now=100 + i) for i in range(4)] == [True, True, True, False]
+    assert lim.allow("b", now=104)  # per visitor
+    assert lim.allow("a", now=161)  # a minute later
+
+
+@respx.mock
+def test_venue_suggestions_fail_softly():
+    _fresh_suggest()
+    respx.post(suggest.AUTOCOMPLETE_URL).mock(return_value=httpx.Response(500))
+    r = client.get("/api/suggest/venue", params={"q": "vog", "lat": 40.64, "lng": 22.93})
+    assert r.status_code == 502 and "Type the full name" in r.json()["error"] and "500" not in r.json()["error"]
+
+
+def test_check_passes_the_picked_place_and_city_point(monkeypatch):
+    seen = {}
+
+    def capture(session, emit):
+        seen["req"] = session.request
+        return fake_run_check(session, emit)
+
+    monkeypatch.setattr(agent, "run_check", capture)
+    client.post("/api/check", data={**FORM, "place_id": "ChIJvog12345", "place_session": "0b7c6a3e-1f2d-4c5b-9a8e",
+                                    "city_lat": "40.6436", "city_lng": "22.9309"})
+    req = seen["req"]
+    assert (req.place_id, req.place_session, req.city_point) == ("ChIJvog12345", "0b7c6a3e-1f2d-4c5b-9a8e", (40.6436, 22.9309))
+    client.post("/api/check", data={**FORM, "place_id": "../../etc", "place_session": "x", "city_lat": "999", "city_lng": "1"})
+    req = seen["req"]
+    assert (req.place_id, req.place_session, req.city_point) == ("", "", None)  # odd values ignored, never an error
+
+
+@respx.mock
+def test_far_away_places_go_only_when_nothing_near_matches():
+    _fresh_suggest()
+    def pred(pid, name, meters):
+        return {"placePrediction": {"placeId": pid, "distanceMeters": meters,
+                                    "structuredFormat": {"mainText": {"text": name}, "secondaryText": {"text": "Street 1"}}}}
+    route = respx.post(suggest.AUTOCOMPLETE_URL).mock(side_effect=[
+        httpx.Response(200, json={"suggestions": [pred("ChIJnear00001", "Work-Work", 800), pred("ChIJfar000001", "Work Works", 1_150_000)]}),
+        httpx.Response(200, json={"suggestions": [pred("ChIJkavala001", "Ypovryhio", 151_400)]}),
+    ])
+    near = client.get("/api/suggest/venue", params={"q": "work", "lat": 63.43, "lng": 10.39}).json()["suggestions"]
+    assert [x["name"] for x in near] == ["Work-Work"] and near[0]["address"] == "Street 1"
+    assert json.loads(route.calls.last.request.content)["origin"] == {"latitude": 63.43, "longitude": 10.39}
+    far = client.get("/api/suggest/venue", params={"q": "ypov", "lat": 40.64, "lng": 22.93}).json()["suggestions"]
+    assert far == [{"place_id": "ChIJkavala001", "name": "Ypovryhio", "address": "Street 1 · 151 km away"}]

@@ -15,7 +15,9 @@ MAX_DAYS_AHEAD = 365
 FORECAST_DAYS = 16  # Open-Meteo forecast range; later dates get no weather (we say so)
 
 
-# Optional occasion: a hint for the advice. It never changes the research or the number of AI calls.
+# Optional occasion, in the visitor's own words ("my friend's birthday at a cocktail bar"). It goes into the
+# one reasoning call as a hint; it never changes the research or the number of AI calls.
+MAX_OCCASION_CHARS = 120
 OCCASIONS: dict[str, tuple[str, str]] = {
     "date": ("A date", "look a little more polished than the crowd, as long as it stays comfortable"),
     "birthday": ("A birthday", "festive is welcome: one statement piece is fine"),
@@ -24,12 +26,53 @@ OCCASIONS: dict[str, tuple[str, str]] = {
     "club": ("A club night", "the door matters most: check shoes and anything sporty"),
     "dinner": ("A dinner", "they will mostly sit: the top half and the shoes matter most"),
 }
+# Words in the visitor's text that call up one of the hints above (first match wins).
+_OCCASION_WORDS: list[tuple[str, re.Pattern]] = [
+    ("birthday", re.compile(r"\bbirthday|\bbday\b", re.I)),
+    ("after-work", re.compile(r"\bafter[\s-]?work\b|\bafterwork\b|\bwork drinks\b", re.I)),
+    ("date", re.compile(r"\b(first )?date\b", re.I)),
+    ("dinner", re.compile(r"\bdinner\b", re.I)),
+    ("club", re.compile(r"\bclub(bing)?\b|\bclub night\b", re.I)),
+]
 
 
 def clean_occasion(value: str | None) -> str:
-    """A known occasion key, or '' (unknown values are ignored, not an error)."""
-    v = (value or "").strip().lower()
-    return v if v in OCCASIONS else ""
+    """The occasion text, cleaned and cut. Old preset keys ("after-work") become their words."""
+    text = clean_text(value, MAX_OCCASION_CHARS)
+    if text.lower() in OCCASIONS:
+        return OCCASIONS[text.lower()][0]
+    return text
+
+
+def occasion_hint(text: str) -> str | None:
+    """The preset key whose advice fits the visitor's words, or None."""
+    for key, pattern in _OCCASION_WORDS:
+        if pattern.search(text or ""):
+            return key
+    return None
+
+
+PLACE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,300}$")
+SESSION_TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{8,36}$")
+
+
+def clean_place(place_id: str | None, session_token: str | None) -> tuple[str, str]:
+    """A place id picked from the suggestions and its autocomplete session token. Odd values become ''."""
+    pid = (place_id or "").strip()
+    tok = (session_token or "").strip()
+    pid = pid if PLACE_ID_RE.match(pid) else ""
+    return pid, (tok if pid and SESSION_TOKEN_RE.match(tok) else "")
+
+
+def clean_point(lat: str | None, lng: str | None) -> tuple[float, float] | None:
+    """A (lat, lng) pair from the form, or None when missing or impossible."""
+    try:
+        la, ln = float(lat or ""), float(lng or "")
+    except ValueError:
+        return None
+    if not (-90 <= la <= 90 and -180 <= ln <= 180) or (la, ln) == (0.0, 0.0):
+        return None
+    return round(la, 4), round(ln, 4)
 
 
 TRAVEL_MODES = ("walk", "taxi", "transit")

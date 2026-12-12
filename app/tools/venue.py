@@ -177,6 +177,25 @@ def get_venue(place_id: str) -> Venue:
     return venue
 
 
+def venue_by_id(place_id: str, session_token: str = "") -> Venue:
+    """The place the visitor picked from the suggestions: Place Details by id, no text search.
+
+    The autocomplete session token goes with it, which closes the visitor's typing session.
+    """
+    with _recent_lock:
+        cached = _recent.get(place_id)
+    if cached:
+        return cached
+    params = {"sessionToken": session_token} if session_token else None
+    resp = http.request("GET", DETAILS_URL.format(place_id=place_id), headers=_headers(DETAILS_FIELDS), params=params)
+    data = resp.json()
+    if not data.get("id"):
+        raise VenueNotFound(f"No place with id {place_id}")
+    venue = _parse_place(data)
+    _remember(venue)
+    return venue
+
+
 def download_photo(photo_name: str, max_width_px: int = 800) -> bytes:
     """Download one Place photo (kept in memory only, never written to disk)."""
     key = get_settings().google_places_api_key
