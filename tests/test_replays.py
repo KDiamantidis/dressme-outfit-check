@@ -29,30 +29,30 @@ def test_play_keeps_recorded_timing_but_caps_long_gaps():
 
 def test_list_and_play_a_recorded_check():
     listed = client.get("/api/demo/replays").json()["replays"]
-    assert any(r["id"] == "dentro-sto-bar" for r in listed)
-    ev = events_of(client.post("/api/demo/check", data={"replay": "dentro-sto-bar"}))
+    assert any(r["id"] == "work-work-men" for r in listed)
+    ev = events_of(client.post("/api/demo/check", data={"replay": "work-work-men"}))
     assert ev[0] == {"type": "start", "replay": True} and ev[-1]["type"] == "done"
     result = [e for e in ev if e["type"] == "result"][0]["data"]
-    assert result["replay"] is True and result["session_id"] == "demo:dentro-sto-bar"
+    assert result["replay"] is True and result["session_id"] == "demo:work-work-men"
     assert [e for e in ev if e["type"] == "step"]
 
 
 def test_demo_check_matches_by_venue_name():
-    ev = events_of(client.post("/api/demo/check", data={"venue": "dentro STO bar"}))
+    ev = events_of(client.post("/api/demo/check", data={"venue": "work-WORK"}))
     assert any(e["type"] == "result" for e in ev)
 
 
 def test_unknown_demo_venue_lists_the_recorded_ones():
     res = client.post("/api/demo/check", data={"venue": "Nowhere"})
-    assert res.status_code == 404 and "Dentro sto Bar" in res.json()["error"] and res.json()["code"] == "demo"
+    assert res.status_code == 404 and "Work-Work" in res.json()["error"] and res.json()["code"] == "demo"
 
 
 def test_demo_chat_recorded_question_and_other_questions():
-    q = replays.all_replays()["dentro-sto-bar"]["chat"][0]["question"]
-    ev = events_of(client.post("/api/demo/chat", json={"session_id": "demo:dentro-sto-bar", "message": q.upper()}))
+    q = replays.all_replays()["work-work-men"]["chat"][0]["question"]
+    ev = events_of(client.post("/api/demo/chat", json={"session_id": "demo:work-work-men", "message": q.upper()}))
     reply = [e for e in ev if e["type"] == "reply"][0]["data"]
     assert reply["replay"] is True and "boots" in reply["reply"].lower()
-    ev = events_of(client.post("/api/demo/chat", json={"session_id": "demo:dentro-sto-bar", "message": "And a hat?"}))
+    ev = events_of(client.post("/api/demo/chat", json={"session_id": "demo:work-work-men", "message": "And a hat?"}))
     other = [e for e in ev if e["type"] == "reply"][0]["data"]
     assert other["demo_hint"] and "recorded" in other["reply"]
 
@@ -62,7 +62,7 @@ def test_demo_makes_no_gemini_call_and_no_rate_limit(monkeypatch):
 
     monkeypatch.setattr(db, "check_and_count", lambda *a: pytest.fail("demo must not count"))
     for _ in range(3):
-        assert client.post("/api/demo/check", data={"replay": "dentro-sto-bar"}).status_code == 200
+        assert client.post("/api/demo/check", data={"replay": "work-work-men"}).status_code == 200
 
 
 def test_every_replay_file_is_valid():
@@ -72,3 +72,19 @@ def test_every_replay_file_is_valid():
         assert times == sorted(times)
         assert sum(e["event"]["type"] == "result" for e in r["events"]) == 1
         json.dumps(r)
+
+
+def test_recorded_demo_pair_and_no_wardrobe_ids_in_text():
+    import json
+    import re
+
+    all_r = replays.all_replays()
+    assert {"work-work-men", "vog-club-women", "vog-club-men", "vog-club-flatlay"} <= set(all_r)
+    score = lambda rid: [e["event"]["data"] for e in all_r[rid]["events"] if e["event"]["type"] == "result"][0]["answer"]["fit_score"]
+    assert score("work-work-men") > score("vog-club-women") + 15  # same outfit, two rooms
+    for r in all_r.values():
+        text = json.dumps([r["events"], r.get("chat", [])], ensure_ascii=False)
+        ids = re.findall(r'"wardrobe_item_id": "([^"]+)"', text)
+        for item_id in set(ids):
+            visible = re.findall(r'"(?:verdict|change|why|reply|reasons)": "[^"]*' + re.escape(item_id), text)
+            assert not visible, (r["id"], item_id)

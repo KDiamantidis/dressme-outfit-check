@@ -1,0 +1,495 @@
+{
+ "id": "work-work-men",
+ "title": "Work-Work, Trondheim",
+ "order": 10,
+ "recorded_at": "2026-12-12T11:38+00:00",
+ "note": "Recorded real run (real Google Maps, Open-Meteo and Gemini calls), with its real timing.",
+ "request": {
+  "venue": "Work-Work",
+  "city": "Trondheim",
+  "date": "2026-12-12",
+  "start": "23:00",
+  "end": "03:00",
+  "outfit_text": "black jeans, white sneakers, grey hoodie",
+  "wardrobe": "men",
+  "photo": false
+ },
+ "events": [
+  {
+   "t": 0,
+   "event": {
+    "type": "start"
+   }
+  },
+  {
+   "t": 5,
+   "event": {
+    "type": "step",
+    "tool": "find_venue",
+    "text": "Finding the venue…"
+   }
+  },
+  {
+   "t": 6,
+   "event": {
+    "type": "step",
+    "tool": "analyze_outfit",
+    "text": "Looking at your outfit…"
+   }
+  },
+  {
+   "t": 832,
+   "event": {
+    "type": "step",
+    "tool": "find_venue",
+    "text": "Found Work-Work — Munkegata 58, 7011 Trondheim, Norway",
+    "done": true,
+    "ms": 827
+   }
+  },
+  {
+   "t": 833,
+   "event": {
+    "type": "step",
+    "tool": "build_venue_style_profile",
+    "text": "Studying what people wear at Work-Work…"
+   }
+  },
+  {
+   "t": 833,
+   "event": {
+    "type": "step",
+    "tool": "get_weather_window",
+    "text": "Checking weather 23:00–03:00…"
+   }
+  },
+  {
+   "t": 835,
+   "event": {
+    "type": "step",
+    "tool": "build_venue_style_profile",
+    "text": "Using what I learned earlier: 4 of 10 venue photos show people",
+    "done": true,
+    "ms": 2
+   }
+  },
+  {
+   "t": 835,
+   "event": {
+    "type": "step",
+    "tool": "build_venue_style_profile",
+    "text": "Crowd here: casual retro arcade, relaxed, sneakers, casual shoes",
+    "done": true,
+    "ms": 2
+   }
+  },
+  {
+   "t": 1519,
+   "event": {
+    "type": "step",
+    "tool": "get_weather_window",
+    "text": "Coldest moment: -7°C, feels like -12°C at 03:00",
+    "done": true,
+    "ms": 685
+   }
+  },
+  {
+   "t": 1895,
+   "event": {
+    "type": "step",
+    "tool": "analyze_outfit",
+    "text": "Your outfit (your description): casual, sporty, everyday, comfortable, formality 1/5",
+    "done": true,
+    "ms": 1889
+   }
+  },
+  {
+   "t": 1896,
+   "event": {
+    "type": "step",
+    "tool": "search_wardrobe",
+    "text": "Searching your wardrobe for outerwear, shoes, bottom…"
+   }
+  },
+  {
+   "t": 1897,
+   "event": {
+    "type": "step",
+    "tool": "search_wardrobe",
+    "text": "Found 9 options in your wardrobe",
+    "done": true,
+    "ms": 1
+   }
+  },
+  {
+   "t": 1900,
+   "event": {
+    "type": "step",
+    "text": "Comparing your outfit with the crowd and the weather…"
+   }
+  },
+  {
+   "t": 76936,
+   "event": {
+    "type": "result",
+    "data": {
+     "session_id": "2be5d065cca0451ba86dd1743b9a8540",
+     "answer": {
+      "verdict": "Great casual fit — just add a warm coat for the cold night",
+      "fit_score": 72,
+      "reasons": [
+       "Your black jeans and grey hoodie match the relaxed arcade vibe of Work-Work very well.",
+       "The crowd dresses in easy, everyday casual clothes like jeans and sweaters.",
+       "It will feel like -12°C outside at night, so a heavy outer layer is essential for travel."
+      ],
+      "main_change": {
+       "change": "Add your navy wool overcoat before heading out into the cold.",
+       "why": "The temperature drops to -7°C (feels like -12°C), making a warm top layer crucial for travelling to and from the venue.",
+       "wardrobe_item_id": "outer-navy-wool-overcoat"
+      },
+      "alternatives": [
+       {
+        "title": "Switch to sturdy leather boots",
+        "wardrobe_item_ids": [
+         "shoes-black-work-boots"
+        ],
+        "why": "Swapping white sneakers for black leather lace-up boots keeps your feet warmer and handles icy streets much better."
+       },
+       {
+        "title": "Slightly smarter boot option",
+        "wardrobe_item_ids": [
+         "shoes-brown-chelsea-boots"
+        ],
+        "why": "Brown leather Chelsea boots instantly elevate the outfit while still fitting right into a casual bar."
+       }
+      ],
+      "weather": {
+       "summary": "-7°C, feels like -12°C at 03:00, dry",
+       "bring": "A warm winter coat, plus a hat and gloves for the walk."
+      },
+      "fit_notes": "",
+      "evidence": [
+       "4 of 10 venue photos show guests' clothing.",
+       "0 of 5 guest reviews mention a dress code or the door.",
+       "Formality: your outfit 1/5, this crowd 2/5.",
+       "Your outfit is from your description (no photo).",
+       "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+       "Lowest temperature expected is -7.0°C (feels like -11.8°C) around 03:00."
+      ],
+      "confidence": "medium"
+     },
+     "items": {
+      "shoes-brown-chelsea-boots": {
+       "id": "shoes-brown-chelsea-boots",
+       "name": "Brown leather Chelsea boots",
+       "type": "shoes",
+       "color": "dark brown",
+       "style": "leather boots, chelsea, smart casual",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-2202191.jpg",
+       "credit": "WikimediaImages / Pixabay",
+       "source_url": "https://pixabay.com/photos/brown-mens-boots-shoes-2202191/"
+      },
+      "shoes-black-work-boots": {
+       "id": "shoes-black-work-boots",
+       "name": "Black leather lace-up boots",
+       "type": "shoes",
+       "color": "black",
+       "style": "leather boots, lace-up, rugged, grip",
+       "formality": 2,
+       "warmth": 4,
+       "image": "/wardrobes/photos/px-7288665.jpg",
+       "credit": "dhila2021 / Pixabay",
+       "source_url": "https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/"
+      },
+      "outer-navy-wool-overcoat": {
+       "id": "outer-navy-wool-overcoat",
+       "name": "Navy wool overcoat",
+       "type": "outerwear",
+       "color": "navy",
+       "style": "coat, wool, knee length, winter",
+       "formality": 4,
+       "warmth": 5,
+       "image": null,
+       "credit": "",
+       "source_url": ""
+      }
+     },
+     "venue": {
+      "name": "Work-Work",
+      "address": "Munkegata 58, 7011 Trondheim, Norway",
+      "place_id": "ChIJQ10xXZsxbUYRfU9OX7DetVU",
+      "types": [
+       "bar",
+       "coworking_space",
+       "video_arcade",
+       "event_venue"
+      ],
+      "primary_type": "bar",
+      "lat": 63.43286200000001,
+      "lng": 10.3932231
+     },
+     "profile": {
+      "place_id": "ChIJQ10xXZsxbUYRfU9OX7DetVU",
+      "venue_name": "Work-Work",
+      "photos_used": 10,
+      "photos_with_people": 4,
+      "crowd": {
+       "formality": 2,
+       "tops": [
+        "t-shirts",
+        "casual shirts",
+        "sweaters"
+       ],
+       "bottoms": [
+        "jeans",
+        "casual trousers"
+       ],
+       "shoes": [
+        "sneakers",
+        "casual shoes"
+       ],
+       "outerwear": [
+        "casual jackets"
+       ],
+       "colors": [
+        "black",
+        "dark tones",
+        "neutral colors"
+       ],
+       "vibe": "casual retro arcade, relaxed",
+       "summary": "Guests wear comfortable casual everyday clothing like t-shirts, sweaters, and jeans suitable for playing arcade games and hanging out."
+      },
+      "photo_season": "unknown",
+      "dress_code_notes": [],
+      "reviews_checked": 5,
+      "reviews_mentioning_dress_code": 0,
+      "confidence": "medium",
+      "needs_baseline": false,
+      "from_cache": true
+     },
+     "baseline_used": false,
+     "weather": {
+      "available": true,
+      "message": "",
+      "timezone": "Europe/Oslo",
+      "start": "2026-12-12T23:00",
+      "end": "2026-12-13T03:00",
+      "hours": [
+       {
+        "time": "2026-12-12T23:00",
+        "temp_c": -6.7,
+        "feels_like_c": -11.0,
+        "rain_probability": 0,
+        "precipitation_mm": 0.0,
+        "wind_kmh": 6.8
+       },
+       {
+        "time": "2026-12-13T00:00",
+        "temp_c": -6.8,
+        "feels_like_c": -11.0,
+        "rain_probability": 0,
+        "precipitation_mm": 0.0,
+        "wind_kmh": 6.1
+       },
+       {
+        "time": "2026-12-13T01:00",
+        "temp_c": -6.9,
+        "feels_like_c": -11.2,
+        "rain_probability": 0,
+        "precipitation_mm": 0.0,
+        "wind_kmh": 6.5
+       },
+       {
+        "time": "2026-12-13T02:00",
+        "temp_c": -6.9,
+        "feels_like_c": -11.5,
+        "rain_probability": 0,
+        "precipitation_mm": 0.0,
+        "wind_kmh": 8.3
+       },
+       {
+        "time": "2026-12-13T03:00",
+        "temp_c": -7.0,
+        "feels_like_c": -11.8,
+        "rain_probability": 0,
+        "precipitation_mm": 0.0,
+        "wind_kmh": 9.7
+       }
+      ],
+      "min_temp_c": -7.0,
+      "min_feels_like_c": -11.8,
+      "coldest_time": "2026-12-13T03:00",
+      "max_rain_probability": 0,
+      "wettest_time": null,
+      "total_precipitation_mm": 0,
+      "max_wind_kmh": 9.7,
+      "bring": "Feels like -12°C at 03:00: bring a warm winter coat, and think about a hat and gloves."
+     },
+     "outfit": {
+      "photo_kind": "text",
+      "garments": [
+       {
+        "type": "outerwear",
+        "name": "grey hoodie",
+        "color": "grey",
+        "style": "casual, relaxed fit",
+        "formality": 1
+       },
+       {
+        "type": "bottom",
+        "name": "black jeans",
+        "color": "black",
+        "style": "casual, straight leg",
+        "formality": 2
+       },
+       {
+        "type": "shoes",
+        "name": "white sneakers",
+        "color": "white",
+        "style": "sporty, everyday",
+        "formality": 1
+       }
+      ],
+      "overall_formality": 1,
+      "colors": [
+       "grey",
+       "black",
+       "white"
+      ],
+      "vibe": "casual, sporty, everyday, comfortable",
+      "fit_notes": "",
+      "missing": []
+     },
+     "venue_mismatch": null,
+     "score_guide": {
+      "outfit_formality": 1,
+      "crowd_formality": 2,
+      "gap": "1 step LESS formal than the crowd",
+      "expected_score_range": [
+       50,
+       74
+      ]
+     },
+     "notes": [],
+     "occasion": "",
+     "adjustments": [],
+     "places_used": true,
+     "tool_calls": 5,
+     "timing": {
+      "total_ms": 76935,
+      "steps": [
+       {
+        "step": "find_venue",
+        "ms": 827
+       },
+       {
+        "step": "build_venue_style_profile",
+        "ms": 2
+       },
+       {
+        "step": "get_weather_window",
+        "ms": 685
+       },
+       {
+        "step": "analyze_outfit",
+        "ms": 1889
+       },
+       {
+        "step": "search_wardrobe",
+        "ms": 1
+       }
+      ]
+     },
+     "llm_calls": {
+      "main": 1,
+      "fast": 1,
+      "models": {
+       "gemini-3.5-flash-lite": 1,
+       "gemini-3.6-flash": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "t": 76937,
+   "event": {
+    "type": "done"
+   }
+  }
+ ],
+ "chat": [
+  {
+   "question": "What if I wear the black leather boots instead?",
+   "events": [
+    {
+     "t": 0,
+     "event": {
+      "type": "start"
+     }
+    },
+    {
+     "t": 0,
+     "event": {
+      "type": "step",
+      "text": "Thinking about your question…"
+     }
+    },
+    {
+     "t": 30757,
+     "event": {
+      "type": "reply",
+      "data": {
+       "reply": "Swapping to your black leather lace-up boots is a fantastic choice for tonight. They fit the casual, laid-back vibe at Work-Work perfectly while keeping your feet warmer and giving you better grip on icy Trondheim streets. Just don't forget your navy wool overcoat to stay warm in the sub-zero temperatures!",
+       "updated_fit_score": 74,
+       "items": {
+        "shoes-black-work-boots": {
+         "id": "shoes-black-work-boots",
+         "name": "Black leather lace-up boots",
+         "type": "shoes",
+         "color": "black",
+         "style": "leather boots, lace-up, rugged, grip",
+         "formality": 2,
+         "warmth": 4,
+         "image": "/wardrobes/photos/px-7288665.jpg",
+         "credit": "dhila2021 / Pixabay",
+         "source_url": "https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/"
+        },
+        "outer-navy-wool-overcoat": {
+         "id": "outer-navy-wool-overcoat",
+         "name": "Navy wool overcoat",
+         "type": "outerwear",
+         "color": "navy",
+         "style": "coat, wool, knee length, winter",
+         "formality": 4,
+         "warmth": 5,
+         "image": null,
+         "credit": "",
+         "source_url": ""
+        }
+       },
+       "timing": {
+        "total_ms": 30757
+       },
+       "llm_calls": {
+        "main": 1,
+        "fast": 0,
+        "models": {
+         "gemini-3.6-flash": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "t": 30758,
+     "event": {
+      "type": "done"
+     }
+    }
+   ]
+  }
+ ]
+}
