@@ -182,10 +182,13 @@ def search_wardrobe(needs: list[Need], limit: int = 3, items: list[WardrobeItem]
     return results
 
 
-def needs_for(crowd_formality: int | None, outfit: dict | None, weather: dict | None) -> list[Need]:
+def needs_for(
+    crowd_formality: int | None, outfit: dict | None, weather: dict | None, travel: dict | None = None
+) -> list[Need]:
     """The usual gaps, worked out in code (no LLM), so the wardrobe search can run during research.
 
-    - outer layer when the coldest hour is cold (warmth from the weather only, never from photos)
+    - outer layer when the coldest hour is cold (warmth from the weather only, never from photos);
+      when the trip was counted, the minutes outside decide instead (a taxi door to door needs no coat)
     - shoes at the crowd's formality (with grip/warmth on freezing nights)
     - the top or bottom that is furthest from the crowd's formality
     """
@@ -194,7 +197,12 @@ def needs_for(crowd_formality: int | None, outfit: dict | None, weather: dict | 
     garments = (outfit or {}).get("garments") or []
     needs: list[Need] = []
 
-    if feels is not None and feels < 12:
+    trip_warmth = (travel or {}).get("outer_warmth") if (travel or {}).get("available") else None
+    if trip_warmth is not None:
+        if trip_warmth >= 2:
+            needs.append(Need(slot="outerwear", target_formality=target, min_warmth=trip_warmth,
+                              reason=(travel or {}).get("line") or "time outside on the way"))
+    elif feels is not None and feels < 12:
         warmth = 5 if feels < -5 else 4 if feels < 5 else 3
         needs.append(Need(slot="outerwear", target_formality=target, min_warmth=warmth,
                           reason=f"coldest hour feels like {feels:.0f}°C"))

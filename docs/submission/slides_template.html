@@ -107,7 +107,7 @@ td.them { color: var(--muted); }
         <p class="score">{{ww.score}}<small>/ 100 venue fit</small></p>
         <p class="line"><i>{{ww.verdict}}</i></p>
         <p class="line">One change: {{ww.change}}</p>
-        <p class="line" style="color:var(--muted)">Coldest: feels like {{ww.cold}}</p>
+        <p class="line" style="color:var(--muted)">{{ww.trip}}</p>
       </div>
       <div>
         <p class="venue">VOG CLUB</p><p class="city">Thessaloniki · dressier crowd</p>
@@ -129,14 +129,14 @@ td.them { color: var(--muted); }
       <h2>Research first,<br>then <em>one</em> change.</h2>
       <ul class="list">
         <li><b>1</b>Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)</li>
-        <li><b>2</b>Weather for every hour you are out → the coldest moment</li>
+        <li><b>2</b>Weather for every hour you are out, and your minutes outside on the way there and home → the coat, or no coat</li>
         <li><b>3</b>Your outfit (photo or words) → the formality gap</li>
         <li><b>4</b>Your wardrobe (your own photos, or a sample) → the one change, plus alternatives</li>
       </ul>
     </div>
-    <div class="shot fit">{{shot:docs/screenshots/03-live-steps.png}}</div>
+    <div class="shot fit" style="width:720px;justify-self:end">{{shot:docs/screenshots/03-live-steps.png}}</div>
   </div>
-  <p class="foot"><span>Shown live, step by step</span><span>No extra AI calls for: bring tonight · share card · same outfit, two rooms</span></p>
+  <p class="foot"><span>Shown live, step by step</span><span>No extra AI calls for: the trip · bring tonight · share card · same outfit, two rooms</span></p>
 </div></section>
 
 <!-- 5 -->
@@ -145,7 +145,7 @@ td.them { color: var(--muted); }
   <div class="body">
     <h2>The score follows the <em>evidence.</em></h2>
     <div class="arch">
-      <div><b>Research · in code</b><p>Places search, venue photos → vision, hourly forecast, outfit, wardrobe search. Run in parallel.</p></div>
+      <div><b>Research · in code</b><p>Places search, venue photos → vision, hourly forecast, outfit, minutes outside on the trip, wardrobe search. Run in parallel.</p></div>
       <div><b>Reason · Gemini</b><p>One call with a strict answer schema. It may call tools for extra searches.</p></div>
       <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, ids from this check's wardrobe only.</p></div>
       <div><b>Show</b><p>Score, verdict, one change, the weather for your hours, one line on what it is based on.</p></div>

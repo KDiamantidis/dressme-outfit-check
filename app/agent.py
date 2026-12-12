@@ -31,6 +31,7 @@ from app.prompts import FINAL_NUDGE, FOLLOWUP_NUDGE, system_prompt  # noqa: F401
 from app.sessions import CheckRequest, Session, get_session, new_session  # noqa: F401 - re-exported
 from app.tools import baseline as baseline_mod
 from app.tools import outfit as outfit_mod
+from app.tools import travel as travel_mod
 from app.tools import venue as venue_mod
 from app.tools import venue_style as style_mod
 from app.tools import wardrobe as wardrobe_mod
@@ -289,6 +290,9 @@ async def _research(session: Session, emit: Emit) -> dict:
 
     out["outfit"] = await outfit_task
     _check_research(session)
+    trip = await asyncio.to_thread(_plan_trip, session, start, end, emit)
+    if trip is not None:
+        out["travel"] = trip
 
     # Search the wardrobe for the usual gaps now (no LLM), so the agent can answer in ONE call.
     facts = session.facts
@@ -296,7 +300,7 @@ async def _research(session: Session, emit: Emit) -> dict:
     guide = score_guide(facts.get("outfit"), crowd)
     if guide:
         facts["score_guide"] = out["score_guide"] = guide
-    needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"))
+    needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"), facts.get("travel"))
     out["wardrobe_options"] = await tool("search_wardrobe", {"needs": [n.model_dump(exclude_defaults=True) for n in needs]})
     return out
 
@@ -317,6 +321,57 @@ def _check_research(session: Session) -> None:
     has_crowd = bool((facts.get("profile") or {}).get("crowd") or facts.get("baseline"))
     if not has_crowd and session.quota_hits:
         raise QuotaError("fast model out of quota: no crowd style")
+
+
+def _plan_trip(session: Session, start: str, end: str, emit: Emit) -> dict | None:
+    """Minutes outside on the way there and home, in code (no AI). None when no trip was given.
+
+    The starting point is dropped from the request here, whatever happens: only the distance and
+    the minutes are kept, and the agent never sees a location.
+    """
+    req = session.request
+    origin, origin_text, mode = req.origin, req.origin_text, req.travel_mode
+    req.origin, req.origin_text = None, ""
+    if not (origin or origin_text or mode):
+        return None
+    t0 = time.perf_counter()
+    emit({"type": "step", "tool": "travel", "text": "Counting your time outside on the way…"})
+    venue = session.facts.get("venue")
+    vpoint = (venue["lat"], venue["lng"]) if venue and (venue.get("lat") or venue.get("lng")) else None
+    trip: travel_mod.Travel | None = None
+    try:
+        if origin_text and not origin:
+            if not vpoint:
+                trip = travel_mod.Travel(available=False, note="I could not place the venue on the map, so I did not count the trip.")
+            else:
+                origin = travel_mod.geocode_near(origin_text, *vpoint)
+                if origin is None:
+                    trip = travel_mod.Travel(available=False, note="I could not find that starting point, so I did not count the trip.")
+    except ExternalError as exc:
+        log.info("trip not counted: geocoder failed: %s", type(exc).__name__)
+        trip = travel_mod.Travel(available=False, note="I could not look up that starting point, so I did not count the trip.")
+    if trip is None:
+        trip = travel_mod.plan_travel(mode=mode, origin=origin, venue=vpoint, start=start, end=end,
+                                      weather=session.facts.get("weather"), queue_reviews=_queue_reviews(venue))
+    session.facts["travel"] = trip.model_dump()
+    ms = int((time.perf_counter() - t0) * 1000)
+    session.timings.append({"step": "travel", "ms": ms})
+    if trip.available:
+        emit({"type": "step", "tool": "travel", "text": trip.line, "done": True, "ms": ms})
+    elif trip.note:
+        emit({"type": "step", "tool": "travel", "text": trip.note, "done": True, "warn": True, "ms": ms})
+    return trip.for_agent()
+
+
+def _queue_reviews(venue: dict | None) -> int:
+    """Reviews that mention a queue outside (from the venue lookup already in memory)."""
+    if not venue:
+        return 0
+    try:
+        return travel_mod.queue_mentions([r.text for r in venue_mod.get_venue(venue["place_id"]).reviews])
+    except Exception as exc:  # reviews are a bonus; never block on them
+        log.info("queue check skipped: %s", type(exc).__name__)
+        return 0
 
 
 def _weather_by_city(session: Session, start: str, end: str, emit: Emit) -> dict:
@@ -497,6 +552,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         "score_guide": facts.get("score_guide"),
         "notes": session.request.notes,
         "occasion": session.request.occasion,
+        "travel": facts.get("travel"),
         "adjustments": adjustments,
         "places_used": "venue" in facts,
         "tool_calls": session.tool_calls,

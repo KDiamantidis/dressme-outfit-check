@@ -13,13 +13,13 @@ Does your outfit fit the place you are going tonight?
 
 ## 3. The agent
 Same outfit, two venues:
-- **Work-Work, Trondheim** (casual crowd): 72 — style fits, bring a warm coat: it feels like −12° at 03:00.
+- **Work-Work, Trondheim** (casual crowd): 74 — style fits, add the warm coat: ≈ 11 min outside walking home at 03:00, feels like −12°C.
 - **VOG CLUB, Thessaloniki** (dressier crowd): 38 — one change: swap the white sneakers for black leather knee-high boots.
 *Image: screenshot of the page's "Same outfit, two rooms" comparison (appears after both checks).*
 
 ## 4. How it decides
 1. Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)
-2. Weather for every hour you are out → the coldest moment
+2. Weather for every hour you are out, and your minutes outside on the way there and home → the coat, or no coat
 3. Your outfit (photo or words) → the formality gap
 4. Your wardrobe (your own clothes added by photo, or a sample) → the ONE change, plus alternatives
 Shown live, step by step. The result shows only what helps you decide: score, verdict, the one change, alternatives, the weather with a bring-tonight checklist, and one "Based on …" line with a Why? toggle.
@@ -27,7 +27,7 @@ Shown live, step by step. The result shows only what helps you decide: score, ve
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence; only pieces from this check's wardrobe
-- 8-scenario evaluation + 554 tests; recorded demo replay with no AI calls
+- 8-scenario evaluation + 575 tests; recorded demo replay with no AI calls
 - Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*
 

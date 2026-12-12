@@ -26,7 +26,8 @@ let running = false;
 // One-click demos: the same outfit at two very different venues.
 const DEMOS = {
   "work-work": { venue: "Work-Work", city: "Trondheim", wardrobe: "men",
-    outfit_text: "black jeans, white sneakers, grey hoodie", start: "23:00", end: "03:00" },
+    outfit_text: "black jeans, white sneakers, grey hoodie", start: "23:00", end: "03:00",
+    travel_mode: "walk", origin_text: "Bakklandet" },
   "vog-club": { venue: "VOG CLUB Thessaloniki", city: "Thessaloniki", wardrobe: "women",
     outfit_text: "black jeans, white sneakers, grey hoodie", start: "23:00", end: "03:00" },
 };
@@ -145,6 +146,10 @@ function setDemoMode(on) {
     occ.querySelectorAll("input").forEach((i) => { i.disabled = on; });
     occ.classList.toggle("is-off", on);
   }
+  // The same for the trip: a recorded run shows the trip it was recorded with.
+  const trip = $("#trip");
+  trip.querySelectorAll("input, button").forEach((i) => { i.disabled = on; });
+  trip.classList.toggle("is-off", on);
 }
 
 async function loadReplays() {
@@ -199,6 +204,9 @@ function fillForm(d) {
   clearPhoto();
   const occ = form.querySelector(`input[name="occasion"][value="${d.occasion || ""}"]`);
   if (occ) occ.checked = true;
+  clearLocation();
+  form.elements.origin_text.value = d.origin_text || "";
+  setTravelMode(d.travel_mode || "");
   if (document.querySelector(`input[name="sample"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
   else if (!d.wardrobe) setWardrobe("men");
   hideFormError();
@@ -478,28 +486,42 @@ function saveStats(data) {
   try { localStorage.setItem("dressme-last-stats", JSON.stringify(stats)); } catch { /* private mode */ }
 }
 
-function bringList(w) {
+// When the trip was counted, the coat follows the minutes outside (a taxi door to door needs none).
+const TRIP_COAT = { 2: "A light layer", 3: "A jacket or warm layer", 4: "A warm coat", 5: "A warm winter coat" };
+
+function tripLegs(t) { return [t.home, t.there].filter((x) => isObj(x) && Number.isFinite(x.minutes)); }
+
+function bringList(w, travel) {
   if (!w || !w.available || !(w.hours || []).length) return [];
   const hours = w.hours;
   const first = (test) => { const h = hours.find((x) => typeof x.feels_like_c === "number" && test(x)); return h ? `from ${hhmm(h.time)}` : ""; };
   const items = [];
   const m = w.min_feels_like_c;
-  if (typeof m === "number") {
+  const trip = travel && Number.isInteger(travel.outer_warmth) ? travel : null;
+  const legs = trip ? tripLegs(trip) : [];
+  if (trip) {
+    const worst = legs.slice().sort((x, y) => (y.outer_warmth || 0) - (x.outer_warmth || 0) || y.minutes - x.minutes)[0];
+    const when = worst && typeof worst.feels_like_c === "number"
+      ? `${worst.minutes} min outside at ${worst.at}, feels like ${Math.round(worst.feels_like_c)}°` : "";
+    if (TRIP_COAT[trip.outer_warmth]) items.push({ what: TRIP_COAT[trip.outer_warmth], when });
+    if (trip.outer_warmth === 5) items.push({ what: "Hat and gloves", when: "for the time outside" });
+  } else if (typeof m === "number") {
     if (m < -5) {
       items.push({ what: "A warm winter coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
       items.push({ what: "Hat and gloves", when: first((h) => h.feels_like_c < -5) });
     } else if (m < 5) items.push({ what: "A warm coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
     else if (m < 12) items.push({ what: "A jacket or warm layer", when: first((h) => h.feels_like_c < 12) });
   }
-  const rainy = (w.max_rain_probability || 0) >= 50 || (w.total_precipitation_mm || 0) >= 1;
+  const brief = legs.length && legs.every((x) => x.minutes <= 5); // a few minutes outside: no umbrella or windproof list
+  const rainy = !brief && ((w.max_rain_probability || 0) >= 50 || (w.total_precipitation_mm || 0) >= 1);
   if (rainy) items.push({ what: "An umbrella or a water-resistant jacket", when: w.wettest_time && (w.max_rain_probability || 0) >= 50 ? `rain most likely at ${hhmm(w.wettest_time)} (${w.max_rain_probability}%)` : `about ${w.total_precipitation_mm} mm expected` });
   if (rainy && typeof m === "number" && m < 3) items.push({ what: "Shoes with grip", when: "wet and near freezing" });
-  if ((w.max_wind_kmh || 0) >= 30) items.push({ what: "A windproof outer layer", when: `wind up to ${Math.round(w.max_wind_kmh)} km/h` });
+  if (!brief && (w.max_wind_kmh || 0) >= 30) items.push({ what: "A windproof outer layer", when: `wind up to ${Math.round(w.max_wind_kmh)} km/h` });
   return items;
 }
 
-function bringBlock(w, fallback) {
-  const items = bringList(w);
+function bringBlock(w, fallback, travel) {
+  const items = bringList(w, travel);
   if (!items.length) return fallback ? el("p", { class: "bring" }, el("strong", { text: "Bring: " }), fallback) : null;
   return el("div", { class: "bring-list" },
     el("p", { class: "bring-kicker", text: "Bring tonight" }),
@@ -606,7 +628,7 @@ async function drawShareCard(data, items) {
     ctx.fillStyle = "#141210"; ctx.fillRect(M, wy - 44, W - 2 * M, 1);
     ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#4d4841"; ctx.fillText("TONIGHT", M, wy - 6);
     ctx.fillStyle = "#141210";
-    const bring = bringList(wx).map((b) => b.what.replace(/^An? /, "").toLowerCase()).slice(0, 2).join(", ");
+    const bring = bringList(wx, data.travel).map((b) => b.what.replace(/^An? /, "").toLowerCase()).slice(0, 2).join(", ");
     ctx.font = `italic 600 34px ${serif}`;
     wrapText(ctx, `Feels like ${Math.round(wx.min_feels_like_c)}° at ${hhmm(wx.coldest_time)}${bring ? ` · bring ${bring}` : ""}`, M, wy + 38, W - 2 * M, 40, 1);
     }
@@ -692,6 +714,7 @@ function renderResult(data) {
     profile: isObj(data.profile) ? { ...data.profile, dress_code_notes: strs(data.profile.dress_code_notes) } : {},
     outfit: isObj(data.outfit) ? data.outfit : {},
     weather: wIn ? { ...wIn, hours: (Array.isArray(wIn.hours) ? wIn.hours : []).filter((h) => isObj(h) && str(h.time)) } : null,
+    travel: isObj(data.travel) && data.travel.available && str(data.travel.line) ? data.travel : null,
     score_guide: isObj(data.score_guide) && [data.score_guide.outfit_formality, data.score_guide.crowd_formality]
       .every((n) => Number.isInteger(n) && n >= 1 && n <= 5) ? data.score_guide : null,
   };
@@ -763,7 +786,8 @@ function renderResult(data) {
   const weather = el("section", { class: "block weather-block" },
     el("h3", { class: "block-title", text: "Tonight's weather" }),
     hours || (a.weather.summary ? el("p", { class: "weather-summary", text: a.weather.summary }) : null),
-    bringBlock(w, a.weather.bring),
+    data.travel ? el("p", { class: "trip-line", text: data.travel.line }) : null,
+    bringBlock(w, a.weather.bring, data.travel),
   );
 
   resultEl.replaceChildren(...[head, main, alts, weather, basedOn(data), shareRow(data, items)].filter(Boolean));
@@ -1116,6 +1140,52 @@ drop.addEventListener("drop", (e) => {
   photoInput.files = dt.files;
   showPhoto(file);
 });
+
+// ---------- getting there (optional) ----------
+// The location is rounded here to a ~200 m grid before it leaves the browser, and is never saved.
+const originText = $("#origin-text");
+const originStatus = $("#origin-status");
+let lastMode = "";
+
+function roundPoint(lat, lng) {
+  const stepLat = 200 / 111320;
+  const snappedLat = Math.round(lat / stepLat) * stepLat;
+  const stepLng = stepLat / Math.max(0.2, Math.cos((snappedLat * Math.PI) / 180));
+  return [snappedLat.toFixed(5), (Math.round(lng / stepLng) * stepLng).toFixed(5)];
+}
+
+function clearLocation() {
+  form.elements.origin_lat.value = "";
+  form.elements.origin_lng.value = "";
+  originStatus.hidden = true;
+  originStatus.replaceChildren();
+}
+
+function setTravelMode(value) {
+  form.querySelectorAll('input[name="travel_mode"]').forEach((r) => { r.checked = r.value === value; });
+  lastMode = value;
+}
+
+$("#use-location").addEventListener("click", () => {
+  const say = (...parts) => { originStatus.replaceChildren(...parts); originStatus.hidden = false; };
+  if (!navigator.geolocation) { say("This browser cannot share your location. Type an area instead."); return; }
+  say("Asking for your location…");
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const [lat, lng] = roundPoint(pos.coords.latitude, pos.coords.longitude);
+    form.elements.origin_lat.value = lat;
+    form.elements.origin_lng.value = lng;
+    originText.value = "";
+    const clear = el("button", { type: "button", class: "link-button", text: "Clear" });
+    clear.addEventListener("click", clearLocation);
+    say("Using your location, rounded to about 200 m. It is not saved.", clear);
+  }, () => say("Location not shared. You can type an area instead."),
+  { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+});
+originText.addEventListener("input", () => { if (form.elements.origin_lat.value) clearLocation(); });
+// A second tap on the chosen way clears it (the trip is optional).
+form.querySelectorAll('input[name="travel_mode"]').forEach((r) => r.addEventListener("click", () => {
+  if (r.value === lastMode) { r.checked = false; lastMode = ""; } else lastMode = r.value;
+}));
 
 // ---------- demo buttons ----------
 document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () => {

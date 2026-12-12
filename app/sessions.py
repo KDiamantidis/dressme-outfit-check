@@ -36,6 +36,11 @@ class CheckRequest:
     wardrobe_items: list[WardrobeItem] | None = None
     notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
     occasion: str = ""  # optional key from validation.OCCASIONS
+    # Optional trip: how they get there, and from where. The starting point is rounded to ~200 m,
+    # used once to measure the distance, then dropped with the photo (never stored, logged or sent to the AI).
+    travel_mode: str = ""  # "walk", "taxi", "transit" or ""
+    origin: tuple[float, float] | None = None
+    origin_text: str = ""
 
 
 @dataclass

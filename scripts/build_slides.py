@@ -54,6 +54,8 @@ def numbers(ww: dict | None, vog: dict | None) -> dict[str, str]:
         out[f"{key}.change"] = (a.get("main_change") or {}).get("change") or TODO
         out[f"{key}.cold"] = (f"{round(w['min_feels_like_c'])}°C at {w['coldest_time'][11:16]}"
                               if w.get("available") and w.get("min_feels_like_c") is not None else TODO)
+        t = (res or {}).get("travel") or {}
+        out[f"{key}.trip"] = t["line"] if t.get("available") and t.get("line") else f"Coldest: feels like {out[f'{key}.cold']}"
         out[f"{key}.evidence"] = (f"{p.get('photos_with_people', 0)} of {p['photos_used']} venue photos show guests"
                                   if p.get("photos_used") else TODO)
     times = [r["timing"]["total_ms"] / 1000 for r in (ww, vog) if r and (r.get("timing") or {}).get("total_ms")]
@@ -98,7 +100,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--live-url", default="[live URL]")
     ap.add_argument("--repo-url", default="[GitHub URL]")
-    ap.add_argument("--ww", default="work-work-men")
+    ap.add_argument("--ww", default="work-work-walk")
     ap.add_argument("--vog", default="vog-club-women")
     ap.add_argument("--seconds", help="override the check time shown (e.g. '5 s' from a normal-load run)")
     ap.add_argument("--pdf", action="store_true", help="only combine docs/submission/slides/*.png into slides.pdf")

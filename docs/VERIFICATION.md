@@ -187,3 +187,12 @@ docker build -t dressme . && docker run --rm -p 8000:8000 -e TZ=UTC dressme   # 
 | Every screen, phone 390 and desktop 1280 | Playwright: start, research steps, result (Why? open), compare, chat, share card, sample and My wardrobe (upload, camera input, rename, retype, remove, reload), About, the limit / quota / error / no-recording notices, empty-form error | 0 page errors, no sideways scroll, Cormorant Garamond loaded on `/`, `/about`, `/?demo=1` |
 | My wardrobe with the real fast model | 3 real photos through `POST /api/wardrobe/item`, hard budget of 3 fast and 0 main calls | 3 / 3 right (`evals/results/own_wardrobe_real.md`); nothing written to disk |
 | Accessibility (axe) | not run again after these changes | the earlier "0 violations" applies to the previous page only |
+
+## After "Getting there" (Sat 12 Dec, evening)
+
+| Check | How | Result |
+|---|---|---|
+| Automated tests | `pytest -q` (Gemini mocked; 21 new in `tests/test_travel.py`: very close venue, long walk, taxi, public transport at night, no trip given, start in another city, queue in reviews, no forecast, rounding, no location in the brief or the logs, API form fields) | **575 pass** |
+| One real check with a trip | `record_replay.py "Work-Work" Trondheim --travel walk --from Bakklandet`: 1 Places search (crowd profile cached), 1 fast + 1 main call, + 1 main call for the follow-up | "≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat"; the model's one change was the coat "for the cold walk". The recording holds no starting point |
+| Form and result, phone 390 and desktop 1280 | Playwright: Getting there section, *Use my location* with a mocked position, second tap clears the chosen way, the trip line and Bring tonight on the result | 0 page errors, no sideways scroll; the browser sent 63.42796 for 63.428234 (rounded), nothing in localStorage |
+| Accessibility (axe) | not run again | — |

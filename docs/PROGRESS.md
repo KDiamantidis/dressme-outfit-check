@@ -192,3 +192,13 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 - New screenshots (`node scripts/screenshots.mjs`, no AI calls): `10-based-on`, `12-about`, `17-my-wardrobe` added; `10-why-this-score`, `12-under-the-hood` removed.
 - Slides, cover and PDF rendered again (`scripts/render_docs.mjs`); slide 5 now shows "10 own pieces a day" instead of the axe count (axe was not re-run), and "5 s per check" from the quiet-load run.
 - README, `description.md`, `slides.md` and `video_script.md` match the app: result card contents, "Based on" line, Demo badge, one footer credit line, `/about`, My wardrobe.
+
+### Getting there (Sat 12 Dec, evening)
+- Form: optional "Getting there": *Where are you coming from?* (*Use my location* via browser geolocation, or an area name geocoded with Open-Meteo's free geocoder, nearest match to the venue) and *How are you getting there?* (Walk / Taxi or car / Public transport; tap again to clear). Greyed out in demo replay, like the occasion.
+- `app/tools/travel.py`, all in code: haversine distance; walk = distance at 5 km/h × 1.3; taxi = 2 min; public transport = 7 min to/from the stop + 5 min wait (10 at night), or walking if quicker; ≈ 15 min queue on arrival when reviews mention a queue or a line outside. The way there at the start time, home at the end time, each with that hour's feels-like.
+- Coat rule: ≤ 5 min outside → no coat even when cold; ≤ 15 min → one step lighter; longer → full coat for the temperature. The wardrobe's coat search follows it; the agent gets minutes and temperatures (never a location) in the same single call, with prompt rules (warn about the way home, no coat for a taxi door to door). No extra Gemini call.
+- Result: one line in the weather block ("≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."), and Bring tonight follows the trip.
+- No trip: unchanged. No way chosen: walking up to 2 km. Start > 50 km away: not counted, and the step says so.
+- Privacy: rounded to a ~200 m grid in the browser and on the server, dropped from the check after the distance, never stored, logged, sent to the AI or kept in localStorage.
+- New recording `work-work-walk` (real run, walking from Bakklandet) is now the Work-Work demo; the Try button fills the trip. Screenshots retaken (new: `18-getting-there`, `19-mobile-trip`), slides/cover/PDF re-rendered (slide 3 shows the trip line, slide 4 screenshot resized). README, description, slides and video script updated.
+- Budget used: 1 Places search, 1 fast + 2 main Gemini calls. A temporary server on :8001 was used for the screenshots and stopped; the server already running on :8000 was not touched (it still runs the old code until restarted).

@@ -66,13 +66,17 @@ def main() -> None:
     ap.add_argument("--photo", help="Outfit photo (worn or flat lay)")
     ap.add_argument("--wardrobe", default="men", choices=["men", "women"])
     ap.add_argument("--ask", action="append", default=[], help="Follow-up question (repeatable)")
+    ap.add_argument("--travel", default="", choices=["", "walk", "taxi", "transit"], help="How they get there")
+    ap.add_argument("--from", dest="origin_text", default="",
+                    help="Starting area by name (geocoded with Open-Meteo). Never pass a real home address")
     args = ap.parse_args()
 
     form = validate_check(args.venue, args.city, args.date, args.start, args.end, args.text)
     img = to_jpeg(Path(args.photo).read_bytes()) if args.photo else None
     session = agent.new_session(agent.CheckRequest(
         form.venue, form.city, form.date, form.start, form.end, form.outfit_text, img,
-        wardrobe=args.wardrobe, notes=list(form.notes)))
+        wardrobe=args.wardrobe, notes=list(form.notes),
+        travel_mode=args.travel, origin_text=args.origin_text))
 
     events, emit = recorder()
     payload = agent.run_check(session, emit)
@@ -97,7 +101,9 @@ def main() -> None:
         "recorded_at": oslo_now().isoformat(timespec="minutes"),
         "note": "Recorded real run (real Google Maps, Open-Meteo and Gemini calls), with its real timing.",
         "request": {"venue": form.venue, "city": form.city, "date": form.date, "start": form.start, "end": form.end,
-                    "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(img)},
+                    "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(img),
+                    **({"travel_mode": args.travel} if args.travel else {}),
+                    **({"origin_text": args.origin_text} if args.origin_text else {})},
         "events": events, "chat": chats,
     }, indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"\nsaved {out_path}  ({payload['timing']['total_ms'] / 1000:.1f}s, calls {payload['llm_calls']})")

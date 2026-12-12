@@ -8,8 +8,8 @@ Not "rate my outfit". dressme tells you if your outfit fits **this venue tonight
 
 ## Short description (for the form, under 255 characters)
 
-An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather and
-your wardrobe (add your clothes by photo), then tells you if your outfit fits that place tonight, with one change.
+An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather, your
+trip there and your wardrobe, then tells you if your outfit fits that place tonight, with one change.
 
 ## Long description
 
@@ -27,7 +27,9 @@ The agent then does the research a well-dressed local friend would do, live on t
    count. It works out how that crowd dresses (formality 1–5, shoes, colours, fit) and reads reviews for
    dress-code or door mentions.
 2. **Checks the weather for every hour** you are out (Open-Meteo) and plans for the coldest one, usually
-   the walk home.
+   the walk home. If you say where you are coming from and how (walk, taxi or car, public transport), it
+   counts your **minutes outside** on the way there and home, in code: a taxi door to door needs no coat even
+   at −10 °C; 20 minutes walking home at 03:00 does.
 3. **Reads your outfit** from the photo (worn or laid flat) or your words.
 4. **Searches your wardrobe** and picks the **one change** with the biggest effect, plus alternatives,
    all from clothes you own, with photos.
@@ -44,6 +46,9 @@ Also on the page:
   and their photos stay in your browser; nothing is stored on the server.
 - **Share card:** save the result as a clean image (venue, score, verdict, the one change, the coldest hour). It
   never contains a photo of you.
+- **Getting there (optional):** *Use my location* or an area name, and how you travel. One line on the result:
+  *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A queue in the reviews adds time.
+  No extra AI call; your location is rounded to about 200 m, used once and never stored or sent to the AI.
 - **Occasion (optional):** date, birthday, after work, club night or dinner shapes the advice (not the score).
 - **Same outfit, two rooms:** two checks side by side. It can also be installed on a phone like an app.
 - **How it works** (a separate page): the research steps and the numbers of your last check (time, photos and
@@ -71,7 +76,7 @@ in any of them:
   *"Based on what people usually wear at places like …"*.
 - **One change, really one.** Guardrails split "wear the coat and swap the shoes", keep alternatives
   different from the main change, and accept only pieces from the wardrobe of that check.
-- **Tested.** 554 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Tested.** 575 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
@@ -107,7 +112,8 @@ Daily caps per visitor and in total keep the cost bounded.
 
 The agent is instructed to look only at clothing, never to judge faces, bodies, age or gender. Google photos and reviews are
 never stored, only our own short text profile. Your outfit photo stays in memory during the research step and is
-then dropped. Photos of your own clothes are read once and kept only in your browser.
+then dropped. Photos of your own clothes are read once and kept only in your browser. Your starting point is rounded to
+about 200 m, used once for the distance, then dropped.
 
 ### Links
 

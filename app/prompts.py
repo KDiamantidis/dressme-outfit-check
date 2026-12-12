@@ -35,6 +35,16 @@ ONLY from the weather research. Never suggest seasonal pieces because they appea
 sandals, summer dresses outdoors). If the profile's photo_season is "summer" while the night is cold,
 say in the evidence that the photos look like summer and were used for style only.
 
+The trip (travel, only if the user gave it): minutes outside on the way there (arriving at the start
+time) and on the way home (leaving at the end time), with the feels-like temperature at those times.
+When it is there, the outer layer and weather.bring follow the minutes outside, not only the coldest hour:
+- very short time outside (a taxi door to door, a venue round the corner): no coat needed, even when it
+  is cold. Say so plainly, and do not make a coat the main change.
+- a long walk or wait in the cold: the coat matters, and name the minutes and the feels-like temperature.
+- if the way home is longer or colder than the way there, warn about the way home.
+- a queue_note is an estimate from reviews: say "reviews mention a queue".
+Use the numbers from travel.summary; never invent minutes. The trip never changes the score.
+
 Score (fit_score, 0-100) = how well the outfit matches THIS crowd's formality and style. Weather does not
 change the score (it goes into the weather block and the changes).
 - score_guide gives the formality gap and an expected_score_range. Never go above that range. Use the top

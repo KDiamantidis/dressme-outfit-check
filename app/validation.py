@@ -32,6 +32,30 @@ def clean_occasion(value: str | None) -> str:
     return v if v in OCCASIONS else ""
 
 
+TRAVEL_MODES = ("walk", "taxi", "transit")
+MAX_ORIGIN_CHARS = 80
+
+
+def clean_trip(mode: str | None, lat: str | None, lng: str | None, text: str | None) -> tuple[str, tuple[float, float] | None, str]:
+    """Optional trip fields -> (mode, rounded origin or None, origin text). Odd values are ignored, never an error.
+
+    Shared location wins over typed text. The point is snapped to a ~200 m grid here, before anything uses it.
+    """
+    from app.tools.travel import round_point  # local import: validation stays light
+
+    m = (mode or "").strip().lower()
+    m = m if m in TRAVEL_MODES else ""
+    origin = None
+    try:
+        la, ln = float(lat or ""), float(lng or "")
+        if -90 <= la <= 90 and -180 <= ln <= 180 and (la, ln) != (0.0, 0.0):
+            origin = round_point(la, ln)
+    except ValueError:
+        pass
+    words = "" if origin else clean_text(text, MAX_ORIGIN_CHARS)
+    return m, origin, words
+
+
 class InputError(ValueError):
     """Bad form input. The message is shown to the user as is."""
 

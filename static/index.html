@@ -100,6 +100,28 @@
             </div>
           </fieldset>
 
+          <fieldset class="trip" id="trip">
+            <legend>Getting there <span class="optional">(optional)</span></legend>
+            <div class="trip-from">
+              <label class="field">
+                <span class="field-label">Where are you coming from?</span>
+                <input name="origin_text" id="origin-text" maxlength="80" autocomplete="off"
+                       placeholder="An area, e.g. Grünerløkka">
+              </label>
+              <button type="button" id="use-location" class="link-button">Use my location</button>
+            </div>
+            <p id="origin-status" class="trip-status" role="status" hidden></p>
+            <input type="hidden" name="origin_lat"><input type="hidden" name="origin_lng">
+            <div class="occasion trip-mode" role="radiogroup" aria-labelledby="mode-label">
+              <span class="field-label" id="mode-label">How are you getting there?</span>
+              <div class="occasion-chips">
+                <label><input type="radio" name="travel_mode" value="walk"><span>Walk</span></label>
+                <label><input type="radio" name="travel_mode" value="taxi"><span>Taxi or car</span></label>
+                <label><input type="radio" name="travel_mode" value="transit"><span>Public transport</span></label>
+              </div>
+            </div>
+          </fieldset>
+
           <fieldset>
             <legend>What you plan to wear</legend>
             <div class="outfit-input">

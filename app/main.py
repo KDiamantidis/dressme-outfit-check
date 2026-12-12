@@ -27,7 +27,7 @@ from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
 from app.tools import garment
 from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items
-from app.validation import MAX_CHAT_CHARS, InputError, clean_occasion, clean_text, validate_check
+from app.validation import MAX_CHAT_CHARS, InputError, clean_occasion, clean_text, clean_trip, validate_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 # httpx logs every URL at INFO; Place Photo URLs carry the API key, so keep it quiet.
@@ -250,9 +250,17 @@ async def check(
     sample: str = Form(DEFAULT_WARDROBE),
     my_items: str = Form("", max_length=40_000),
     occasion: str = Form(""),
+    travel_mode: str = Form("", max_length=20),
+    origin_lat: str = Form("", max_length=32),
+    origin_lng: str = Form("", max_length=32),
+    origin_text: str = Form("", max_length=200),
     photo: UploadFile | None = File(None),
 ):
-    """Start an outfit check; streams research steps and the result (SSE)."""
+    """Start an outfit check; streams research steps and the result (SSE).
+
+    The optional starting point (origin_*) is rounded to ~200 m, used once for the distance and dropped;
+    it is never stored or logged.
+    """
     try:
         form = validate_check(venue, city, date, start, end, outfit_text)
     except InputError as exc:
@@ -290,6 +298,7 @@ async def check(
         )
 
     notes = list(form.notes)
+    mode, origin, origin_words = clean_trip(travel_mode, origin_lat, origin_lng, origin_text)
     items = None
     if wardrobe == "mine":
         items = own_items(my_items) or None
@@ -305,6 +314,7 @@ async def check(
             wardrobe=wardrobe, wardrobe_items=items,
             notes=notes,
             occasion=clean_occasion(occasion),
+            travel_mode=mode, origin=origin, origin_text=origin_words,
         )
     )
     return StreamingResponse(

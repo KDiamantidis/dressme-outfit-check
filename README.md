@@ -4,7 +4,7 @@
 
 A venue-aware AI stylist agent. Tell it where you are going, when, and what you plan to wear.
 It studies what guests really wear at that place (from its Google Maps photos and reviews), the weather
-for every hour you are out, and your wardrobe (your own clothes from photos, or a sample one). Then it gives you **one** clear change.
+for every hour you are out, how long you will be outside on the way there and home, and your wardrobe (your own clothes from photos, or a sample one). Then it gives you **one** clear change.
 
 Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 
@@ -17,12 +17,13 @@ You give:
 - **When:** date, start time and end time (for example Saturday 23:00–03:00)
 - **Your outfit:** a photo (you wearing it, or the clothes laid out flat) or a short text
 - **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (men / women)
+- **Getting there (optional):** where you are coming from (*Use my location*, or an area name) and how: walk, taxi or car, public transport
 
 The agent researches live on the page and answers with one short result card, only what helps you decide:
 
 1. **Venue fit:** a score from 0 to 100 and a one-line verdict. The score measures how well your outfit matches what people actually wear at *this* venue.
 2. **The one change,** with the photo of the piece from your wardrobe, plus up to 3 alternatives.
-3. **Tonight's weather:** feels-like temperature for every hour you are out (the coldest hour is marked, rain chance per hour) and a **Bring tonight** checklist ("A warm winter coat — feels like −12° at 03:00").
+3. **Tonight's weather:** feels-like temperature for every hour you are out (the coldest hour is marked, rain chance per hour) and a **Bring tonight** checklist ("A warm winter coat — feels like −12° at 03:00"). With a trip, one line for the time outside: *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A taxi door to door, or a venue round the corner, needs no coat, even on a cold night.
 4. **What it is based on,** in one line: *"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast."* A **Why?** toggle opens at most 3 plain reasons (a door note from the reviews first, if there is one).
 
 Then you can ask follow-up questions in the same chat: *"What if I wear the black boots?"*
@@ -47,6 +48,10 @@ The page keeps credits to one footer line: *Venue info: Google Maps · Weather: 
 |---|---|---|
 | ![compare](docs/screenshots/14-compare.png) | ![mine](docs/screenshots/17-my-wardrobe.png) | ![share](docs/screenshots/15-share-card.png) |
 
+| Getting there (form) | The walk home (phone) |
+|---|---|
+| ![trip](docs/screenshots/18-getting-there.png) | ![walk home](docs/screenshots/19-mobile-trip.png) |
+
 Screenshots of checks come from the recorded real runs (12 Dec 2026), played back with no AI calls. The "My wardrobe"
 screenshot uses the descriptions from a real run on three photos ([evals/results/own_wardrobe_real.md](evals/results/own_wardrobe_real.md)).
 
@@ -55,9 +60,37 @@ More in [docs/screenshots](docs/screenshots) (phone width, the "Based on" line w
 ## Try it without a key: demo replay
 
 Open the page with **`?demo=1`** (or click *Watch a recorded run* when the AI limit is reached).
-It plays back **recorded real runs** (`data/replays/*.json`) with their recorded step timing (long model waits are shortened to a few seconds), and makes
+It plays back **recorded real runs** (`data/replays/*.json`; the Work-Work one walks from Bakklandet, 0.7 km away) with their recorded step timing (long model waits are shortened to a few seconds), and makes
 **no** Gemini or Google calls. A small **Demo** badge next to the score says so.
-Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-men --text "black jeans, white sneakers, grey hoodie" --ask "What if I wear the boots?"`.
+Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-walk --title "Work-Work, Trondheim" --text "black jeans, white sneakers, grey hoodie" --travel walk --from Bakklandet --ask "What if I wear the boots?"` (`--from` takes an area name, never a home address).
+
+## Getting there (optional)
+
+A taxi door to door at −10 °C needs no coat; a 20-minute walk home at 03:00 does. So the form has two optional questions:
+
+- **Where are you coming from?** *Use my location* (the browser asks for permission) or an area name, looked up with Open-Meteo's free geocoder (the match nearest the venue wins).
+- **How are you getting there?** Walk / Taxi or car / Public transport. Tap a chosen one again to clear it.
+
+All in code (`app/tools/travel.py`), **no extra Gemini call and no paid API**:
+
+| | Minutes outside, each way |
+|---|---|
+| Walk | straight-line distance (haversine) at 5 km/h × 1.3 for the streets |
+| Taxi or car | 2 (door to car, car to door) |
+| Public transport | 7 walking to and from the stop + the wait (5 min, 10 min from 22:00 to 06:00); walking if that is quicker |
+| Queue | if the venue's reviews mention a queue or a line outside: ≈ 15 min more on arrival, and the line says so |
+
+The way there is counted at the start time, the way home at the end time, each with the feels-like temperature of that hour.
+That decides the coat: 5 minutes or less outside needs none, even when it is cold; up to 15 minutes needs one step lighter;
+longer needs the full coat for the temperature. The coat search in the wardrobe follows it, and the agent gets the minutes and
+temperatures (never a location) in the same single reasoning call. If the way home is the hard part, it says so.
+
+- Nothing given: nothing changes (the coat follows the coldest hour, as before).
+- No way chosen: walking is assumed up to 2 km; further away, the research steps ask you to pick one.
+- A starting point more than 50 km away (another city): the trip is not counted, and the research steps say so.
+- **Privacy:** the browser rounds the location to a ~200 m grid before sending it, and the server rounds again. It is used once
+  for the distance, then dropped from the check: never stored, never logged, never sent to the AI, never kept in your browser.
+  An area name you type goes only to the Open-Meteo geocoder.
 
 ## Wardrobes: your own, or a sample
 
@@ -143,6 +176,7 @@ flowchart LR
     R --> T2[build_venue_style_profile]
     R --> T3[get_weather_window] --> OM[(Open-Meteo)]
     R --> T6[baseline_style<br/>only if few guests in photos]
+    R --> T7[plan_travel<br/>in code, optional] --> GEO[(Open-Meteo geocoder)]
     T2 --> PH[(Place Photos)]
     T2 & T4 & T6 --> GF[GEMINI_MODEL_FAST<br/>vision / perception<br/>structured JSON]
     T2 <--> DB[(SQLite<br/>profile cache 7 days,<br/>rate limits, request log)]
@@ -155,7 +189,8 @@ How one check works:
 1. The browser sends the form to `POST /api/check`. The server checks the photo (max 8 MB, images only), shrinks it, and checks the daily limit per IP.
 2. **Research, in parallel, in code** (asyncio). `find_venue` and `analyze_outfit` start together. As soon as the venue is known, `build_venue_style_profile` and `get_weather_window` run together. `baseline_style` runs only when the venue photos show fewer than 3 guests (or the venue is not found; then the weather uses the city's coordinates). Perception uses the **fast model** (`GEMINI_MODEL_FAST`).
 3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
-   When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, shoes and the top or bottom at the crowd's formality).
+   If a trip was given, the **minutes outside** on the way there and home are worked out in code, with the feels-like temperature at those times (see *Getting there*).
+   When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, or, with a trip, if the time outside needs one; shoes and the top or bottom at the crowd's formality).
 4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so the model decides: answer now, or search for something else first. Normal case: **1 call**. Hard cap: 3 calls; the last one must answer.
 5. **Guardrails in code** (`app/answer.py`) check the answer against the facts: exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the one change's photo must be the piece its text names (else no photo), wardrobe ids never appear in the text, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows one "Based on …" line built from the same facts; `/about` shows the total time and how many Gemini calls were used.
 6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
@@ -180,6 +215,7 @@ How one check works:
 | `get_weather_window(lat, lng, start, end)` | Hourly weather in your time window: coldest "feels like" moment, rain chance, wind, and a "what to bring" hint. Clear message if the date is more than 16 days ahead. | Open-Meteo (free, no key) |
 | `analyze_outfit(photo or text)` | Lists your garments (type, color, style, formality 1–5). Detects if the photo is **worn** (then it also comments on fit and proportions) or a **flat lay** (then it says fit cannot be judged). | Gemini vision |
 | `search_wardrobe(needs)` | Finds items in your wardrobe that fix the gaps ("darker, more formal shoes", "warm outer layer"). Simple, explainable scoring. | Your pieces (sent from your browser with the check) or `data/wardrobes/men`, `women` |
+| `plan_travel(mode, origin, venue, start, end)` | Optional. Minutes outside on the way there and home, the feels-like temperature then, and the coat that needs (none for a few minutes). A queue in the reviews adds time. Plain code, not offered to the model. | Open-Meteo geocoder (only for a typed area) |
 | `baseline_style(city, venue_type)` | Fallback when fewer than 3 venue photos show guests: typical style for this venue type in this city. Always **low confidence**. Cached. | Gemini |
 
 Every tool is a plain Python function with typed (pydantic) input and output, and has unit tests that run without the LLM or the network.
@@ -271,6 +307,7 @@ and the final answer after the guardrails (must always pass). Results go to `eva
 - The agent looks **only at clothing**. Prompts tell Gemini never to identify, describe or judge people, faces, bodies, age, gender or ethnicity.
 - **Google photos and review texts are never written to disk.** They are kept only in the server's memory (a small recent-venues list), never on disk. We cache only our own derived text profile (for example "smart casual, dark colors, sneakers").
 - Your outfit photo is kept in memory only during the research step, then dropped (also when the check fails). It is never stored.
+- **Getting there:** your location is rounded to about 200 m in the browser and again on the server, used once for the distance, then dropped. It is never stored, logged or sent to the AI; the AI gets only minutes and temperatures.
 - **My wardrobe** lives in your browser. Photos of your clothes are read once in memory and never stored on the server; checks send your pieces without photos, and they stay only in that check's session.
 - The request log has no images and no IP addresses: time, venue, city, duration, number of tool calls, outcome, and the number of AI calls or the error type.
 - The page footer credits Google Maps, Open-Meteo and Pixabay in one line; full sources are on `/about`.
@@ -304,7 +341,7 @@ app/
   sessions.py      in-memory check sessions
   validation.py    form checks (dates, times, text limits)
   replays.py       demo replay of recorded real runs
-  tools/           venue, venue_style, weather, outfit, wardrobe, garment (one clothing photo), baseline
+  tools/           venue, venue_style, weather, outfit, wardrobe, garment (one clothing photo), baseline, travel (the trip)
   llm.py           Gemini client: structured output, retries
   http.py          httpx client: timeouts, retries
   db.py            SQLite: profile cache, rate limits, request log
@@ -337,6 +374,7 @@ by milestone:
 11. Demo replay of recorded real runs
 12. Editorial UI redesign
 13. Decluttered page (only what helps you decide), How it works on `/about`, and My wardrobe from your own photos
+14. Getting there: minutes outside on the way there and home decide the coat (in code, no extra AI call)
 
 Stack: Python, FastAPI, Google Gemini (`google-genai`, function calling + structured output + vision),
 Google Places API (New), Open-Meteo, SQLite, vanilla HTML/CSS/JS.

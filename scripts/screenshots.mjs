@@ -89,6 +89,13 @@ async function walkthrough(page) {
   await page.evaluate(() => { localStorage.removeItem("dressme-my-wardrobe"); localStorage.removeItem("dressme-wardrobe-source"); });
   await page.unroute("**/api/wardrobe/item");
 
+  // getting there (optional): the form section, filled like the recorded Work-Work walk (nothing is sent)
+  await page.goto(`${base}/`);
+  await page.fill("#origin-text", "Bakklandet");
+  await page.click('input[name="travel_mode"][value="walk"] + span');
+  await page.waitForTimeout(300);
+  await el("#trip", "18-getting-there");
+
   // phone
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${base}/?demo=1`);
@@ -102,6 +109,13 @@ async function walkthrough(page) {
   await page.evaluate(() => document.querySelector("aside, .wardrobe").scrollIntoView({ behavior: "instant" }));
   await page.waitForTimeout(600);
   await shot("09-wardrobe-mobile");
+  // phone: the walk home in the result (recorded Work-Work run with a trip)
+  await page.goto(`${base}/?demo=1`);
+  await page.waitForSelector("#wardrobe-list li");
+  await page.click('button[data-demo="work-work"]');
+  await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
+  await page.waitForTimeout(2200);
+  await el("#result .weather-block", "19-mobile-trip");
   return { saved: log, errors };
 }
 

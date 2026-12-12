@@ -47,7 +47,7 @@ class Alternative(BaseModel):
 
 class WeatherBlock(BaseModel):
     summary: str = Field(description="e.g. '-6°C, feels like -11°C at 03:00, dry'")
-    bring: str
+    bring: str = Field(description="What to bring for the weather; if travel is given, for the minutes outside")
 
 
 class FinalAnswer(BaseModel):
@@ -325,7 +325,8 @@ def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str], names
         answer.weather.summary = w.get("message") or "No weather forecast for this night."
         answer.weather.bring = "Check the forecast on the day and plan for the coldest hour."
     elif not answer.weather.bring.strip():
-        answer.weather.bring = w.get("bring", "")
+        trip = facts.get("travel") or {}
+        answer.weather.bring = trip.get("line") if trip.get("available") and trip.get("line") else w.get("bring", "")
 
     # Fit can only be judged from a worn photo.
     kind = (facts.get("outfit") or {}).get("photo_kind")
