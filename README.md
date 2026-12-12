@@ -43,6 +43,12 @@ Around the answer, built only from the research above (**no extra AI calls**, al
 |---|---|---|
 | ![steps](docs/screenshots/03-live-steps.png) | ![card](docs/screenshots/05-result-card.png) | ![chat](docs/screenshots/06-chat.png) |
 
+| Same outfit, two rooms | Why this score | Share card |
+|---|---|---|
+| ![compare](docs/screenshots/14-compare.png) | ![why](docs/screenshots/10-why-this-score.png) | ![share](docs/screenshots/15-share-card.png) |
+
+All screenshots come from the recorded real runs (12 Dec 2026), played back with no AI calls.
+
 More in [docs/screenshots](docs/screenshots) (including phone width).
 
 ## Try it without a key: demo replay
@@ -80,7 +86,7 @@ and, with `--dressy`, how dressed-up they are; one fast-model call per search):
 | City | Venue | Crowd (from its photos) | Photos with guests |
 |---|---|---|---|
 | Trondheim | **Work-Work** (casual) | formality 2: t-shirts, sweaters, jeans, sneakers | 5 of 10 |
-| Thessaloniki | **VOG CLUB** (dressier) | formality 3: smart shirts, blouses, blazers, dark tones, smart shoes | 7 of 10 |
+| Thessaloniki | **VOG CLUB** (dressier) | formality 3: dark tones, blazers, fitted trousers (smart casual) | 7 of 10 |
 | Thessaloniki | Dentro sto Bar (extra, casual) | formality 2 | 6 of 10 |
 | Oslo | Blå (extra: too few guests, uses the baseline) | — | 1 of 10 |
 
@@ -136,7 +142,7 @@ How one check works:
 3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
    When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, shoes and the top or bottom at the crowd's formality).
 4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so the model decides: answer now, or search for something else first. Normal case: **1 call**. Hard cap: 3 calls; the last one must answer.
-5. **Guardrails in code** (`app/answer.py`) check the answer against the facts: exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows the total time and how many Gemini calls were used.
+5. **Guardrails in code** (`app/answer.py`) check the answer against the facts: exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the one change's photo must be the piece its text names (else no photo), wardrobe ids never appear in the text, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows the total time and how many Gemini calls were used.
 6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
 
 ### Gemini calls per check

@@ -24,6 +24,9 @@ Phase 3 real runs after 09:00).
 | 3.E | Slide deck as a real file | done | `docs/submission/slides_template.html` (8 slides, same editorial look as the app, matches slides.md) + `scripts/build_slides.py`: inlines fonts, photos and screenshots into one `slides.html`, fills scores, verdicts, one change, coldest hour, evidence, check time and test count from the recorded real runs; `--pdf` joins the rendered 1920x1080 PNGs into `slides.pdf`. Rendered and checked once with placeholders (no overflow); the final build happens after Phase 3 | — |
 | 4.1 | Phase 3: fresh venue research (real) | done | Work-Work: 4/10 photos with guests, medium confidence, "casual retro arcade". VOG CLUB: 7/10, high, "smart casual live music nightlife". 2 fast calls, 6.4 s and 4.6 s. Note: this also made 22 Google Places requests (2 searches + 20 photo downloads), which goes over the 10-call Places cap of master prompt 2. Places calls paused until the user says yes | — |
 | 4.2 | Phase 3: evals on the real model (5 hardest scenarios) | done | 5 of 5 final answers pass. Raw model answers broke a rule twice (two changes in one "main change"; high confidence with summer photos), both caught and fixed by the code guardrails, which is what they are for. 3.2–4.1 s per reasoning call. 5 main calls. Report: `evals/results/real.md` | — |
+| 4.3 | Phase 3: 4 real recorded runs | done | Work-Work men 72, VOG CLUB women 38, VOG CLUB men 40, VOG flat-lay 68. The first VOG women run showed a coat photo next to "a dark shirt": fixed in code (photo must match the text; wardrobe search covers top and bottom) and re-recorded with the user's OK. Old Dentro recording removed |
+| 4.4 | Phase 3: speed | partly | Same model: 3–4 s per reasoning call at 09:00 and 15:00 (re-recorded VOG women: 5.2 s for the whole check), but 15–60 s around 11:40 with 503/504 errors from Google. `GEMINI_THINKING_LEVEL=minimal` gave 21 s in the slow hour, so it was not the cause; kept `low` |
+| 4.5 | Final screenshots, docs numbers, slide deck | done | 14 screenshots from the demo replay; README, description, slides.md and video script use the real numbers; `docs/submission/slides.html` + `slides.pdf` (8 slides) built from the recordings |
 
 ## Feature ranking (3.C)
 
@@ -112,3 +115,44 @@ Results: `evals/results/stub.md`. It also runs in `pytest`.
 - Gemini: no real calls before 09:00 Oslo. All tests mock Gemini (a guard in `tests/conftest.py` fails any real call).
 - BoxLite: nothing created or changed.
 - Commits go through a script that runs all tests first and refuses `.env`, SQLite and cache files.
+
+## Final summary (Sat 12 Dec, after Phase 3)
+
+### What is done
+- The agent: venue research from Google Maps photos and reviews (cached 7 days), hourly weather, outfit from words or a photo, own-wardrobe search, one reasoning call with strict output, guardrails in code, follow-up chat.
+- Extras with no extra AI calls: why this score, at the door, bring tonight, under the hood, share card, compare two venues, occasions, installable app, demo replay.
+- Checks: 543 tests; real-model evals 5/5; end-to-end browser checks 86/86 on desktop and phone; axe 0 violations; Docker image checked (see `docs/VERIFICATION.md`).
+- Submission material: README, `docs/submission/description.md`, `slides.md` + `slides.html` + `slides.pdf`, `video_script.md`, `cover.png`, `docs/COMPETITION.md`.
+
+### Real-run results (12 Dec 2026)
+
+| Run | Venue | Wardrobe | Score | Confidence | One change | Coldest | Time | Gemini calls (fast+main) |
+|---|---|---|---|---|---|---|---|---|
+| vog-club-flatlay | VOG CLUB Thessaloniki | women | 68 | high | Swap your green high-top sneakers for your black leather knee-high boots. | -2° at 01:00 | 65.5 s | 1+1 |
+| vog-club-men | VOG CLUB Thessaloniki | men | 40 | high | Swap your grey hoodie for your dark striped button-up shirt. | -2° at 01:00 | 27.6 s | 1+1 |
+| vog-club-women | VOG CLUB Thessaloniki | women | 38 | high | Swap your white sneakers for your black leather knee-high boots | -3° at 03:00 | 5.2 s | 1+1 |
+|  ↳ follow-up | "What if I wear the black heeled ankle boots instea" | | 65 | | Swapping to your black heeled ankle boots is a great move. They instan… | | 11.5 s | |
+| work-work-men | Work-Work | men | 72 | medium | Add your navy wool overcoat before heading out into the cold. | -12° at 03:00 | 76.9 s | 1+1 |
+|  ↳ follow-up | "What if I wear the black leather boots instead?" | | 74 | | Swapping to your black leather lace-up boots is a fantastic choice for… | | 30.8 s | |
+
+| Kind | Attempts | OK | Mean s | Max s | Models |
+|---|---|---|---|---|---|
+| fast | 9 | 7 | 2.9 | 6.1 | gemini-3.5-flash-lite |
+| main | 14 | 13 | 15.9 | 59.4 | gemini-3.6-flash |
+
+Budget used in Phase 3: 9 of 25 fast and 14 of 15 main Gemini calls (2 fast and 1 main failed with 503/504 and were retried by the app).
+Google Places for master prompt 2: about 32 requests in total. The cap was 10; the prewarm's 20 photo downloads went over it unnoticed, and the user approved the 5 searches made after that.
+
+### Known limits
+- Speed depends on Gemini load: about 5 s per check when it is quiet, up to a minute when it is busy.
+- Venue research needs guests in the photos; with few, the advice is general and confidence is low (shown on the page).
+- Wardrobes are demo wardrobes (Pixabay photos); there is no wardrobe import yet.
+- Door policy shows only when reviews mention it; dress codes change, and the page says to check with the venue.
+- Free Gemini quota: the app has a daily limit per visitor and a global one; the demo replay works when it is used up.
+
+### Your next steps, in order
+1. **Deploy on BoxLite** following `DEPLOY.md` (set `GEMINI_API_KEY`, `GOOGLE_MAPS_API_KEY`, `GEMINI_MODEL`, `GEMINI_FAST_MODEL`; one replica; volume at `/data`). Open `/api/health`, then run one live check and `/?demo=1`.
+2. **Fill in the URLs**: `python scripts/build_slides.py --live-url https://<your-app> --repo-url https://github.com/<you>/<repo> --seconds "5 s"`, render the slides again (one screenshot per slide, 1920x1080, into `docs/submission/slides/`), then `python scripts/build_slides.py --pdf`. Also replace `[URL]` in `slides.md` and the description.
+3. **Record the video** with `docs/submission/video_script.md` (use the live app, or `?demo=1` if the AI quota is low).
+4. **Submit on lablab** before Sun 13 Dec 16:00 Oslo: description, slides PDF, video, cover image, live link, repo link.
+

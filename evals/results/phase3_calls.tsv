@@ -5,3 +5,19 @@
 2026-12-12T08:03:03+00:00	main	gemini-3.6-flash	3.4	ok
 2026-12-12T08:03:06+00:00	main	gemini-3.6-flash	3.5	ok
 2026-12-12T08:03:10+00:00	main	gemini-3.6-flash	3.2	ok
+2026-12-12T10:37:04+00:00	fast	gemini-3.5-flash-lite	1.9	ok
+2026-12-12T10:38:03+00:00	main	gemini-3.6-flash	59.3	error 504
+2026-12-12T10:38:19+00:00	main	gemini-3.6-flash	14.2	ok
+2026-12-12T10:38:50+00:00	main	gemini-3.6-flash	30.7	ok
+2026-12-12T10:39:22+00:00	fast	gemini-3.5-flash-lite	9.1	error 503
+2026-12-12T10:39:25+00:00	fast	gemini-3.5-flash-lite	1.2	ok
+2026-12-12T10:39:59+00:00	main	gemini-3.6-flash	33.9	ok
+2026-12-12T10:40:14+00:00	main	gemini-3.6-flash	14.8	ok
+2026-12-12T10:40:29+00:00	fast	gemini-3.5-flash-lite	3.5	error 503
+2026-12-12T10:40:31+00:00	fast	gemini-3.5-flash-lite	1.2	ok
+2026-12-12T10:40:53+00:00	main	gemini-3.6-flash	21.4	ok
+2026-12-12T10:41:08+00:00	fast	gemini-3.5-flash-lite	6.1	ok
+2026-12-12T10:42:07+00:00	main	gemini-3.6-flash	59.4	ok
+2026-12-12T13:58:53+00:00	fast	gemini-3.5-flash-lite	1.6	ok
+2026-12-12T13:58:57+00:00	main	gemini-3.6-flash	3.5	ok
+2026-12-12T13:59:08+00:00	main	gemini-3.6-flash	11.5	ok

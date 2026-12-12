@@ -13,8 +13,8 @@ Does your outfit fit the place you are going tonight?
 
 ## 3. The agent
 Same outfit, two venues:
-- **Work-Work, Trondheim** (casual crowd): [score] — style fits, bring a warm coat for [−X°] at [02:00].
-- **VOG CLUB, Thessaloniki** (dressier crowd): [score] — one change: [change].
+- **Work-Work, Trondheim** (casual crowd): 72 — style fits, bring a warm coat: it feels like −12° at 03:00.
+- **VOG CLUB, Thessaloniki** (dressier crowd): 38 — one change: swap the white sneakers for black leather knee-high boots.
 *Image: screenshot of the page's "Same outfit, two rooms" comparison (appears after both checks).*
 
 ## 4. How it decides
@@ -27,7 +27,7 @@ Shown live, step by step. Then, with no extra AI calls: why this score (formalit
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence
-- 8-scenario evaluation + [TESTS] tests; recorded demo replay with no AI calls
+- 8-scenario evaluation + 543 tests; recorded demo replay with no AI calls
 - Privacy: instructed to look at clothing only; Google data never written to disk
 *Diagram: the mermaid chart from the README.*
 

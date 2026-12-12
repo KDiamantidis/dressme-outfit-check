@@ -67,7 +67,7 @@ in any of them:
   says so and confidence drops (high becomes medium). With too few photos it falls back to general knowledge, marked low confidence.
 - **One change, really one.** Guardrails split "wear the coat and swap the shoes" and keep alternatives
   different from the main change.
-- **Tested.** [TESTS] automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Tested.** 543 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
@@ -83,7 +83,7 @@ so a cached check usually needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in on
 
 **Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
-scrolling a venue's photos by hand. dressme does that research in [SECONDS] seconds.
+scrolling a venue's photos by hand. dressme does that research in about 5 seconds for a venue it has already studied (15 to 60 seconds when the AI service is busy).
 
 **How it makes money (next steps, not built yet):**
 1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly

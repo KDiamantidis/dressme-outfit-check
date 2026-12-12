@@ -73,10 +73,12 @@ def test_count() -> str:
         return "–"
 
 
-def build(live_url: str, repo_url: str, ww_id: str, vog_id: str) -> str:
+def build(live_url: str, repo_url: str, ww_id: str, vog_id: str, seconds: str | None = None) -> str:
     tpl = TEMPLATE.read_text(encoding="utf-8")
     values = numbers(replay_result(ww_id), replay_result(vog_id))
     values.update({"tests": test_count(), "live_url": live_url, "repo_url": repo_url})
+    if seconds:
+        values["seconds"] = seconds
 
     def asset(m: re.Match) -> str:
         kind, rel = m.group(1), m.group(2)
@@ -98,6 +100,7 @@ def main() -> None:
     ap.add_argument("--repo-url", default="[GitHub URL]")
     ap.add_argument("--ww", default="work-work-men")
     ap.add_argument("--vog", default="vog-club-women")
+    ap.add_argument("--seconds", help="override the check time shown (e.g. '5 s' from a normal-load run)")
     ap.add_argument("--pdf", action="store_true", help="only combine docs/submission/slides/*.png into slides.pdf")
     args = ap.parse_args()
     if args.pdf:
@@ -110,7 +113,7 @@ def main() -> None:
         pages[0].save(pdf, save_all=True, append_images=pages[1:], resolution=144)
         print(f"wrote {pdf.relative_to(ROOT)} ({len(pages)} pages, {pdf.stat().st_size // 1024} KB)")
         return
-    OUT.write_text(build(args.live_url, args.repo_url, args.ww, args.vog), encoding="utf-8")
+    OUT.write_text(build(args.live_url, args.repo_url, args.ww, args.vog, args.seconds), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
 
 
