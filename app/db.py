@@ -129,6 +129,16 @@ def check_and_count(ip: str, limit: int) -> tuple[bool, int]:
         return True, used + 1
 
 
+def refund(ip: str) -> None:
+    """Give back one counted request today (the check failed on our side)."""
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    with _lock:
+        c = conn()
+        c.execute("UPDATE rate_limits SET count = count - 1 WHERE ip_hash = ? AND day = ? AND count > 0",
+                  (hash_ip(ip), day))
+        c.commit()
+
+
 # ---- request log -----------------------------------------------------------
 
 def log_request(

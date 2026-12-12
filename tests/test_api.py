@@ -159,3 +159,68 @@ def test_self_hosted_fonts_are_served():
     for name in ("bodoni-moda.woff2", "bodoni-moda-italic.woff2", "jost.woff2"):
         r = client.get(f"/static/fonts/{name}")
         assert r.status_code == 200 and len(r.content) > 10_000
+
+
+def _used_today(key):
+    from app import db
+
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    row = db.conn().execute("SELECT count FROM rate_limits WHERE ip_hash = ? AND day = ?",
+                            (db.hash_ip(key), day)).fetchone()
+    return row[0] if row else 0
+
+
+def test_failed_check_on_our_side_is_refunded_but_user_errors_are_not(monkeypatch):
+    from app.errors import UserFacingError
+    from app.http import ExternalError
+    from app.main import GLOBAL_KEY
+
+    before = _used_today(GLOBAL_KEY)
+
+    def external(session, emit):
+        raise ExternalError("Places down")
+
+    monkeypatch.setattr(agent, "run_check", external)
+    events_of(client.post("/api/check", data=FORM))
+    assert _used_today(GLOBAL_KEY) == before
+
+    def users_fault(session, emit):
+        raise UserFacingError("I could not see the clothes in your photo.")
+
+    monkeypatch.setattr(agent, "run_check", users_fault)
+    events_of(client.post("/api/check", data=FORM))
+    assert _used_today(GLOBAL_KEY) == before + 1
+
+
+def test_chat_turns_count_against_the_daily_caps(monkeypatch):
+    from app.main import GLOBAL_KEY
+
+    monkeypatch.setattr(agent, "run_check", fake_run_check)
+    ev = events_of(client.post("/api/check", data=FORM))
+    sid = [e for e in ev if e["type"] == "result"][0]["data"]["session_id"]
+    monkeypatch.setattr(agent, "run_followup", lambda s, m, emit: {"reply": "ok"})
+    before = _used_today(GLOBAL_KEY)
+    assert client.post("/api/chat", json={"session_id": sid, "message": "boots?"}).status_code == 200
+    assert _used_today(GLOBAL_KEY) == before + 1
+    monkeypatch.setenv("MAX_CHECKS_PER_DAY", str(before + 1))
+    from app import config
+
+    config.get_settings.cache_clear()
+    try:
+        res = client.post("/api/chat", json={"session_id": sid, "message": "and a hat?"})
+        assert res.status_code == 429 and res.json()["code"] == "limit"
+    finally:
+        config.get_settings.cache_clear()
+
+
+def test_proxy_hops_default_to_zero_so_a_faked_header_is_ignored(monkeypatch):
+    from app import config
+    from app.main import client_ip
+
+    monkeypatch.delenv("TRUSTED_PROXY_HOPS", raising=False)
+    config.get_settings.cache_clear()
+    req = type("R", (), {"headers": {"x-forwarded-for": "6.6.6.6"}, "client": type("C", (), {"host": "10.0.0.9"})()})()
+    try:
+        assert client_ip(req) == "10.0.0.9"
+    finally:
+        config.get_settings.cache_clear()

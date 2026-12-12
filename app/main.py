@@ -8,7 +8,7 @@ import logging
 import queue
 import threading
 import time
-from typing import Iterator
+from typing import AsyncIterator, Iterator
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -104,7 +104,7 @@ def sse(event: dict) -> str:
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
 
 
-def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = None) -> Iterator[str]:
+def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = None, on_error=None) -> Iterator[str]:
     """Run `job(emit)` in a thread and stream its events as Server-Sent Events."""
     q: queue.Queue = queue.Queue()
     started = time.time()
@@ -122,6 +122,11 @@ def stream_job(job, *, kind: str, venue: str | None = None, city: str | None = N
             log.exception("%s failed", kind)
             outcome, detail = "error", f"{type(exc).__name__}: {exc}"
             q.put({"type": "error", "text": friendly_error(exc), "code": error_code(exc)})
+            if on_error is not None:
+                try:
+                    on_error(exc)
+                except Exception:  # never let bookkeeping break the stream
+                    log.exception("on_error failed")
         finally:
             db.log_request(
                 kind,
@@ -190,7 +195,8 @@ async def check(
         return bad_request("Please add a photo of your outfit or describe it.")
 
     s = get_settings()
-    allowed, _used = await asyncio.to_thread(db.check_and_count, client_ip(request), s.max_requests_per_ip_per_day)
+    ip = client_ip(request)
+    allowed, _used = await asyncio.to_thread(db.check_and_count, ip, s.max_requests_per_ip_per_day)
     if not allowed:
         return bad_request(
             f"You have used all {s.max_requests_per_ip_per_day} outfit checks for today. Please come back tomorrow, "
@@ -198,6 +204,7 @@ async def check(
         )
     allowed, _used = await asyncio.to_thread(db.check_and_count, GLOBAL_KEY, s.max_checks_per_day)
     if not allowed:
+        await asyncio.to_thread(db.refund, ip)
         return bad_request(
             "dressme has reached today's limit of live checks. Please come back tomorrow, or watch a recorded demo.",
             429, "quota",
@@ -212,10 +219,21 @@ async def check(
         )
     )
     return StreamingResponse(
-        stream_job(lambda emit: agent.run_check(session, emit), kind="check", venue=form.venue, city=form.city),
+        stream_job(lambda emit: agent.run_check(session, emit), kind="check", venue=form.venue, city=form.city,
+                   on_error=lambda exc: refund_check(ip, exc)),
         media_type="text/event-stream",
         headers=SSE_HEADERS,
     )
+
+
+def refund_check(ip: str, exc: Exception) -> None:
+    """A check that failed on our side (Gemini, Google, network) does not use up the visitor's checks."""
+    if isinstance(exc, ExternalError):
+        db.refund(ip)
+        db.refund(GLOBAL_KEY)
+
+
+CHAT_TURNS_PER_IP_FACTOR = 3  # follow-ups per IP per day = 3 x the daily checks
 
 
 class ChatIn(BaseModel):
@@ -224,7 +242,7 @@ class ChatIn(BaseModel):
 
 
 @app.post("/api/chat")
-def chat(body: ChatIn):
+def chat(body: ChatIn, request: Request):
     """A follow-up question about the last check (SSE)."""
     session = agent.get_session(body.session_id)
     if session is None or session.final is None:
@@ -236,6 +254,12 @@ def chat(body: ChatIn):
         return bad_request("This chat has reached its limit. Please run a new outfit check.", 429)
     if not session.lock.acquire(blocking=False):
         return bad_request("Please wait for the last answer first.", 409)
+    s = get_settings()
+    ip_ok, _ = db.check_and_count("chat:" + client_ip(request), s.max_requests_per_ip_per_day * CHAT_TURNS_PER_IP_FACTOR)
+    all_ok = ip_ok and db.check_and_count(GLOBAL_KEY, s.max_checks_per_day)[0]
+    if not all_ok:
+        session.lock.release()
+        return bad_request("You have reached today's limit of follow-up questions. Please come back tomorrow.", 429, "limit")
 
     def job(emit):
         try:
@@ -252,12 +276,25 @@ def chat(body: ChatIn):
 
 # ---- demo replay (recorded real runs, no Gemini calls) -------------------------------------
 
-def stream_replay(events: list[dict]) -> Iterator[str]:
-    """Recorded events as SSE, with the recorded timing."""
-    yield sse({"type": "start", "replay": True})
-    for event in replays.play(events):
-        yield sse(event)
-    yield sse({"type": "done"})
+MAX_DEMO_STREAMS = 30
+_demo_streams = 0
+
+
+async def stream_replay(events: list[dict]) -> AsyncIterator[str]:
+    """Recorded events as SSE, with the recorded timing. Async: waiting never holds a server thread."""
+    global _demo_streams
+    _demo_streams += 1
+    try:
+        yield sse({"type": "start", "replay": True})
+        async for event in replays.aplay(events):
+            yield sse(event)
+        yield sse({"type": "done"})
+    finally:
+        _demo_streams -= 1
+
+
+def demo_busy():
+    return bad_request("Many people are watching the demo right now. Please try again in a minute.", 503, "busy")
 
 
 @app.get("/api/demo/replays")
@@ -274,6 +311,8 @@ def demo_check(replay: str = Form(""), venue: str = Form(""), wardrobe: str = Fo
     if r is None:
         names = ", ".join(sorted({x["request"].get("venue", "") for x in map(replays.summary, replays.all_replays().values())}))
         return bad_request(f"There is no recorded demo for this venue. Recorded demos: {names or 'none yet'}.", 404, "demo")
+    if _demo_streams >= MAX_DEMO_STREAMS:
+        return demo_busy()
     return StreamingResponse(stream_replay(replays.check_events(r)), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
@@ -293,6 +332,8 @@ def demo_chat(body: DemoChatIn):
         events = [{"t": 300, "event": {"type": "reply", "data": {
             "reply": "This is a demo replay, so only the recorded follow-up questions have answers." + hint,
             "updated_fit_score": None, "items": {}, "demo_hint": True}}}]
+    if _demo_streams >= MAX_DEMO_STREAMS:
+        return demo_busy()
     return StreamingResponse(stream_replay(events), media_type="text/event-stream", headers=SSE_HEADERS)
 
 

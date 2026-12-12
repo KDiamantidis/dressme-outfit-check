@@ -52,7 +52,7 @@ wardrobe search uses the one you pick.
 | Women (`data/wardrobes/women/`) | 36 | tees, jeans, sneakers, shearling boots … wool coat, heeled boots, heels, pearl earrings |
 
 - `scripts/fetch_pixabay.py` downloads each photo **once** (max 600 px, stored in the repo, no hotlinking),
-  caches searches for 24 h and keeps the request rate low. 109 photos were downloaded in total; 47 were kept. Two items (a navy wool overcoat for men, a black silk blouse for women) have no photo: no clean one was found, so they show as a color swatch.
+  caches searches for 24 h and keeps the request rate low. 109 photos were downloaded in total; 47 were kept (some pieces appear in both wardrobes and share a photo). Two items (a navy wool overcoat for men, a black silk blouse for women) have no photo: no clean one was found, so they show as a color swatch.
 - Every item's fields (name, type, color, style, formality 1–5, warmth 1–5) were **written by hand** after
   looking at the photo. No AI was used. Photos with a person's face or more than one garment were skipped.
 - Author and Pixabay page for every photo: [data/wardrobes/CREDITS.md](data/wardrobes/CREDITS.md).

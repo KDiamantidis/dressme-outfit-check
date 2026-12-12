@@ -11,12 +11,13 @@ A replay file (data/replays/<id>.json) is written by scripts/record_replay.py:
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
 import time
 from functools import lru_cache
-from typing import Iterator
+from typing import AsyncIterator, Iterator
 
 from app.config import DATA_DIR
 
@@ -70,17 +71,31 @@ def find(replay_id: str | None = None, venue: str | None = None, wardrobe: str |
     return None
 
 
-def play(events: list[dict], *, speed: float = 1.0, sleep=None) -> Iterator[dict]:
-    """Yield recorded events with their recorded timing (gaps capped at MAX_GAP_MS)."""
-    sleep = sleep or time.sleep
+def timed(events: list[dict], *, speed: float = 1.0) -> Iterator[tuple[float, dict]]:
+    """(seconds to wait, event) pairs with the recorded timing (gaps capped at MAX_GAP_MS)."""
     last = 0
     for item in events:
         t = int(item.get("t", last))
         gap = min(max(0, t - last), MAX_GAP_MS) / 1000 / max(speed, 0.01)
+        last = t
+        yield gap, _mark(item["event"])
+
+
+def play(events: list[dict], *, speed: float = 1.0, sleep=None) -> Iterator[dict]:
+    """Yield recorded events with their recorded timing (blocking; for scripts and tests)."""
+    sleep = sleep or time.sleep
+    for gap, event in timed(events, speed=speed):
         if gap:
             sleep(gap)
-        last = t
-        yield _mark(item["event"])
+        yield event
+
+
+async def aplay(events: list[dict], *, speed: float = 1.0) -> AsyncIterator[dict]:
+    """The same as play(), without blocking a server thread."""
+    for gap, event in timed(events, speed=speed):
+        if gap:
+            await asyncio.sleep(gap)
+        yield event
 
 
 def _mark(event: dict) -> dict:

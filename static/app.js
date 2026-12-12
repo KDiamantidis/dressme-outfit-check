@@ -178,7 +178,8 @@ function fillForm(d) {
   form.elements.end.value = d.end || "03:00";
   form.elements.outfit_text.value = d.outfit_text || "";
   clearPhoto();
-  setWardrobe(d.wardrobe || "men");
+  if (document.querySelector(`input[name="wardrobe"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
+  else if (!d.wardrobe) setWardrobe("men");
   hideFormError();
 }
 
@@ -262,6 +263,7 @@ function showNotice({ title, text, actions = [] }) {
     actions.length ? el("div", { class: "actions" }, actions) : null,
   );
   notice.hidden = false;
+  notice.focus({ preventScroll: true });
   notice.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
 }
 
@@ -352,7 +354,12 @@ async function runCheck() {
     body.set("venue", lastRequest.venue);
     body.set("wardrobe", lastRequest.wardrobe);
     url = "/api/demo/check";
-    if (r) Object.assign(lastRequest, r.request);
+    if (r) {
+      Object.assign(lastRequest, r.request);
+      for (const k of ["venue", "city", "date"]) if (r.request[k]) form.elements[k].value = r.request[k];
+      if (r.request.start) form.elements.start.value = r.request.start;
+      if (r.request.end) form.elements.end.value = r.request.end;
+    }
   }
 
   startClock();
@@ -374,8 +381,14 @@ async function runCheck() {
         stopClock();
         sessionId = ev.data.session_id;
         progress.append(el("li", { class: "step summary", text: timingLine(ev.data) }));
-        renderResult(ev.data);
-        setupChat(ev.data);
+        try {
+          renderResult(ev.data);
+          setupChat(ev.data);
+        } catch (err) {
+          console.error(err);
+          resultEl.hidden = true;
+          handleError("The answer arrived, but part of it could not be shown. Please try again.", "error");
+        }
       } else if (ev.type === "error") {
         finishSteps();
         handleError(ev.text, ev.code);
@@ -422,7 +435,17 @@ function replayTag(data) {
 }
 
 function renderResult(data) {
-  const a = data.answer;
+  const raw = data.answer || {};
+  const a = {
+    ...raw,
+    fit_score: Number.isFinite(raw.fit_score) ? raw.fit_score : 0,
+    main_change: raw.main_change || { change: "", why: "" },
+    alternatives: (raw.alternatives || []).map((x) => ({ ...x, wardrobe_item_ids: x.wardrobe_item_ids || [] })),
+    weather: raw.weather || { summary: "", bring: "" },
+    reasons: raw.reasons || [],
+    evidence: raw.evidence || [],
+  };
+  data = { ...data, answer: a };
   const items = { ...wardrobe, ...(data.items || {}) };
   const req = lastRequest || {};
   const venue = data.venue;
@@ -435,7 +458,7 @@ function renderResult(data) {
     scoreNum, el("span", { class: "score-of", text: "out of 100 · venue fit" }), el("div", { class: "gauge" }, gaugeFill));
 
   const evidenceBadge = profile.photos_used
-    ? el("span", { class: "badge plain", text: `${profile.photos_with_people} of ${profile.photos_used} photos show guests` })
+    ? el("span", { class: "badge plain", text: `${profile.photos_with_people ?? 0} of ${profile.photos_used} photos show guests` })
     : data.baseline_used ? el("span", { class: "badge plain", text: "General knowledge" }) : null;
 
   const metaBits = [venue ? venue.name : `${req.venue || ""} (not found on Google Maps)`];
@@ -494,9 +517,9 @@ function renderResult(data) {
       const coldest = h.time === w.coldest_time;
       const temp = typeof h.feels_like_c === "number" ? `${Math.round(h.feels_like_c)}°` : "–";
       return el("li", { class: coldest ? "coldest" : "" },
-        el("span", { class: "h-time", text: h.time.slice(11, 16) }),
+        el("span", { class: "h-time", text: (h.time || "").slice(11, 16) }),
         el("span", { class: "h-temp", text: temp }),
-        el("span", { class: "h-rain", text: h.rain_probability ? `${h.rain_probability}% rain` : "dry" }),
+        el("span", { class: "h-rain", text: h.rain_probability ? `${Math.round(h.rain_probability)}% rain` : "dry" }),
         el("span", { class: "h-note", text: coldest ? "coldest" : "" }),
       );
     }));
@@ -540,13 +563,14 @@ function renderResult(data) {
 
 function markUsed(data) {
   const a = data.answer;
-  const used = new Set([a.main_change.wardrobe_item_id, ...a.alternatives.flatMap((x) => x.wardrobe_item_ids)]);
+  const used = new Set([a.main_change.wardrobe_item_id, ...a.alternatives.flatMap((x) => x.wardrobe_item_ids || [])]);
   document.querySelectorAll("#wardrobe-list [data-id]").forEach((n) => n.classList.toggle("used", used.has(n.dataset.id)));
 }
 
 // ---------- follow-up chat ----------
-function setupChat(data) {
+async function setupChat(data) {
   chat.hidden = false;
+  if (data.replay && !replayList.length) await loadReplays();
   const box = $("#chat-suggestions");
   let questions = [];
   if (data.replay) {
@@ -554,7 +578,7 @@ function setupChat(data) {
     questions = r ? r.questions : [];
   } else {
     const items = { ...wardrobe, ...(data.items || {}) };
-    const alt = data.answer.alternatives.find((x) => x.wardrobe_item_ids.length);
+    const alt = ((data.answer || {}).alternatives || []).find((x) => (x.wardrobe_item_ids || []).length);
     const altItem = alt && items[alt.wardrobe_item_ids[0]];
     if (altItem) questions.push(`What if I wear the ${altItem.name.toLowerCase()} instead?`);
     questions.push("Is it OK if I skip the change?");

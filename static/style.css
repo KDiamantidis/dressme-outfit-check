@@ -236,6 +236,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- notices (error / quota / limit) ---------- */
+.notice:focus { outline: none; }
 .notice { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 28px 0; margin-top: 56px;
   animation: step-in 420ms var(--ease-out) both; }
 .notice h2 { font-size: 28px; line-height: 1.15; }

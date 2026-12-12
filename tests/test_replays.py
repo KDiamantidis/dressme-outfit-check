@@ -12,6 +12,11 @@ from tests.test_api import client, events_of
 def fast_replay(monkeypatch):
     monkeypatch.setattr(replays.time, "sleep", lambda s: None)
 
+    async def no_wait(_s):
+        return None
+
+    monkeypatch.setattr(replays.asyncio, "sleep", no_wait)
+
 
 def test_play_keeps_recorded_timing_but_caps_long_gaps():
     waits = []

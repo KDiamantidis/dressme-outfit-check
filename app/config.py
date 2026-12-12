@@ -59,7 +59,7 @@ def get_settings() -> Settings:
         # Cap for ALL visitors together, so a public demo cannot burn the whole Gemini quota.
         max_checks_per_day=_int_env("MAX_CHECKS_PER_DAY", 300),
         # Proxies in front of the app that append to X-Forwarded-For (BoxLite: 1). 0 = ignore the header.
-        trusted_proxy_hops=_int_env("TRUSTED_PROXY_HOPS", 1),
+        trusted_proxy_hops=_int_env("TRUSTED_PROXY_HOPS", 0),
         thinking_level=os.getenv("GEMINI_THINKING_LEVEL", "low").strip().upper(),
         thinking_level_fast=os.getenv("GEMINI_THINKING_LEVEL_FAST", os.getenv("GEMINI_THINKING_LEVEL", "low")).strip().upper(),
         db_path=Path(os.getenv("DB_PATH", str(DATA_DIR / "dressme.sqlite3"))),
