@@ -292,7 +292,7 @@ def test_model_out_of_quota_mid_check_restarts_on_next_model(monkeypatch):
     restart = seen[2]["contents"]
     assert len(restart) == 1 and "Research already done" in restart[0].parts[0].text
     assert _only_text(restart)  # no thinking data from the old model
-    assert any(e.get("text") == "Switching to a backup AI model…" for e in events)
+    assert any(e.get("text") == "The AI is busy: trying again…" for e in events)
     assert payload["answer"]["verdict"] == FINAL["verdict"]
     assert _only_text(s.contents)  # chat history kept as plain text
 

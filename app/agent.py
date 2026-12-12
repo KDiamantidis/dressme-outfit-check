@@ -575,7 +575,7 @@ def _reason(
                             max_calls=max_calls, tool_budget=tool_budget, nudge=nudge)
     except _ModelSwitch as switch:
         log.warning("main model %s ran out of quota mid-check; restarting the reasoning on the next model", switch)
-        emit({"type": "step", "text": "Switching to a backup AI model…"})
+        emit({"type": "step", "text": "The AI is busy: trying again…"})
         remaining = max(0, MAX_TOOL_CALLS + MAX_FOLLOWUP_TOOL_CALLS - session.tool_calls)
         return _reason_once(base, session, emit, schema, tools,
                             max_calls=max_calls, tool_budget=min(tool_budget, remaining), nudge=nudge)
