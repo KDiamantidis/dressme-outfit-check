@@ -10,6 +10,9 @@ Phase 3 real runs after 09:00).
 | 1.2a | Wardrobe gaps | done | Women: black beaded evening dress, rainbow midi skirt (Pixabay), black silk blouse (no photo). Men: navy wool overcoat (no photo). **9 of 20** Pixabay requests used (3 downloads, 6 searches); 1 photo rejected (visible brand label). No clean coat or blouse photo exists in the results, so those 2 items show as a color swatch | Men's dress shirt already existed (pale pink); no white one found |
 | 1.1 | Robustness | done | See "Robustness" below. +95 tests | — |
 | 1.2b | Answer quality + offline evaluation | done | Guardrails in code (`app/answer.py`), better prompt (`app/prompts.py`), 8 scenarios (`evals/`), runner `scripts/run_evals.py` (stub / replay / real) | Real-model run in Phase 3 |
+| 1.3 | Code quality | done | `agent.py` split: `answer.py` (schemas + guardrails), `prompts.py`, `sessions.py`; asserts replaced by real errors; unused imports removed; docstrings | — |
+| 2.2 | Demo replay (`?demo=1`) | done (backend + UI) | `app/replays.py`, `/api/demo/*`, recorder `scripts/record_replay.py`. Plays recorded real runs with their real step timing, no Gemini call, labelled "Demo replay" on the page and on the result | Record Work-Work and VOG CLUB runs in Phase 3 (only an old Dentro sto Bar run exists now) |
+| 2.1 | UI polish (editorial) | done | New `index.html` / `style.css` / `app.js`. See "UI" below. Checked with Playwright on desktop 1280 and mobile 390 (start, result, quota, input error, demo replay): no page errors, no sideways scroll | Final screenshots after the real runs (Phase 3) |
 
 ## Robustness (1.1)
 
@@ -54,6 +57,29 @@ casual at VOG CLUB, the same outfit at Work-Work, dressy outfit at Work-Work, fl
 RAW (the model's own answer: measures the prompt) and FINAL (after guardrails: must always pass).
 Stub run (hand-written answers with 3 planted mistakes): all FINAL checks pass, the 3 mistakes are caught.
 Results: `evals/results/stub.md`. It also runs in `pytest`.
+
+## UI (2.1)
+
+- Look: ivory #F3EEE6 and near-black, Bodoni Moda headings + Jost text, **self-hosted** (`static/fonts/`, OFL,
+  no Google Fonts call at runtime), thin rules, lots of white space. No real brand's logo, name or layout.
+- Hero: "Does your outfit fit the place you are going *tonight?*" with a still life of three wardrobe photos
+  (Pixabay, already credited) and two one-click buttons: **Try: Work-Work, Trondheim** (men's wardrobe) and
+  **Try: VOG CLUB, Thessaloniki** (women's). They fill the form; in demo mode they play the recording.
+- Research steps appear one by one (fade + small rise, 420 ms), spinner turns into a drawn tick; a live clock.
+- Result: big score with count-up and a thin gauge, verdict, venue + date line, confidence badge
+  ("Low confidence" is dashed and rust), "N of M photos show guests", the crowd as a pull quote, **the one
+  change** as a product card with the item photo (colour swatch when there is no photo), alternatives as
+  product cards (swipe row on mobile), hourly feels-like strip with the **coldest hour inverted**, reasons,
+  fit notes, evidence, credits (Google Maps, Open-Meteo, Pixabay) and the run timing.
+- States: empty ("How the agent works"), loading, input errors next to the form, error with "Try again",
+  quota / daily limit with "Watch a recorded run instead", demo "no recording" with the recorded venues.
+- Follow-up chat with suggestion chips (recorded questions in demo mode).
+- Accessibility: skip link, labels on every field, `aria-live` steps, focus rings, contrast >= 4.5:1,
+  `prefers-reduced-motion` keeps only fades, hover effects only on real pointers, press feedback (scale 0.97).
+- Design skills: Impeccable (rules + detector) and Emil Kowalski's animation rules were used. The "taste"
+  skill was **not** used: it copies a real website's design, and the brief says not to copy a brand.
+- Detector: 5 notes, all checked: the photo-preview `<img>` gets its src from JS; three "cramped padding"
+  notes are padding set on inner elements; "cream palette" is the colour you asked for.
 
 ## Notes
 
