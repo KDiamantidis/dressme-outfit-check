@@ -198,7 +198,7 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
     if name == "search_wardrobe":
         needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:3]
         step("Searching your wardrobe for " + (", ".join(n.slot for n in needs) or "options") + "…")
-        results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe))
+        results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_items(session))
         found = sum(len(r.matches) for r in results)
         step(f"Found {found} options in your wardrobe", done=True)
         items = session.facts.setdefault("wardrobe_hits", {})
@@ -226,6 +226,13 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
         return b.model_dump()
 
     return {"error": f"Unknown tool {name}"}
+
+
+def wardrobe_items(session: Session) -> list[wardrobe_mod.WardrobeItem]:
+    """The wardrobe of this check: the visitor's own pieces (from their browser) or a sample wardrobe."""
+    if session.request.wardrobe_items is not None:
+        return list(session.request.wardrobe_items)
+    return wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)
 
 
 CITY_RADIUS_KM = 60
@@ -472,7 +479,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     """Clean the model's answer with hard facts and build the payload for the UI."""
     facts = session.facts
     hits: dict = facts.get("wardrobe_hits", {})
-    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
+    all_items = {i.id: i.model_dump() for i in wardrobe_items(session)}
     adjustments = clean_answer(answer, facts, set(all_items), {i: v.get("name", "") for i, v in all_items.items()})
 
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
@@ -551,7 +558,7 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
     if not isinstance(ans, FollowUpAnswer):
         raise ExternalError("The stylist gave an answer in the wrong format.")
     session.contents += [question, _text("model", ans.model_dump_json())]
-    all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
+    all_items = {i.id: i.model_dump() for i in wardrobe_items(session)}
     ids = [i for i in ans.wardrobe_item_ids if i in all_items]
     score = ans.updated_fit_score if 0 <= ans.updated_fit_score <= 100 else None
     total_ms = int((time.perf_counter() - t0) * 1000)

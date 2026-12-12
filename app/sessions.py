@@ -14,7 +14,7 @@ from typing import Any
 from google.genai import types
 
 from app.answer import FinalAnswer
-from app.tools.wardrobe import DEFAULT_WARDROBE
+from app.tools.wardrobe import DEFAULT_WARDROBE, WardrobeItem
 
 SESSION_TTL_SECONDS = 3600
 MAX_SESSIONS = 300
@@ -32,6 +32,8 @@ class CheckRequest:
     outfit_text: str = ""
     image_jpeg: bytes | None = None  # dropped as soon as the research is done
     wardrobe: str = DEFAULT_WARDROBE  # "men", "women" or "mine"
+    # "mine": the visitor's own pieces, sent from their browser with each check; kept only in this session.
+    wardrobe_items: list[WardrobeItem] | None = None
     notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
     occasion: str = ""  # optional key from validation.OCCASIONS
 

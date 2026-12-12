@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import queue
 import threading
 import time
+import uuid
 from typing import AsyncIterator, Iterator
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
@@ -23,7 +25,8 @@ from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
-from app.tools.wardrobe import DEFAULT_WARDROBE, WARDROBE_SETS, load_wardrobe
+from app.tools import garment
+from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items
 from app.validation import MAX_CHAT_CHARS, InputError, clean_occasion, clean_text, validate_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -69,11 +72,76 @@ def health() -> dict:
     }
 
 
+SAMPLE_WARDROBES = ("men", "women")
+MAX_OWN_ITEMS_PER_DAY = 10  # photos of your own clothes analysed per visitor per day
+THUMB_SIDE = 320
+
+
 @app.get("/api/wardrobe")
 def wardrobe(set: str = DEFAULT_WARDROBE) -> dict:  # noqa: A002 - query name
-    """A demo wardrobe ('men' or 'women') for the side panel."""
-    name = set if set in WARDROBE_SETS else DEFAULT_WARDROBE
+    """A sample wardrobe ('men' or 'women') for the side panel."""
+    name = set if set in SAMPLE_WARDROBES else DEFAULT_WARDROBE
     return {"wardrobe": name, "items": [i.model_dump() for i in load_wardrobe(wardrobe=name)]}
+
+
+@app.post("/api/wardrobe/item")
+async def add_wardrobe_item(request: Request, photo: UploadFile | None = File(None)):
+    """Describe one photo of the visitor's own clothes (one fast-model call).
+
+    Returns the piece with a small JPEG thumbnail as a data URL, for the visitor's browser to keep.
+    Nothing is written to disk: the upload lives in memory for this request only.
+    """
+    if photo is None or not photo.filename:
+        return bad_request("Please choose a photo of one piece of clothing.")
+    if photo.content_type and not photo.content_type.startswith("image/") \
+            and photo.content_type != "application/octet-stream":
+        return bad_request("Please upload an image file (JPG or PNG).")
+    data = await photo.read(MAX_UPLOAD_BYTES + 1)
+    await photo.close()  # a big upload is spooled to a temp file: closing deletes it now
+    if len(data) > MAX_UPLOAD_BYTES:
+        return bad_request("The photo is too big. Please use a photo under 8 MB.", 413)
+    try:
+        jpeg = await asyncio.to_thread(to_jpeg, data)
+        thumb = await asyncio.to_thread(to_jpeg, data, THUMB_SIDE, 78)
+    except BadImage as exc:
+        return bad_request(str(exc))
+    finally:
+        del data  # the original upload is not kept
+
+    s = get_settings()
+    key = "wardrobe:" + client_ip(request)
+    allowed, _ = await asyncio.to_thread(db.check_and_count, key, MAX_OWN_ITEMS_PER_DAY)
+    if not allowed:
+        return bad_request(f"You can add {MAX_OWN_ITEMS_PER_DAY} pieces a day. Please add more tomorrow.", 429, "limit")
+    allowed, _ = await asyncio.to_thread(db.check_and_count, "wardrobe:" + GLOBAL_KEY, s.max_checks_per_day)
+    if not allowed:
+        await asyncio.to_thread(db.refund, key)
+        return bad_request("dressme has reached today's limit for reading photos. Please try again tomorrow.", 429, "quota")
+    started = time.time()
+    try:
+        info = await asyncio.to_thread(garment.analyse_garment, jpeg)
+    except Exception as exc:  # noqa: BLE001 - a short message, never internals
+        log.warning("wardrobe photo failed: %s: %s", type(exc).__name__, exc)
+        if isinstance(exc, ExternalError):
+            await asyncio.to_thread(db.refund, key)
+            await asyncio.to_thread(db.refund, "wardrobe:" + GLOBAL_KEY)
+        code = "quota" if isinstance(exc, QuotaError) else "error"
+        return bad_request(friendly_error(exc), 503 if code == "quota" else 502, code)
+    finally:
+        del jpeg  # analysed: drop the photo
+    await asyncio.to_thread(db.log_request, "wardrobe_item", duration_ms=int((time.time() - started) * 1000),
+                            outcome="ok")
+    item = {
+        "id": "my-" + uuid.uuid4().hex[:12],
+        "name": clean_text(info.name, 60) or "Piece of clothing",
+        "type": info.type,
+        "color": clean_text(info.color, 30) or "unknown",
+        "style": clean_text(info.style, 60),
+        "formality": garment.clamp(info.formality),
+        "warmth": garment.clamp(info.warmth),
+        "image": "data:image/jpeg;base64," + base64.b64encode(thumb).decode(),
+    }
+    return {"item": item}
 
 
 def client_ip(request: Request, hops: int | None = None) -> str:
@@ -179,6 +247,8 @@ async def check(
     end: str = Form(...),
     outfit_text: str = Form(""),
     wardrobe: str = Form(DEFAULT_WARDROBE),
+    sample: str = Form(DEFAULT_WARDROBE),
+    my_items: str = Form("", max_length=40_000),
     occasion: str = Form(""),
     photo: UploadFile | None = File(None),
 ):
@@ -219,12 +289,21 @@ async def check(
             429, "quota",
         )
 
+    notes = list(form.notes)
+    items = None
+    if wardrobe == "mine":
+        items = own_items(my_items) or None
+        if items is None:  # nothing added yet: use the sample wardrobe the visitor picked, and say so
+            wardrobe = sample if sample in SAMPLE_WARDROBES else DEFAULT_WARDROBE
+            notes.append(f"Your wardrobe is empty, so I used the sample {wardrobe}'s wardrobe.")
+    elif wardrobe not in SAMPLE_WARDROBES:
+        wardrobe = DEFAULT_WARDROBE
     session = agent.new_session(
         agent.CheckRequest(
             venue=form.venue, city=form.city, date=form.date, start_time=form.start, end_time=form.end,
             outfit_text=form.outfit_text, image_jpeg=image_jpeg,
-            wardrobe=wardrobe if wardrobe in WARDROBE_SETS else DEFAULT_WARDROBE,
-            notes=list(form.notes),
+            wardrobe=wardrobe, wardrobe_items=items,
+            notes=notes,
             occasion=clean_occasion(occasion),
         )
     )

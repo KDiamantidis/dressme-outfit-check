@@ -177,3 +177,12 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 - Result card: score, one-line verdict, the one change (with photo), alternatives, the hourly weather strip with "Bring tonight". The confidence and photo-count chips, crowd quote, score breakdown, door box, fit notes and evidence list are gone.
 - "What this is based on" is one line ("Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast") with a "Why?" toggle: at most 3 plain reasons (a door note from reviews first, then the model's reasons without numbers or jargon).
 - Footer: one line, "Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay". Open-Meteo stays because its licence (CC BY 4.0) asks for credit.
+
+### Your own wardrobe (Sat 12 Dec)
+- Above the wardrobe: "My wardrobe" or "Sample wardrobe" (Men / Women).
+- My wardrobe: add clothes with "Upload photos" (several at once) or "Take a photo" (`capture="environment"`, opens the phone camera). The browser shrinks each photo, `POST /api/wardrobe/item` reads it with ONE fast-model call (`app/tools/garment.py`, shared with `scripts/import_wardrobe.py`, now also knows "dress") and returns the piece with a 320 px thumbnail as a data URL. Each piece is a card: change its name or type, or remove it.
+- Limits: 10 pieces per visitor per day (the existing rate limiter, key `wardrobe:<ip>`), plus a global daily cap. Refused files do not count; a failed AI call is given back.
+- Privacy: pieces and photos are kept only in the browser (localStorage). A check sends the pieces WITHOUT photos; they live in that check's in-memory session (1 hour). The server never writes the upload to disk (it is read in memory, the temp file is closed at once, the bytes are dropped after the call).
+- Empty "My wardrobe": the check uses the chosen sample wardrobe and says so in one line ("Your wardrobe is empty, so I used the sample men's wardrobe.").
+- Guardrails unchanged: the one change and the alternatives must be real ids from the wardrobe of THIS check.
+- Tests: 9 new (Gemini mocked). Real check: 3 fast calls on 3 real photos, all right (`evals/results/own_wardrobe_real.md`).

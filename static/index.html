@@ -163,10 +163,26 @@
         <p id="wardrobe-count" class="muted small">Loading…</p>
       </div>
       <fieldset class="switch">
-        <legend class="visually-hidden">Which demo wardrobe</legend>
-        <label><input type="radio" name="wardrobe" value="men" form="check-form" checked><span>Men</span></label>
-        <label><input type="radio" name="wardrobe" value="women" form="check-form"><span>Women</span></label>
+        <legend class="visually-hidden">Which wardrobe</legend>
+        <label><input type="radio" name="wardrobe_source" value="mine"><span>My wardrobe</span></label>
+        <label><input type="radio" name="wardrobe_source" value="sample" checked><span>Sample wardrobe</span></label>
       </fieldset>
+      <fieldset class="switch sub" id="sample-switch">
+        <legend class="visually-hidden">Which sample wardrobe</legend>
+        <label><input type="radio" name="sample" value="men" checked><span>Men</span></label>
+        <label><input type="radio" name="sample" value="women"><span>Women</span></label>
+      </fieldset>
+      <div id="my-add" class="my-add" hidden>
+        <label class="add-btn">
+          <input type="file" id="my-upload" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden">
+          <span>Upload photos</span>
+        </label>
+        <label class="add-btn">
+          <input type="file" id="my-camera" accept="image/*" capture="environment" class="visually-hidden">
+          <span>Take a photo</span>
+        </label>
+      </div>
+      <p id="my-status" class="my-status" role="status" hidden></p>
       <div id="wardrobe-list" tabindex="0" role="region" aria-label="Wardrobe pieces" class="rail"></div>
     </aside>
   </main>

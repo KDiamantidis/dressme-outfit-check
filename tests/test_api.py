@@ -129,7 +129,7 @@ def test_wardrobe_endpoint_sets():
 
 def test_ui_has_wardrobe_switch_and_pixabay_credit():
     html = client.get("/").text
-    assert 'name="wardrobe" value="men" form="check-form"' in html and 'value="women"' in html
+    assert 'name="sample" value="men"' in html and 'name="sample" value="women"' in html
     assert "Sample photos: Pixabay" in html
 
 

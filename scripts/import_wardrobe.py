@@ -18,14 +18,13 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from pydantic import BaseModel, Field  # noqa: E402
-
 from app.config import DATA_DIR  # noqa: E402
 from app.images import to_jpeg  # noqa: E402
+from app.tools.garment import PROMPT, SYSTEM, GarmentInfo, analyse_garment, clamp  # noqa: E402,F401
 
 PHOTOS_DIR = DATA_DIR / "wardrobe_photos"
 WARDROBE_PATH = DATA_DIR / "wardrobe.json"
@@ -33,28 +32,6 @@ EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 THUMB_SIDE = 400
 WEB_PREFIX = "/wardrobe-photos/thumbs/"
 DEFAULT_NOTE = "Wardrobe built from photos by scripts/import_wardrobe.py. Hand edits are kept on re-run."
-
-SYSTEM = (
-    "You catalogue clothes for a personal wardrobe app. The photo shows one garment, shoe or accessory. "
-    "Describe only the garment, never a person: ignore any face, body or background. "
-    "Use short, plain English."
-)
-PROMPT = (
-    "Describe this item. name: short, e.g. 'Black leather chelsea boots'. "
-    "type: one of top, bottom, shoes, outerwear, accessory. color: main color in one or two words. "
-    "style: a few words, e.g. 'slim, smart casual'. "
-    "formality: 1 (very casual) to 5 (formal). warmth: 1 (very light) to 5 (very warm)."
-)
-
-
-class GarmentInfo(BaseModel):
-    name: str = Field(description="Short item name, e.g. 'Black leather chelsea boots'")
-    type: Literal["top", "bottom", "shoes", "outerwear", "accessory"]
-    color: str = Field(description="Main color, one or two words")
-    style: str = Field(default="", description="A few style words")
-    formality: int = Field(description="1 (very casual) to 5 (formal)")
-    warmth: int = Field(description="1 (very light) to 5 (very warm)")
-
 
 AnalyseFn = Callable[[bytes], GarmentInfo]
 
@@ -84,23 +61,11 @@ def slugify(stem: str) -> str:
     return s or "item"
 
 
-def clamp(n: object) -> int:
-    try:
-        return max(1, min(5, int(n)))  # type: ignore[arg-type]
-    except (TypeError, ValueError):
-        return 3
-
-
 def make_analyser(models: list[str] | None = None) -> AnalyseFn:
     """Gemini analyser. `models`: explicit model chain (from --model); default = the fast chain from .env."""
 
     def analyse(jpeg: bytes) -> GarmentInfo:
-        from app import llm
-
-        return llm.generate_structured(
-            [llm.image_part(jpeg), PROMPT], GarmentInfo, system=SYSTEM, temperature=0.2,
-            model="fast", chain=models or None,
-        )
+        return analyse_garment(jpeg, chain=models or None)
 
     return analyse
 

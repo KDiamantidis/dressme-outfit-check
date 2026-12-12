@@ -1,7 +1,8 @@
 """Tool 5: search_wardrobe — find items in the chosen wardrobe that fix the gaps.
 
-Wardrobes: "men" and "women" (demo, Pixabay photos, data/wardrobes/) and "mine"
-(data/wardrobe.json, made from your own photos by scripts/import_wardrobe.py).
+Wardrobes: "men" and "women" (samples, Pixabay photos, data/wardrobes/), and "mine": the visitor's own
+pieces, made from their photos on the page and sent from their browser with each check (own_items()).
+scripts/import_wardrobe.py can still build data/wardrobe.json from a folder of photos.
 
 Plain scoring, no LLM: easy to test and explain.
 """
@@ -9,6 +10,7 @@ Plain scoring, no LLM: easy to test and explain.
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -59,6 +61,40 @@ class Match(BaseModel):
 class NeedResult(BaseModel):
     need: Need
     matches: list[Match]
+
+
+MAX_OWN_ITEMS = 60  # pieces accepted with one check (10 new per day, kept in the browser)
+OWN_ID = re.compile(r"^my-[a-z0-9]{6,16}$")
+SLOTS = ("top", "bottom", "dress", "shoes", "outerwear", "accessory")
+
+
+def own_items(raw: str | None) -> list[WardrobeItem]:
+    """The visitor's own pieces, sent by their browser as JSON. Anything odd is dropped, never trusted:
+    ids must look like ours, text is cleaned and cut short, ratings are clamped, photos stay in the browser."""
+    from app.tools.garment import clamp
+    from app.validation import clean_text
+
+    try:
+        data = json.loads(raw or "[]")
+    except (ValueError, TypeError):
+        return []
+    if not isinstance(data, list):
+        return []
+    items: dict[str, WardrobeItem] = {}
+    for x in data[:MAX_OWN_ITEMS]:
+        if not isinstance(x, dict):
+            continue
+        item_id, slot = str(x.get("id") or ""), str(x.get("type") or "")
+        name = clean_text(str(x.get("name") or ""), 60)
+        if not OWN_ID.match(item_id) or slot not in SLOTS or not name or item_id in items:
+            continue
+        items[item_id] = WardrobeItem(
+            id=item_id, name=name, type=slot,  # type: ignore[arg-type]
+            color=clean_text(str(x.get("color") or ""), 30) or "unknown",
+            style=clean_text(str(x.get("style") or ""), 60),
+            formality=clamp(x.get("formality")), warmth=clamp(x.get("warmth")),
+        )
+    return list(items.values())
 
 
 DARK = {"black", "charcoal", "navy", "dark", "dark grey", "dark brown", "dark green", "burgundy"}

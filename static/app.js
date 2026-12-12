@@ -160,19 +160,33 @@ function replayFor(venue, wardrobeName) {
 }
 
 // ---------- form helpers ----------
+// Which sample wardrobe (men/women): used for recorded runs, and for live checks when "My wardrobe" is empty.
 function selectedWardrobe() {
-  return (document.querySelector('input[name="wardrobe"]:checked') || {}).value || "men";
+  return (document.querySelector('input[name="sample"]:checked') || {}).value || "men";
 }
+function wardrobeSource() {
+  return (document.querySelector('input[name="wardrobe_source"]:checked') || {}).value || "sample";
+}
+const usingMine = () => wardrobeSource() === "mine" && !demoMode;
 
 function setWardrobe(name) {
-  const radio = document.querySelector(`input[name="wardrobe"][value="${name}"]`);
-  if (radio && !radio.checked) { radio.checked = true; loadWardrobe(); }
+  const radio = document.querySelector(`input[name="sample"][value="${name}"]`);
+  let reload = false;
+  if (radio && !radio.checked) { radio.checked = true; reload = true; }
+  if (demoMode && wardrobeSource() !== "sample") { // recorded runs used a sample wardrobe: show that one
+    document.querySelector('input[name="wardrobe_source"][value="sample"]').checked = true;
+    reload = true;
+  }
+  if (reload) loadWardrobe();
   updateWardrobeHint();
 }
 
 function updateWardrobeHint() {
-  const w = selectedWardrobe();
-  $("#wardrobe-hint").replaceChildren("Using the ", el("strong", { text: w === "women" ? "women's" : "men's" }), " sample wardrobe.");
+  const sample = el("strong", { text: selectedWardrobe() === "women" ? "women's" : "men's" });
+  const hint = $("#wardrobe-hint");
+  if (!usingMine()) hint.replaceChildren("Using the ", sample, " sample wardrobe.");
+  else if (myItems.length) hint.replaceChildren("Using ", el("strong", { text: "your wardrobe" }), ` (${myItems.length} piece${myItems.length === 1 ? "" : "s"}).`);
+  else hint.replaceChildren("Your wardrobe is empty: using the ", sample, " sample wardrobe.");
 }
 
 function fillForm(d) {
@@ -185,7 +199,7 @@ function fillForm(d) {
   clearPhoto();
   const occ = form.querySelector(`input[name="occasion"][value="${d.occasion || ""}"]`);
   if (occ) occ.checked = true;
-  if (document.querySelector(`input[name="wardrobe"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
+  if (document.querySelector(`input[name="sample"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
   else if (!d.wardrobe) setWardrobe("men");
   hideFormError();
 }
@@ -347,6 +361,9 @@ async function runCheck() {
   setBusy(true);
   research.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 
+  fd.set("wardrobe", usingMine() ? "mine" : selectedWardrobe());
+  fd.set("sample", selectedWardrobe());
+  if (usingMine()) fd.set("my_items", JSON.stringify(myItems.map(({ image, ...rest }) => rest))); // photos stay here
   let body = fd;
   let url = "/api/check";
   if (demoMode) {
@@ -678,7 +695,7 @@ function renderResult(data) {
     score_guide: isObj(data.score_guide) && [data.score_guide.outfit_formality, data.score_guide.crowd_formality]
       .every((n) => Number.isInteger(n) && n >= 1 && n <= 5) ? data.score_guide : null,
   };
-  const items = { ...wardrobe, ...(data.items || {}) };
+  const items = mergeItems(data.items);
   const req = lastRequest || {};
   const venue = data.venue;
   const profile = data.profile || {};
@@ -840,7 +857,7 @@ async function setupChat(data) {
     const r = replayList.find((x) => `demo:${x.id}` === data.session_id);
     questions = r ? r.questions : [];
   } else {
-    const items = { ...wardrobe, ...(data.items || {}) };
+    const items = mergeItems(data.items);
     const alts = isObj(data.answer) && Array.isArray(data.answer.alternatives) ? data.answer.alternatives : [];
     const alt = alts.find((x) => isObj(x) && Array.isArray(x.wardrobe_item_ids) && x.wardrobe_item_ids.length);
     const altItem = alt && items[alt.wardrobe_item_ids[0]];
@@ -877,7 +894,7 @@ chatForm.addEventListener("submit", async (event) => {
       if (ev.type === "step") thinking.textContent = ev.text;
       else if (ev.type === "reply") {
         const d = ev.data;
-        const its = Object.values(d.items || {});
+        const its = Object.values(mergeItems(d.items)).filter((it) => d.items && Object.hasOwn(d.items, it.id));
         thinking.replaceChildren(
           el("span", { text: d.reply }),
           d.updated_fit_score !== null && d.updated_fit_score !== undefined
@@ -902,25 +919,44 @@ const GROUPS = [
   ["shoes", "Shoes"], ["accessory", "Accessories"],
 ];
 
+// Pieces from the server carry no photo when they are your own: the photo lives only in this browser.
+function mergeItems(remote) {
+  const out = { ...wardrobe };
+  for (const [id, it] of Object.entries(isObj(remote) ? remote : {})) {
+    if (!isObj(it)) continue;
+    out[id] = { ...it, image: it.image || (wardrobe[id] && wardrobe[id].image) || null };
+  }
+  return out;
+}
+
+function renderGroups(list, items, card) {
+  list.replaceChildren(...GROUPS.flatMap(([type, label]) => {
+    const group = items.filter((i) => i.type === type);
+    if (!group.length) return [];
+    return [el("section", { class: "rail-group" }, el("h3", { text: label }), el("ul", {}, group.map(card)))];
+  }));
+}
+
 async function loadWardrobe() {
   const list = $("#wardrobe-list");
+  const mine = wardrobeSource() === "mine";
+  $("#my-add").hidden = !mine;
+  $("#sample-switch").hidden = mine && myItems.length > 0;
+  if (mine) {
+    wardrobe = Object.fromEntries(myItems.map((i) => [i.id, i]));
+    $("#wardrobe-count").textContent = `${myItems.length} piece${myItems.length === 1 ? "" : "s"}`;
+    renderGroups(list, myItems, myCard);
+    updateWardrobeHint();
+    return;
+  }
   const set = selectedWardrobe();
   list.setAttribute("aria-busy", "true");
   try {
     const { items } = await (await fetch(`/api/wardrobe?set=${encodeURIComponent(set)}`)).json();
-    if (set !== selectedWardrobe()) return; // the user switched again meanwhile
+    if (set !== selectedWardrobe() || wardrobeSource() === "mine") return; // the user switched again meanwhile
     wardrobe = Object.fromEntries(items.map((i) => [i.id, i]));
     $("#wardrobe-count").textContent = `${items.length} pieces`;
-    list.replaceChildren(...GROUPS.flatMap(([type, label]) => {
-      const group = items.filter((i) => i.type === type);
-      if (!group.length) return [];
-      return [el("section", { class: "rail-group" },
-        el("h3", { text: label }),
-        el("ul", {}, group.map((item) => {
-          const li = el("li", { "data-id": item.id }, piece(item, { meta: true }));
-          return li;
-        })))];
-    }));
+    renderGroups(list, items, (item) => el("li", { "data-id": item.id }, piece(item, { meta: true })));
   } catch {
     $("#wardrobe-count").textContent = "Could not load the wardrobe.";
   } finally {
@@ -928,11 +964,123 @@ async function loadWardrobe() {
   }
 }
 
-document.querySelectorAll('input[name="wardrobe"]').forEach((r) => r.addEventListener("change", () => {
-  try { localStorage.setItem("dressme-wardrobe", r.value); } catch { /* private mode */ }
+document.querySelectorAll('input[name="sample"], input[name="wardrobe_source"]').forEach((r) => r.addEventListener("change", () => {
+  try {
+    localStorage.setItem(r.name === "sample" ? "dressme-wardrobe" : "dressme-wardrobe-source", r.value);
+  } catch { /* private mode */ }
+  setStatus("");
   loadWardrobe();
   updateWardrobeHint();
 }));
+
+// ---------- my wardrobe: your own clothes, kept in this browser ----------
+const MY_KEY = "dressme-my-wardrobe";
+const TYPES = [["top", "Top"], ["bottom", "Trousers or skirt"], ["dress", "Dress"], ["shoes", "Shoes"],
+  ["outerwear", "Outerwear"], ["accessory", "Accessory"]];
+
+function readMyItems() {
+  try {
+    const list = JSON.parse(localStorage.getItem(MY_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((i) => isObj(i) && /^my-[a-z0-9]{6,16}$/.test(i.id) && str(i.name)) : [];
+  } catch { return []; }
+}
+let myItems = readMyItems();
+
+function saveMyItems() {
+  try {
+    localStorage.setItem(MY_KEY, JSON.stringify(myItems));
+    return true;
+  } catch {
+    setStatus("This browser has no room left for more photos. Remove a piece first.");
+    return false;
+  }
+}
+
+function setStatus(text) {
+  const s = $("#my-status");
+  s.textContent = text;
+  s.hidden = !text;
+}
+
+function myCard(item) {
+  const name = el("input", { class: "my-name", value: item.name, maxlength: "60", "aria-label": "Name" });
+  name.addEventListener("change", () => {
+    const v = name.value.trim().slice(0, 60);
+    if (!v) { name.value = item.name; return; }
+    item.name = v;
+    saveMyItems();
+  });
+  const type = el("select", { class: "my-type", "aria-label": `Type of ${item.name}` },
+    TYPES.map(([v, label]) => el("option", { value: v, selected: v === item.type ? "" : null, text: label })));
+  type.addEventListener("change", () => { item.type = type.value; saveMyItems(); loadWardrobe(); });
+  const remove = el("button", { type: "button", class: "link-button my-remove", text: "Remove", "aria-label": `Remove ${item.name}` });
+  remove.addEventListener("click", () => {
+    myItems = myItems.filter((i) => i.id !== item.id);
+    saveMyItems();
+    loadWardrobe();
+  });
+  return el("li", { "data-id": item.id, class: "my-piece" },
+    el("figure", { class: "piece-photo" }, el("div", { class: "frame" },
+      item.image ? el("img", { src: item.image, alt: item.name, width: "300", height: "375" })
+        : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, role: "img", "aria-label": item.name }))),
+    name, type, remove);
+}
+
+// Shrink a phone photo before upload (faster on mobile data); the server shrinks it again anyway.
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * k);
+    c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", 0.88));
+    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
+  } catch { return file; }
+}
+
+let adding = false;
+async function addPhotos(files) {
+  if (adding || !files.length) return;
+  adding = true;
+  document.querySelectorAll(".add-btn input").forEach((i) => { i.disabled = true; });
+  let added = 0;
+  try {
+    for (let n = 0; n < files.length; n++) {
+      setStatus(files.length > 1 ? `Reading photo ${n + 1} of ${files.length}…` : "Reading your photo…");
+      const body = new FormData();
+      body.set("photo", await shrink(files[n]));
+      let res;
+      try {
+        res = await fetch("/api/wardrobe/item", { method: "POST", body });
+      } catch {
+        setStatus("Lost the connection. Please try again.");
+        return;
+      }
+      if (!res.ok) {
+        const err = await errorOf(res);
+        setStatus(err.text);
+        if (err.code === "limit" || err.code === "quota") return;
+        continue;
+      }
+      const { item } = await res.json();
+      if (!isObj(item) || !/^my-[a-z0-9]{6,16}$/.test(item.id)) continue;
+      myItems.push(item);
+      if (!saveMyItems()) { myItems.pop(); return; }
+      added++;
+      loadWardrobe();
+    }
+    setStatus(added ? `Added ${added} piece${added === 1 ? "" : "s"}. Check the name and type.` : $("#my-status").textContent);
+  } finally {
+    adding = false;
+    document.querySelectorAll(".add-btn input").forEach((i) => { i.disabled = false; i.value = ""; });
+    loadWardrobe();
+  }
+}
+
+["#my-upload", "#my-camera"].forEach((sel) => $(sel).addEventListener("change", (e) => addPhotos([...e.target.files])));
 
 // ---------- photo input ----------
 const photoInput = form.elements.photo;
@@ -983,8 +1131,11 @@ document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () 
 // ---------- start ----------
 try {
   const saved = localStorage.getItem("dressme-wardrobe");
-  const radio = saved && document.querySelector(`input[name="wardrobe"][value="${saved}"]`);
+  const radio = saved && document.querySelector(`input[name="sample"][value="${saved}"]`);
   if (radio) radio.checked = true;
+  const source = localStorage.getItem("dressme-wardrobe-source");
+  const src = source && document.querySelector(`input[name="wardrobe_source"][value="${source}"]`);
+  if (src) src.checked = true;
 } catch { /* private mode */ }
 
 form.elements.date.value = todayISO();
