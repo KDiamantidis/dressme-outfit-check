@@ -65,7 +65,7 @@ def find(replay_id: str | None = None, venue: str | None = None, wardrobe: str |
     if venue:
         v = _slug(venue)
         matches = [r for r in replays.values() if v and v in _slug(r.get("request", {}).get("venue", ""))]
-        matches.sort(key=lambda r: r.get("request", {}).get("wardrobe") != wardrobe)
+        matches.sort(key=lambda r: (r.get("request", {}).get("wardrobe") != wardrobe, r.get("order", 50)))
         if matches:
             return matches[0]
     return None

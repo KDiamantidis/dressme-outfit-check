@@ -100,7 +100,7 @@ def main() -> None:
                     "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(img)},
         "events": events, "chat": chats,
     }, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"\nsaved {out_path.relative_to(ROOT)}  ({payload['timing']['total_ms'] / 1000:.1f}s, calls {payload['llm_calls']})")
+    print(f"\nsaved {out_path}  ({payload['timing']['total_ms'] / 1000:.1f}s, calls {payload['llm_calls']})")
 
 
 if __name__ == "__main__":
