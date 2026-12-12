@@ -228,6 +228,36 @@ def strip_ids_everywhere(answer: FinalAnswer, names: dict[str, str]) -> bool:
     return answer.model_dump_json() != before
 
 
+GARMENT_WORDS = {
+    "shirt": "shirt", "shirts": "shirt", "button-up": "shirt", "button-down": "shirt", "blouse": "blouse",
+    "tee": "tee", "t-shirt": "tee", "knit": "knit", "sweater": "knit", "jumper": "knit",
+    "hoodie": "hoodie", "dress": "dress", "skirt": "skirt", "jeans": "jeans", "trousers": "trousers",
+    "chinos": "trousers", "pants": "trousers", "shorts": "shorts", "coat": "coat", "overcoat": "coat",
+    "parka": "coat", "jacket": "jacket", "blazer": "blazer", "boots": "boots", "boot": "boots",
+    "sneakers": "sneakers", "trainers": "sneakers", "high-tops": "sneakers", "heels": "heels", "pumps": "heels",
+    "flats": "flats", "loafers": "loafers", "shoes": "shoes", "scarf": "scarf", "bag": "bag", "belt": "belt",
+}
+
+
+def _garments_in(text: str) -> set[str]:
+    return {GARMENT_WORDS[w] for w in re.findall(r"[a-z][a-z-]*", (text or "").lower()) if w in GARMENT_WORDS}
+
+
+def match_main_item(change: str, item_id: str, names: dict[str, str]) -> str:
+    """The id that fits the change text: a real run said "a dark shirt" but linked a pink coat.
+
+    Only acts when the text names a garment. Keeps the id when the item's garment is named; else picks the
+    searched item whose garment is named (most shared words); else '' (better no photo than a wrong one)."""
+    said = _garments_in(change)
+    if not item_id or not said or item_id not in names:
+        return item_id
+    if _garments_in(names[item_id]) & said:
+        return item_id
+    words = set(re.findall(r"[a-z]+", change.lower()))
+    fits = [(len(words & set(re.findall(r"[a-z]+", n.lower()))), i) for i, n in names.items() if _garments_in(n) & said]
+    return max(fits)[1] if fits else ""
+
+
 def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str], names: dict[str, str] | None = None) -> list[str]:
     """Make the model's answer follow the facts (in place). Returns notes on what was changed (for the log)."""
     changed: list[str] = []
@@ -242,6 +272,12 @@ def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str], names
         if answer.main_change.wardrobe_item_id:
             changed.append(f"unknown main item id {answer.main_change.wardrobe_item_id!r} removed")
         answer.main_change.wardrobe_item_id = ""
+    if names:
+        fitted = match_main_item(answer.main_change.change, answer.main_change.wardrobe_item_id,
+                                 {i: n for i, n in names.items() if i in wardrobe_ids})
+        if fitted != answer.main_change.wardrobe_item_id:
+            changed.append(f"main item {answer.main_change.wardrobe_item_id!r} did not match the change text; now {fitted!r}")
+            answer.main_change.wardrobe_item_id = fitted
     main_id = answer.main_change.wardrobe_item_id
 
     # Alternatives: real ids, never the main item again, no duplicates.

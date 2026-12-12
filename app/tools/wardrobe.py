@@ -168,7 +168,11 @@ def needs_for(crowd_formality: int | None, outfit: dict | None, weather: dict | 
                       keywords=["boots"] if cold else [],
                       reason=f"shoes at the crowd's formality ({target}/5)" + (" with grip for ice" if cold else "")))
 
-    gaps = [(abs(g.get("formality", target) - target), g.get("type")) for g in garments if g.get("type") in ("top", "bottom", "dress")]
-    slot = max(gaps)[1] if gaps else "top"
-    needs.append(Need(slot=slot, target_formality=target, reason=f"{slot} closer to the crowd's formality ({target}/5)"))
-    return needs[:3]
+    # Every top/bottom that is off from the crowd (biggest gap first), so the model can swap the piece it
+    # actually wants to swap: a real run asked for "a dark shirt" when only bottoms had been searched.
+    gaps = sorted(((abs(g.get("formality", target) - target), g.get("type")) for g in garments
+                   if g.get("type") in ("top", "bottom", "dress")), reverse=True)
+    slots = list(dict.fromkeys(t for gap, t in gaps if gap >= 1)) or ([gaps[0][1]] if gaps else ["top"])
+    for slot in slots[:2]:
+        needs.append(Need(slot=slot, target_formality=target, reason=f"{slot} closer to the crowd's formality ({target}/5)"))
+    return needs[:4]

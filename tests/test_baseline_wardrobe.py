@@ -62,7 +62,7 @@ def test_needs_for_cold_night_at_a_dressy_venue():
     outfit = {"garments": [{"type": "top", "formality": 1}, {"type": "bottom", "formality": 3},
                            {"type": "shoes", "formality": 2}]}
     needs = needs_for(4, outfit, {"available": True, "min_feels_like_c": -12})
-    assert [n.slot for n in needs] == ["outerwear", "shoes", "top"]  # top is furthest from formality 4
+    assert [n.slot for n in needs] == ["outerwear", "shoes", "top", "bottom"]  # top furthest from 4, bottom also off
     assert needs[0].min_warmth == 5 and needs[0].target_formality == 4
     assert needs[1].keywords == ["boots"] and needs[1].min_warmth == 3
 
@@ -155,3 +155,13 @@ def test_needs_for_a_dress():
     needs = needs_for(4, {"garments": [{"type": "dress", "formality": 2}, {"type": "shoes", "formality": 4}]},
                       {"available": True, "min_feels_like_c": 15})
     assert [n.slot for n in needs] == ["shoes", "dress"]
+
+
+def test_needs_for_searches_the_top_when_jeans_and_hoodie_are_both_casual():
+    from app.tools.wardrobe import needs_for
+
+    outfit = {"garments": [{"type": "top", "formality": 2}, {"type": "bottom", "formality": 1}, {"type": "shoes", "formality": 1}]}
+    needs = needs_for(3, outfit, {"available": True, "min_feels_like_c": -2})
+    assert [n.slot for n in needs] == ["outerwear", "shoes", "bottom", "top"]
+    on_target = needs_for(3, {"garments": [{"type": "top", "formality": 3}]}, {"available": False})
+    assert [n.slot for n in on_target] == ["shoes", "top"]

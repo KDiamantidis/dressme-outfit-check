@@ -231,3 +231,24 @@ def test_summer_line_only_claims_lower_confidence_when_it_was_lowered():
     lo = fact_lines(facts(profile={"photos_used": 10, "photos_with_people": 4, "photo_season": "summer"}))
     assert any("so confidence is lower" in x for x in hi)
     assert not any("so confidence is lower" in x for x in lo) and any("look like summer" in x for x in lo)
+
+
+def test_main_item_must_match_the_change_text():
+    from app.answer import match_main_item
+
+    names = {"outer-pink-wool-coat": "Pink wool coat", "top-black-silk-blouse": "Black silk blouse",
+             "top-pink-shirt": "Pink shirt", "shoes-black-boots": "Black leather lace-up boots"}
+    # the real run: "a dark shirt" linked to a coat -> the shirt that was searched
+    assert match_main_item("Swap your grey hoodie for a dark shirt", "outer-pink-wool-coat", names) == "top-pink-shirt"
+    no_shirt = {k: v for k, v in names.items() if k != "top-pink-shirt"}
+    assert match_main_item("Swap your grey hoodie for a dark shirt", "outer-pink-wool-coat", no_shirt) == ""
+    assert match_main_item("Switch to sturdy leather boots", "shoes-black-boots", names) == "shoes-black-boots"
+    assert match_main_item("Add your pink wool coat on top", "outer-pink-wool-coat", names) == "outer-pink-wool-coat"
+    assert match_main_item("Add a warmer layer", "outer-pink-wool-coat", names) == "outer-pink-wool-coat"  # no garment named
+    assert match_main_item("Swap the hoodie for your black silk blouse", "outer-pink-wool-coat", names) == "top-black-silk-blouse"
+
+
+def test_top_layer_wording_keeps_the_coat():
+    from app.answer import match_main_item
+
+    assert match_main_item("Add a warm top layer", "outer-pink-wool-coat", {"outer-pink-wool-coat": "Pink wool coat"}) == "outer-pink-wool-coat"
