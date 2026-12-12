@@ -238,6 +238,7 @@ and the final answer after the guardrails (must always pass). Results go to `eva
 - Venue data and photos: Google Maps Platform (Places API New). Shown live, never stored.
 - Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
 - Demo wardrobe photos: [Pixabay](https://pixabay.com/) contributors, listed one by one in [data/wardrobes/CREDITS.md](data/wardrobes/CREDITS.md).
+- Flat-lay test photo: Ylanite on Pixabay, see [data/demo_outfits/README.md](data/demo_outfits/README.md).
 - Fonts: Bodoni Moda and Jost, SIL Open Font License, self-hosted in `static/fonts/` (see its LICENSE.md).
 - AI: Google Gemini.
 
