@@ -1,7 +1,8 @@
 """The trip to the venue and back: how many minutes you spend outside, and what that means for the coat.
 
-All in code, no AI and no paid API. The only outside call is Open-Meteo's free geocoder, when the visitor
-types an area instead of sharing their location.
+All in code, no AI. The starting point comes from the visitor's shared location, or from a place they picked
+in the address suggestions (Google Place Details asking for the location only), or, when that is not there
+or fails, from Open-Meteo's free geocoder with the words they typed.
 
 Privacy: the starting point is rounded to a ~200 m grid before use, never stored, never logged and never
 sent to the AI. The agent only gets the distance and the minutes outside.
@@ -16,7 +17,7 @@ from datetime import datetime, timedelta
 from pydantic import BaseModel, Field
 
 from app import http
-from app.tools.venue import distance_km
+from app.tools.venue import DETAILS_URL, _headers, distance_km
 from app.tools.weather import GEOCODE_URL, parse_local
 
 MODES = {"walk": "walking", "taxi": "by taxi or car", "transit": "on public transport"}
@@ -61,6 +62,24 @@ def geocode_near(text: str, near_lat: float, near_lng: float) -> tuple[float, fl
         return None
     best = min(results, key=lambda r: distance_km(float(r["latitude"]), float(r["longitude"]), near_lat, near_lng))
     return round_point(float(best["latitude"]), float(best["longitude"]))
+
+
+PLACE_POINT_FIELDS = "location"  # Place Details for the point only: the cheapest field, nothing else is asked
+
+
+def place_point(place_id: str, session_token: str = "") -> tuple[float, float] | None:
+    """A starting point picked from the suggestions -> rounded (lat, lng). Google Place Details, location only.
+
+    The session token closes the visitor's typing session. Raises ExternalError when Google fails.
+    """
+    params = {"sessionToken": session_token} if session_token else None
+    resp = http.request("GET", DETAILS_URL.format(place_id=place_id), headers=_headers(PLACE_POINT_FIELDS),
+                        params=params, retries=1)
+    loc = (resp.json() or {}).get("location") or {}
+    try:
+        return round_point(float(loc["latitude"]), float(loc["longitude"]))
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 class Leg(BaseModel):

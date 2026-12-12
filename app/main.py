@@ -264,6 +264,8 @@ async def check(
     origin_lat: str = Form("", max_length=32),
     origin_lng: str = Form("", max_length=32),
     origin_text: str = Form("", max_length=200),
+    origin_place_id: str = Form("", max_length=400),
+    origin_session: str = Form("", max_length=64),
     place_id: str = Form("", max_length=400),
     place_session: str = Form("", max_length=64),
     city_lat: str = Form("", max_length=32),
@@ -314,6 +316,7 @@ async def check(
     notes = list(form.notes)
     mode, origin, origin_words = clean_trip(travel_mode, origin_lat, origin_lng, origin_text)
     pid, place_token = clean_place(place_id, place_session)
+    origin_pid, origin_token = clean_place(origin_place_id, origin_session) if not origin else ("", "")
     items = None
     if wardrobe == "mine":
         items = own_items(my_items) or None
@@ -330,6 +333,7 @@ async def check(
             notes=notes,
             occasion=clean_occasion(occasion),
             travel_mode=mode, origin=origin, origin_text=origin_words,
+            origin_place_id=origin_pid, origin_session=origin_token,
             place_id=pid, place_session=place_token, city_point=clean_point(city_lat, city_lng),
         )
     )
@@ -432,19 +436,60 @@ async def suggest_venue(request: Request, q: str = "", lat: float | None = None,
         return _suggest_off()
     key = suggest.venue_cache_key(q, *point)
     if suggest.venue_cache.get(key) is None:  # only a call to Google counts against the daily caps
-        s = get_settings()
-        allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + ip, s.max_autocomplete_per_ip_per_day)
-        if not allowed:
-            return _suggest_off("You have used today's venue suggestions. Type the full venue name instead.")
-        allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + GLOBAL_KEY, s.max_autocomplete_per_day)
-        if not allowed:
-            await asyncio.to_thread(db.refund, "ac:" + ip)
-            return _suggest_off("Venue suggestions are paused for today. Type the full venue name instead.")
+        off = await _autocomplete_cap(ip, "Type the full venue name instead.")
+        if off is not None:
+            return off
     try:
         return {"suggestions": await asyncio.to_thread(suggest.suggest_venues, q, point[0], point[1], token)}
     except ExternalError as exc:
         log.info("venue suggestions failed: %s", exc)
         return bad_request("Venue suggestions are not available right now. Type the full name instead.", 502, "error")
+
+
+async def _autocomplete_cap(ip: str, fallback: str) -> JSONResponse | None:
+    """Count one Places Autocomplete call against the daily caps (per visitor and for all); None = allowed."""
+    s = get_settings()
+    allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + ip, s.max_autocomplete_per_ip_per_day)
+    if not allowed:
+        return _suggest_off(f"You have used today's suggestions. {fallback}")
+    allowed, _ = await asyncio.to_thread(db.check_and_count, "ac:" + GLOBAL_KEY, s.max_autocomplete_per_day)
+    if not allowed:
+        await asyncio.to_thread(db.refund, "ac:" + ip)
+        return _suggest_off(f"Suggestions are paused for today. {fallback}")
+    return None
+
+
+class StartIn(BaseModel):
+    q: str = Field("", max_length=200)
+    lat: float | None = None
+    lng: float | None = None
+    session: str = Field("", max_length=64)
+
+
+@app.post("/api/suggest/start")
+async def suggest_start(body: StartIn, request: Request):
+    """Starting points for the letters typed (min 2): full addresses, areas and places near the city, nearest
+    first. POST, so the letters (maybe a home address) never land in a URL or the access log; not cached,
+    never logged. The same limits as the venue suggestions.
+    """
+    q = body.q
+    if len(" ".join(q.split())) < suggest.MIN_CHARS:
+        return {"suggestions": []}
+    point = clean_point(str(body.lat) if body.lat is not None else "", str(body.lng) if body.lng is not None else "")
+    if point is None:
+        return bad_request("Pick the city first.")
+    token = body.session if SESSION_TOKEN_RE.match(body.session or "") else ""
+    ip = client_ip(request)
+    if not _suggest_minute.allow("s:" + ip):
+        return _suggest_off("Suggestions are paused for a moment. Type the area instead.")
+    off = await _autocomplete_cap(ip, "Type the area instead.")
+    if off is not None:
+        return off
+    try:
+        return {"suggestions": await asyncio.to_thread(suggest.suggest_starts, q, point[0], point[1], token)}
+    except ExternalError as exc:
+        log.info("starting point suggestions failed: %s", type(exc).__name__)  # never the letters typed
+        return bad_request("Address suggestions are not available right now. Type the area instead.", 502, "error")
 
 
 # ---- demo replay (recorded real runs, no Gemini calls) -------------------------------------

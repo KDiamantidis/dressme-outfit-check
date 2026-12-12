@@ -195,6 +195,7 @@ function fillForm(d) {
   setOccasion(d.occasion || "");
   clearLocation();
   form.elements.origin_text.value = d.origin_text || "";
+  clearOriginPick();
   setTravelMode(d.travel_mode || "");
   if (document.querySelector(`input[name="sample"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
   else if (!d.wardrobe) setWardrobe("men");
@@ -347,6 +348,7 @@ async function runCheck(opts = {}) {
   const cmp = opts.compare || null;
   const fd = new FormData(form);
   (cmp ? cmpWhere : mainWhere).apply(fd);
+  applyOrigin(fd);
   if (!cmp) {
     const problem = validate(fd);
     if (problem) { showFormError(...problem); return; }
@@ -443,6 +445,7 @@ async function runCheck(opts = {}) {
     finishSteps();
     stopClock();
     (cmp ? cmpWhere : mainWhere).endSession();
+    originSession = newToken(); // its Place Details call ended the typing session
     compareRunning = false;
     setBusy(false);
   }
@@ -1227,6 +1230,7 @@ $("#use-location").addEventListener("click", () => {
     form.elements.origin_lat.value = lat;
     form.elements.origin_lng.value = lng;
     originText.value = "";
+    clearOriginPick();
     const clear = el("button", { type: "button", class: "link-button", text: "Clear" });
     clear.addEventListener("click", clearLocation);
     say("Using your location, rounded to about 200 m. It is not saved.", clear);
@@ -1479,6 +1483,44 @@ const pickerOf = (pre) => wherePicker({
   venueInput: $(`#${pre}venue-input`), venueList: $(`#${pre}venue-list`), venueNote: $(`#${pre}venue-note`),
 });
 const mainWhere = pickerOf("");
+
+// ---------- where you start: addresses, areas and places (Places Autocomplete, through our API) ----------
+// Biased to the venue's city, nearest first. Sent as POST so the letters (maybe a home address) never sit in
+// a URL. A picked place goes with the check as its id: the server asks Google for its point only, rounds it
+// to ~200 m and drops it. Typed words without a pick still work (free geocoder on the server).
+const originNote = $("#origin-note");
+let originPick = null;
+let originSession = newToken();
+function clearOriginPick() { originPick = null; originNote.textContent = ""; if (originCombo) originCombo.reset(); }
+const originCombo = combo({
+  input: originText, list: $("#origin-list"), note: originNote,
+  fetcher: async (q) => {
+    const city = mainWhere.state.city;
+    if (demoMode || !city) return []; // no city point: the typed words are looked up on the server
+    const res = await fetch("/api/suggest/start", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q, lat: city.lat, lng: city.lng, session: originSession }) });
+    if (!res.ok) throw new Error((await errorOf(res)).text);
+    return (await res.json()).suggestions || [];
+  },
+  label: (p) => ({ main: p.name, sub: p.address }),
+  onPick: (p) => {
+    originPick = { place_id: p.place_id, name: p.name };
+    originText.value = p.name;
+    originNote.textContent = p.address || "";
+  },
+  onType: ({ settled }) => {
+    if (!settled) {
+      if (originPick && originText.value !== originPick.name) originPick = null;
+      if (!originPick) originNote.textContent = "";
+    }
+  },
+});
+function applyOrigin(fd) {
+  if (originPick && originPick.name === originText.value && !form.elements.origin_lat.value) {
+    fd.set("origin_place_id", originPick.place_id);
+    fd.set("origin_session", originSession);
+  }
+}
 const cmpWhere = pickerOf("cmp-");
 
 // ---------- start ----------

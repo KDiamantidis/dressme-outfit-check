@@ -326,6 +326,9 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .form legend .optional { font-family: var(--sans); font-style: normal; font-weight: 400; font-size: 15px; color: var(--muted); }
 .trip-from { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; }
 .trip-from .link-button { margin-bottom: 8px; white-space: nowrap; }
+/* the picked address's town sits under the field without pushing "Use my location" out of line */
+.trip-from .combo-note { position: absolute; top: 100%; left: 0; right: 0; margin-top: 4px; min-height: 0; }
+.trip-from { margin-bottom: 26px; }
 .trip-status { margin-top: 10px; font-size: 16px; color: var(--muted); }
 .trip-status .link-button { margin-left: 8px; }
 .trip.is-off .trip-from, .trip.is-off .occasion-chips { opacity: 0.45; }

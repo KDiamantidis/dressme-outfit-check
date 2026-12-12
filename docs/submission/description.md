@@ -46,7 +46,7 @@ Also on the page:
   and their photos stay in your browser; nothing is stored on the server.
 - **Share card:** save the result as a clean image (venue, score, verdict, the one change, the coldest hour). It
   never contains a photo of you.
-- **Getting there (optional):** *Use my location* or an area name, and how you travel. One line on the result:
+- **Getting there (optional):** *Use my location*, or an address or area picked from suggestions, and how you travel. One line on the result:
   *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A queue in the reviews adds time.
   No extra AI call; your location is rounded to about 200 m, used once and never stored or sent to the AI.
 - **City first, then the venue,** picked from suggestions as you type: cities from Open-Meteo's free geocoder,
@@ -99,7 +99,7 @@ so a cached check usually needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in on
 
 **Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
-scrolling a venue's photos by hand. dressme does that research in about 5 seconds for a venue it has already studied (15 to 60 seconds when the AI service is busy).
+scrolling a venue's photos by hand. dressme does that research in about 5–30 seconds, depending on how busy the AI is.
 
 **How it makes money (next steps, not built yet):**
 1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly

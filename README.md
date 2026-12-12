@@ -18,7 +18,7 @@ You give:
 - **Your outfit:** a photo (you wearing it, or the clothes laid out flat) or a short text
 - **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (men / women)
 - **Occasion (optional):** in your own words, for example *"my friend's birthday at a cocktail bar"*, or tap an idea (Night out, Date, Birthday, After work, Club night, Dinner) to fill the field
-- **Getting there (optional):** where you are coming from (*Use my location*, or an area name) and how: walk, taxi or car, public transport
+- **Getting there (optional):** where you are coming from (*Use my location*, or an address or area picked from suggestions) and how: walk, taxi or car, public transport
 
 The agent researches live on the page and answers with one short result card, only what helps you decide:
 
@@ -89,10 +89,10 @@ Record a new one with a real key: `python scripts/record_replay.py "Work-Work" T
 
 A taxi door to door at −10 °C needs no coat; a 20-minute walk home at 03:00 does. So the form has two optional questions:
 
-- **Where are you coming from?** *Use my location* (the browser asks for permission) or an area name, looked up with Open-Meteo's free geocoder (the match nearest the venue wins).
+- **Where are you coming from?** *Use my location* (the browser asks for permission), or type: full addresses, areas and places are suggested (Places Autocomplete New, biased to the venue's city, nearest first, through our server like the venue field). The picked place's point comes from Place Details asking for the `location` field only. If nothing is picked, or Google fails, the typed words go to Open-Meteo's free geocoder (the match nearest the venue wins). Starting-point suggestions are sent as POST (never in a URL or access log), not cached, and count against the same caps as venue suggestions.
 - **How are you getting there?** Walk / Taxi or car / Public transport. Tap a chosen one again to clear it.
 
-All in code (`app/tools/travel.py`), **no extra Gemini call and no paid API**:
+All in code (`app/tools/travel.py`), **no extra Gemini call** (a picked address costs one cheap Place Details call):
 
 | | Minutes outside, each way |
 |---|---|
@@ -236,7 +236,7 @@ How one check works:
 | `get_weather_window(lat, lng, start, end)` | Hourly weather in your time window: coldest "feels like" moment, rain chance, wind, and a "what to bring" hint. Clear message if the date is more than 16 days ahead. | Open-Meteo (free, no key) |
 | `analyze_outfit(photo or text)` | Lists your garments (type, color, style, formality 1–5). Detects if the photo is **worn** (then it also comments on fit and proportions) or a **flat lay** (then it says fit cannot be judged). | Gemini vision |
 | `search_wardrobe(needs)` | Finds items in your wardrobe that fix the gaps ("darker, more formal shoes", "warm outer layer"). Simple, explainable scoring. | Your pieces (sent from your browser with the check) or `data/wardrobes/men`, `women` |
-| `plan_travel(mode, origin, venue, start, end)` | Optional. Minutes outside on the way there and home, the feels-like temperature then, and the coat that needs (none for a few minutes). A queue in the reviews adds time. Plain code, not offered to the model. | Open-Meteo geocoder (only for a typed area) |
+| `plan_travel(mode, origin, venue, start, end)` | Optional. Minutes outside on the way there and home, the feels-like temperature then, and the coat that needs (none for a few minutes). A queue in the reviews adds time. Plain code, not offered to the model. | Place Details, `location` only (picked address), or the Open-Meteo geocoder (typed area) |
 | `baseline_style(city, venue_type)` | Fallback when fewer than 3 venue photos show guests: typical style for this venue type in this city. Always **low confidence**. Cached. | Gemini |
 
 Every tool is a plain Python function with typed (pydantic) input and output, and has unit tests that run without the LLM or the network.
@@ -331,7 +331,7 @@ and the final answer after the guardrails (must always pass). Results go to `eva
 - The agent looks **only at clothing**. Prompts tell Gemini never to identify, describe or judge people, faces, bodies, age, gender or ethnicity.
 - **Google photos and review texts are never written to disk.** They are kept only in the server's memory (a small recent-venues list), never on disk. We cache only our own derived text profile (for example "smart casual, dark colors, sneakers").
 - Your outfit photo is kept in memory only during the research step, then dropped (also when the check fails). It is never stored.
-- **Getting there:** your location is rounded to about 200 m in the browser and again on the server, used once for the distance, then dropped. It is never stored, logged or sent to the AI; the AI gets only minutes and temperatures.
+- **Getting there:** your location (shared, or the point of a picked address) is rounded to about 200 m before use (a shared location already in the browser), used once for the distance, then dropped. It is never stored, logged or sent to the AI; the AI gets only minutes and temperatures.
 - **My wardrobe** lives in your browser. Photos of your clothes are read once in memory and never stored on the server; checks send your pieces without photos, and they stay only in that check's session.
 - The request log has no images and no IP addresses: time, venue, city, duration, number of tool calls, outcome, and the number of AI calls or the error type.
 - The page footer credits Google Maps, Open-Meteo and Pixabay in one line; full sources are on `/about`.

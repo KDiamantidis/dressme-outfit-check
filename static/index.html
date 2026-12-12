@@ -105,11 +105,14 @@
           <fieldset class="trip" id="trip">
             <legend>Getting there <span class="optional">(optional)</span></legend>
             <div class="trip-from">
-              <label class="field">
-                <span class="field-label">Where are you coming from?</span>
-                <input name="origin_text" id="origin-text" maxlength="80" autocomplete="off"
-                       placeholder="An area, e.g. Grünerløkka">
-              </label>
+              <div class="field combo">
+                <label class="field-label" for="origin-text">Where are you coming from?</label>
+                <input name="origin_text" id="origin-text" maxlength="80" autocomplete="off" spellcheck="false"
+                       placeholder="An address or an area" role="combobox" aria-autocomplete="list"
+                       aria-expanded="false" aria-controls="origin-list" aria-describedby="origin-note">
+                <ul id="origin-list" class="suggest" role="listbox" aria-label="Starting points" hidden></ul>
+                <p id="origin-note" class="combo-note" aria-live="polite"></p>
+              </div>
               <button type="button" id="use-location" class="link-button">Use my location</button>
             </div>
             <p id="origin-status" class="trip-status" role="status" hidden></p>

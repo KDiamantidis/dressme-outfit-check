@@ -341,16 +341,24 @@ def _plan_trip(session: Session, start: str, end: str, emit: Emit) -> dict | Non
     """
     req = session.request
     origin, origin_text, mode = req.origin, req.origin_text, req.travel_mode
-    req.origin, req.origin_text = None, ""
-    if not (origin or origin_text or mode):
+    origin_pid, origin_token = req.origin_place_id, req.origin_session
+    req.origin, req.origin_text, req.origin_place_id, req.origin_session = None, "", "", ""
+    if not (origin or origin_text or origin_pid or mode):
         return None
     t0 = time.perf_counter()
     emit({"type": "step", "tool": "travel", "text": "Counting your time outside on the way…"})
     venue = session.facts.get("venue")
     vpoint = (venue["lat"], venue["lng"]) if venue and (venue.get("lat") or venue.get("lng")) else None
     trip: travel_mod.Travel | None = None
+    if origin_pid and not origin:  # picked from the address suggestions: Place Details, location only
+        try:
+            origin = travel_mod.place_point(origin_pid, origin_token)
+        except ExternalError as exc:  # Google failed: the typed words go to the free geocoder below
+            log.info("starting point lookup failed, using the geocoder: %s", type(exc).__name__)
+        if origin is None and not origin_text:
+            trip = travel_mod.Travel(available=False, note="I could not look up that starting point, so I did not count the trip.")
     try:
-        if origin_text and not origin:
+        if trip is None and origin_text and not origin:
             if not vpoint:
                 trip = travel_mod.Travel(available=False, note="I could not place the venue on the map, so I did not count the trip.")
             else:

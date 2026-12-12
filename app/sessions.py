@@ -45,6 +45,8 @@ class CheckRequest:
     travel_mode: str = ""  # "walk", "taxi", "transit" or ""
     origin: tuple[float, float] | None = None
     origin_text: str = ""
+    origin_place_id: str = ""  # picked from the address suggestions: Place Details (location only) at check time
+    origin_session: str = ""
 
 
 @dataclass

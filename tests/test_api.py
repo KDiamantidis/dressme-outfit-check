@@ -158,7 +158,7 @@ def test_ui_hero_pickers_and_credits():
     for field in ("city", "venue", "cmp-city", "cmp-venue"):
         assert f'id="{field}-input"' in html and f'aria-controls="{field}-list"' in html
         assert f'id="{field}-list" class="suggest" role="listbox"' in html
-    assert html.count('role="combobox"') == 4
+    assert html.count('role="combobox"') == 5  # + where you start from
     # the comparison is opt-in: a button under the result, never shown by itself
     assert 'id="compare"' in html and 'id="compare-pick"' in html and "hidden" in html
     assert "Compare with another place" in js and "Which place fits your outfit better?" in js
