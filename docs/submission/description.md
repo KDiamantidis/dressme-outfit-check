@@ -21,8 +21,8 @@ dressme is a specialized agent for one question: *does my outfit fit the place I
 
 You give the venue, the city, the hours you will be out (24-hour pickers; a night can run past midnight), and
 your outfit in any mix: pieces you tap in your wardrobe, up to 4 photos (worn or laid flat), and a few words.
-Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe of 50 pieces
-per style. **About you** (optional, saved only in your browser): style (Menswear, Womenswear or Both) picks
+Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe (82 menswear and
+90 womenswear pieces, labelled by hand, with close pieces on purpose: six black dresses). **About you** (optional, saved only in your browser): style (Menswear, Womenswear or Both) picks
 the sample wardrobe, and an age range tunes the advice. It is never stored or logged on our server, and
 never guessed from photos.
 The agent then does the research a well-dressed local friend would do, live on the page:
@@ -49,8 +49,11 @@ The result card shows only what helps you decide: your outfit's fit badge (*40* 
 at 0 through yellow to green at 100) and a one-line verdict, then up to **3 looks**: look 1 is the best fit,
 built around the one change; looks 2 and 3 are other good ways to dress for the same place, each with a
 plain intention (*"Elegant and taller: black dress + black heels"*). Each look shows its estimated fit badge
-and the full outfit piece by piece with photos (keep or new, one short reason per piece, *Also works: 2 more*
-in look 1). Looks under 60 are never shown: fewer looks instead. Then the weather for every hour with a **Bring tonight** checklist, and one
+and the full outfit piece by piece with photos (keep or new, one short reason per piece). When close pieces
+compete, one line says why this one won (*"Long sleeves: warmer for the walk home at −8°C"*) and **Also works**
+shows the others with their own %. Under each look, **Other combinations** (up to 3) swap one or two pieces,
+each with its %, computed in code from the same ranking, so there is still one reasoning call per check.
+Nothing under 60 is ever shown: fewer looks instead. Then the weather for every hour with a **Bring tonight** checklist, and one
 line on what it is based on (*"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast"*)
 with a **Why?** toggle for up to 3 plain reasons. You can ask follow-ups: *"What if I wear the boots?"*
 

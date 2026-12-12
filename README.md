@@ -16,7 +16,7 @@ You give:
 - **Where:** the city first, then the venue, each picked from suggestions as you type (for example Oslo, then Blå)
 - **When:** date, start time and end time with our own pickers: always 24-hour (00–23 : 00/15/30/45) and English, whatever the phone's language. A night can cross midnight: 23:00 → 03:00 says *"Ends at 03:00 the next day."*
 - **Your outfit, in any mix:** tap pieces in the wardrobe panel (a checkmark, and a removable *Tonight's outfit* row above the form), up to 4 photos (worn or laid flat), and/or a short text. All photos and words go into **one** fast analysis call; tapped pieces need none (they are already known).
-- **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (50 pieces per style)
+- **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (82 menswear and 90 womenswear pieces, each photo labelled by hand with type, colour, formality, warmth, material, sleeves, length and fit; several close pieces on purpose, e.g. six black dresses)
 - **About you (optional, saved only in your browser):** style (Menswear / Womenswear / Both) picks the sample wardrobe; an age range (18–24, 25–34, 35–44, 45+) tunes the advice. Sent with a check, never stored or logged on the server, never guessed from photos.
 - **Occasion (optional):** in your own words, for example *"my friend's birthday at a cocktail bar"*, or tap an idea (Night out, Date, Birthday, After work, Club night, Dinner) to fill the field
 - **Getting there (optional):** where you are coming from (*Use my location*, or an address or area picked from suggestions) and how: walk, taxi or car, public transport
@@ -24,7 +24,7 @@ You give:
 The agent researches live on the page and answers with one short result card, only what helps you decide:
 
 1. **Your outfit's fit badge and a verdict:** the score (how well what you wear matches what people actually wear at *this* venue) in a small circle whose ring goes from red (0) through yellow (50) to green (100).
-2. **Up to 3 complete looks.** Look 1 is the best fit, built around **the one change**; looks 2–3 are other good ways to dress for the same place, each with a plain intention (*"Elegant and taller: black dress + black heels"*). Each look has its own fit badge (labelled *estimated* once, quietly) and the full outfit piece by piece with photos: keep or new (top and bottom or a dress, shoes, outerwear only when the trip or the weather needs it, at most one accessory), one short reason per piece (*"Black heels: make you look taller and fit the dressy crowd here."*), and **Also works: N more** in look 1. Code checks every look: real pieces only, no duplicates, scores 0–100, look 1 never below your score and the same as your score when the only change is for the cold, looks clearly different from each other and from what you wear. A look under 60 is never shown: fewer looks instead.
+2. **Up to 3 complete looks.** Look 1 is the best fit, built around **the one change**; looks 2–3 are other good ways to dress for the same place, each with a plain intention (*"Elegant and taller: black dress + black heels"*). Each look has its own fit badge (labelled *estimated* once, quietly) and the full outfit piece by piece with photos: keep or new (top and bottom or a dress, shoes, outerwear only when the trip or the weather needs it, at most one accessory), one short reason per piece (*"Black heels: make you look taller and fit the dressy crowd here."*). When close pieces compete (three black dresses), one plain line says why this one won (*"Long sleeves: warmer for the walk home at −8°C"*), and **Also works** shows the others with their own small %. Under each look, **Other combinations** (folded, up to 3) swaps one or two pieces for the next-best ones, each with its %, so you see the range of options. Those extra % come from code, from the same ranking (formality for this crowd, warmth for the night and the trip, colour with what you keep, details, age range if given): the look's score minus 1.5 points per ranking point lost, never above the look and never under 60. Still one reasoning call per check. Code checks every look: real pieces only, no duplicates, scores 0–100, look 1 never below your score and the same as your score when the only change is for the cold, looks clearly different from each other and from what you wear. A look under 60 is never shown: fewer looks instead.
 3. **Tonight's weather:** feels-like temperature for every hour you are out (the coldest hour is marked, rain chance per hour) and a **Bring tonight** checklist ("A warm winter coat — feels like −12° at 03:00"). With a trip, one line for the time outside: *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A taxi door to door, or a venue round the corner, needs no coat, even on a cold night.
 4. **What it is based on,** in one line: *"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast."* A **Why?** toggle opens at most 3 plain reasons (a door note from the reviews first, if there is one).
 
@@ -145,13 +145,13 @@ Above the wardrobe you choose **My wardrobe** or **Sample wardrobe**. Which samp
 
 | Wardrobe | Pieces | From casual to dressy |
 |---|---|---|
-| Men (`data/wardrobes/men/`) | 50 | tees, hoodies, jeans, sneakers … shirts, blazers, wool overcoats, oxfords, derbies, ties |
-| Women (`data/wardrobes/women/`) | 50 | tees, jeans, sneakers … black, red, coloured and evening dresses, skirts, blouses, wool coats, heels, pumps |
+| Men (`data/wardrobes/men/`) | 82 | tees, hoodies, knits, jeans in four shades, sneakers … check and dotted shirts, suit jackets, black, grey, navy and camel overcoats, puffers, oxfords, loafers, ties |
+| Women (`data/wardrobes/women/`) | 90 | tees, knits, jeans, sneakers … six black dresses (lace, long-sleeve lace, beaded, satin, shift, printed), red, coloured and evening dresses, skirts, wool coats, puffers, ankle boots, heels |
 | Both (`set=both`) | the two together, each piece once | |
 
 - `scripts/fetch_pixabay.py` downloads each photo **once** (max 600 px, stored in the repo, no hotlinking),
-  caches searches for 24 h and keeps the request rate low. 77 photos are used (some pieces appear in both wardrobes and share a photo; a few are crops of one piece from a larger photo, faces left out, any brand name blurred). One item (a black silk blouse) has no photo: no clean one was found, so it shows as a color swatch.
-- Every item's fields (name, type, color, style, formality 1–5, warmth 1–5) were **written by hand** after
+  caches searches for 24 h and keeps the request rate low. 125 photos are used (some pieces appear in both wardrobes and share a photo; some are crops of one piece from a shop shelf or flat lay, faces left out, any brand name blurred; 12 plain pieces are colour variants of another photo, e.g. a black version of a red shift dress, noted in the credits). Every piece has a photo.
+- Every item's fields (name, type, color, style, formality 1–5, warmth 1–5, and the details material, sleeves, length, fit) were **written by hand** after
   looking at the photo. No AI was used. Photos with a person's face or more than one garment were skipped.
 - Author and Pixabay page for every photo: [data/wardrobes/CREDITS.md](data/wardrobes/CREDITS.md).
 - For developers: `python scripts/import_wardrobe.py` builds `data/wardrobe.json` from a folder of photos
@@ -375,7 +375,7 @@ app/
   main.py          FastAPI app: page, /about, /api/check, /api/chat (SSE), /api/suggest/city, /api/suggest/venue, /api/wardrobe, /api/wardrobe/item, /api/health
   agent.py         agent loop, tool declarations, follow-ups
   answer.py        answer schema + guardrails (one change, score band, confidence cap, evidence)
-  outfit_plan.py   ranks similar wardrobe pieces (top 3 per type) and checks up to 3 looks and their scores
+  outfit_plan.py   ranks similar wardrobe pieces (top 3 per type), checks up to 3 looks and their scores, adds other combinations, "why this one" and "Also works" with their %
   prompts.py       system prompt and nudges
   sessions.py      in-memory check sessions
   validation.py    form checks (dates, times, text limits)
