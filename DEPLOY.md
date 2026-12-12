@@ -1,41 +1,57 @@
 # Deploying dressme — Outfit Check to BoxLite Cloud
 
-## Open questions to check in BoxLite first
+## Open questions (check these in BoxLite while you deploy)
 
-Nothing was created or changed on BoxLite. These are the things I could not confirm from the docs:
+1. **Image CMD:** does a box created without a command run the Dockerfile `CMD` (uvicorn)? If the box starts but the URL gives no answer, set the start command to `sh -c "exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"`.
+2. **Proxy hops:** we assume ONE proxy in front of the box (`TRUSTED_PROXY_HOPS=1`). Check after deploy (step 9): if two phones on different networks share one daily limit, set it to 2.
+3. **Volume owner:** the app runs as uid 10001. If logs say "unable to open database file", remove the volume (the box disk works too).
+4. **Preview page:** does the public URL show a BoxLite "preview" notice? If yes, look for a switch to turn it off for a public box.
+5. **Idle-stop and long checks:** keep "Stop when idle" at 15 minutes or more; a check streams for 5–60 s.
 
-1. **Proxy hops.** How many proxies add an `X-Forwarded-For` entry in front of the box? The app trusts
-   `TRUSTED_PROXY_HOPS` (the Docker image sets 1, which is right for one reverse proxy). If it is wrong, all visitors may
-   share one daily limit. Ask BoxLite support or check their serve-http docs.
-2. **Long SSE streams and idle-stop.** Does an open Server-Sent Events stream count as traffic for
-   "Stop when idle"? A live check takes 10–30 s, so with the default 15 minutes this should be safe.
-3. **Image CMD.** Does a box created without a command run the Dockerfile `CMD` (uvicorn)? Test once.
-4. **Volume owner.** The app runs as uid 10001. If a mounted `/data` volume is root-owned, writing the
-   SQLite file fails ("unable to open database file" in the logs).
-5. **Preview warning page.** Does the public tunnel URL show a BoxLite "preview" notice to judges? If so,
-   check whether it can be turned off for a public box.
-6. **Where to enter env vars** in the web console.
+## 20-minute checklist
 
-## Measured locally (Sat 12 Dec)
+Do these in order. Everything in the image was tested locally (numbers below); nothing was created on BoxLite.
 
-| | |
-|---|---|
-| Image size | 306 MB (python:3.12-slim + pure wheels; no compiler) |
-| Build time | 18 s (cached base) |
-| Cold start (docker run → `/api/health` OK) | **5.5 s** |
-| Memory at idle | 62 MB, so the Small size (1 GiB) is plenty |
-| Health check | `GET /api/health` (Dockerfile `HEALTHCHECK` every 30 s) |
-| Start command | `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1` (the app reads `X-Forwarded-For` itself; uvicorn proxy headers are off on purpose, they would trust a faked left-most entry) |
+1. **Docker Desktop running?** `docker --version` in PowerShell, in the project folder.
+2. **Build:** `docker build -t dressme-outfit-check .` (about 1 minute).
+3. **Quick local test (optional, 1 min):** `docker run --rm -p 8000:8000 --env-file .env -e TZ=UTC dressme-outfit-check`, open http://localhost:8000/api/health → `"status":"ok"`. Ctrl+C.
+4. **Push** (replace `YOURNAME`):
+   `docker login` → `docker tag dressme-outfit-check YOURNAME/dressme-outfit-check:1` → `docker push YOURNAME/dressme-outfit-check:1`
+5. **BoxLite console** (https://app.boxlite.ai): **Boxes → New box**. Image: `docker.io/YOURNAME/dressme-outfit-check:1`. Size: **Small** (1 vCPU, 1 GiB). Inbound / public access: **enabled**. Stop when idle: **15 min**. Wake on access: **on**. Delete after stopping: **Never**.
+6. **Environment variables** (copy exactly; the two keys come from your `.env`):
 
-## Environment variables for the box
+   | Name | Value |
+   |---|---|
+   | `GEMINI_API_KEY` | from `.env` |
+   | `GOOGLE_PLACES_API_KEY` | from `.env` |
+   | `GEMINI_MODEL` | `gemini-3.6-flash` |
+   | `GEMINI_MODEL_FAST` | `gemini-3.5-flash-lite` |
+   | `GEMINI_MODEL_FALLBACKS` | `gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite` |
+   | `GEMINI_MODEL_FAST_FALLBACKS` | `gemini-3.5-flash-lite,gemini-3.1-flash-lite` |
+   | `GEMINI_THINKING_LEVEL` | `low` |
+   | `MAX_REQUESTS_PER_IP_PER_DAY` | `10` (your local `.env` has 100: do not copy that one) |
+   | `MAX_CHECKS_PER_DAY` | `300` |
+   | `MAX_AUTOCOMPLETE_PER_IP_PER_DAY` | `150` |
+   | `MAX_AUTOCOMPLETE_PER_DAY` | `3000` |
+   | `TRUSTED_PROXY_HOPS` | `1` |
+   | `PORT` | `8000` |
+   | `TZ` | `UTC` |
 
-Required: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GOOGLE_PLACES_API_KEY`.
-Recommended: `GEMINI_MODEL_FAST`, `GEMINI_MODEL_FALLBACKS`, `GEMINI_MODEL_FAST_FALLBACKS`,
-`GEMINI_THINKING_LEVEL=low`, `MAX_REQUESTS_PER_IP_PER_DAY=10`, `MAX_CHECKS_PER_DAY=300`,
-`MAX_AUTOCOMPLETE_PER_IP_PER_DAY=150`, `MAX_AUTOCOMPLETE_PER_DAY=3000`, `TRUSTED_PROXY_HOPS=1`, `PORT=8000`. Never `PIXABAY_API_KEY` (only for a local script).
+   Never set `PIXABAY_API_KEY`, `GEMINI_CALL_LOG` or `GEMINI_CALL_BUDGET` on the box (local tools only).
+7. **Start the box**, then make port **8000** public (console button, or CLI `boxlite network tunnel dressme 8000`). Copy the URL (`https://8000-<id>.proxy.boxlite.ai`).
+8. **Test the live URL** (3 minutes):
+   - `https://<url>/api/health` → `"status":"ok"` and `"gemini_key_set":true`.
+   - `https://<url>/?demo=1` → press **Check my outfit**: the recorded run plays (no AI calls).
+   - `https://<url>/` → Trondheim → Work-Work → walk → tap 3 pieces → **Check my outfit**: steps appear, then the result with looks and %. The first check of a venue takes longer (it studies the photos; then cached 7 days).
+   - Run one check for **VOG CLUB, Thessaloniki** too, so both demo venues are warm.
+9. **Proxy check:** open the app on your phone with Wi-Fi OFF and on the laptop. Both should be able to run a check. If the second one says the daily limit is used, set `TRUSTED_PROXY_HOPS=2` and restart the box.
+10. **Fill the URL in the docs:** `python scripts/build_slides.py --live-url https://<url> --repo-url https://github.com/<you>/<repo>`, then `node scripts/render_docs.mjs` and `python scripts/build_slides.py --pdf` (see PROGRESS.md, morning checklist).
 
-The recorded demo (`/?demo=1`) works even without any key, so judges can always see a full run.
+## Measured locally
 
+MEASURED_TABLE
+
+## Details
 
 Simple guide for a beginner on Windows. Steps I could not confirm in the official docs are marked **(check in the BoxLite dashboard)**.
 

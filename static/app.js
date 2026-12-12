@@ -206,6 +206,15 @@ function fillForm(d) {
   clearOriginPick();
   setTravelMode(d.travel_mode || "");
   if (SAMPLE_STYLE[d.wardrobe]) setWardrobe(d.wardrobe);
+  if (demoMode) {
+    // A recording made from tapped pieces shows them as tonight's outfit; its About you is shown, never saved.
+    picked.clear();
+    (Array.isArray(d.picked) ? d.picked : []).filter((x) => isObj(x) && str(x.id)).slice(0, MAX_PICKED)
+      .forEach((x) => picked.set(x.id, { id: x.id, name: str(x.name), type: str(x.type), color: str(x.color), image: str(x.image) || null }));
+    renderTonight();
+    syncPicks();
+    if (d.age) document.querySelectorAll('input[name="age"]').forEach((r) => { r.checked = r.value === d.age; });
+  }
   hideFormError();
 }
 

@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from app import agent  # noqa: E402
 from app.images import to_jpeg  # noqa: E402
 from app.replays import REPLAY_DIR  # noqa: E402
+from app.tools.wardrobe import picked_items  # noqa: E402
 from app.validation import validate_check  # noqa: E402
 
 CALL_LOG = ROOT / "evals" / "results" / "real_calls.log"
@@ -63,7 +64,11 @@ def main() -> None:
     ap.add_argument("--start", default="23:00")
     ap.add_argument("--end", default="03:00")
     ap.add_argument("--text", default="")
-    ap.add_argument("--photo", help="Outfit photo (worn or flat lay)")
+    ap.add_argument("--photo", action="append", default=[], help="Outfit photo (worn or flat lay); up to 4")
+    ap.add_argument("--pick", default="", help="Sample wardrobe ids tapped as tonight's outfit, comma separated")
+    ap.add_argument("--style", default="", choices=["", "menswear", "womenswear", "both"], help="About you: style")
+    ap.add_argument("--age", default="", choices=["", "18-24", "25-34", "35-44", "45+"], help="About you: age range")
+    ap.add_argument("--occasion", default="", help="The occasion, in the visitor's words")
     ap.add_argument("--wardrobe", default="men", choices=["men", "women"])
     ap.add_argument("--ask", action="append", default=[], help="Follow-up question (repeatable)")
     ap.add_argument("--travel", default="", choices=["", "walk", "taxi", "transit"], help="How they get there")
@@ -72,9 +77,11 @@ def main() -> None:
     args = ap.parse_args()
 
     form = validate_check(args.venue, args.city, args.date, args.start, args.end, args.text)
-    img = to_jpeg(Path(args.photo).read_bytes()) if args.photo else None
+    imgs = [to_jpeg(Path(p).read_bytes()) for p in args.photo[:4]]
+    picked = picked_items(json.dumps([x.strip() for x in args.pick.split(",") if x.strip()]))
     session = agent.new_session(agent.CheckRequest(
-        form.venue, form.city, form.date, form.start, form.end, form.outfit_text, img,
+        form.venue, form.city, form.date, form.start, form.end, form.outfit_text, images=imgs, picked=picked,
+        style=args.style, age=args.age, occasion=args.occasion,
         wardrobe=args.wardrobe, notes=list(form.notes),
         travel_mode=args.travel, origin_text=args.origin_text))
 
@@ -101,7 +108,11 @@ def main() -> None:
         "recorded_at": oslo_now().isoformat(timespec="minutes"),
         "note": "Recorded real run (real Google Maps, Open-Meteo and Gemini calls), with its real timing.",
         "request": {"venue": form.venue, "city": form.city, "date": form.date, "start": form.start, "end": form.end,
-                    "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(img),
+                    "outfit_text": form.outfit_text, "wardrobe": args.wardrobe, "photo": bool(imgs), "photos": len(imgs),
+                    **({"picked": [{k: v for k, v in i.model_dump().items() if k in ("id", "name", "type", "color", "image")}
+                                   for i in picked]} if picked else {}),
+                    **({"style": args.style} if args.style else {}), **({"age": args.age} if args.age else {}),
+                    **({"occasion": args.occasion} if args.occasion else {}),
                     **({"travel_mode": args.travel} if args.travel else {}),
                     **({"origin_text": args.origin_text} if args.origin_text else {})},
         "events": events, "chat": chats,
