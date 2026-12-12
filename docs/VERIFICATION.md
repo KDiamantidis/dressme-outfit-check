@@ -206,3 +206,11 @@ docker build -t dressme . && docker run --rm -p 8000:8000 -e TZ=UTC dressme   # 
 | Place Details with a session token | mocked only (no real check was run, to save Gemini and Places calls) | request shape checked in `tests/test_place_pick.py` |
 | Browser, desktop 1280 and phone 390 | Playwright on a local server: type city (real Open-Meteo), ArrowDown + Enter, venue opens and gets focus, venue list (mocked), pick by click and by tap, occasion idea fills the field, the form sends city_lat/lng, place_id, place_session and the occasion; `/?demo=1` starts filled, plays Work-Work, no comparison until the button, Compare → Thessaloniki → VOG CLUB from the recordings with 0 Google calls | 0 page errors, no sideways scroll; summary "Your outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt." |
 | Accessibility (axe) | not run again | — |
+
+## Later round: looks, many pieces, About you, nearby places (12 Dec 2026, night)
+
+- 650 automated tests pass (Gemini and Google mocked). New: `tests/test_looks.py` (looks rules, picked pieces, up to 4 photos in one call, About you never logged, the mixed sample wardrobe), `tests/test_nearby.py` (Nearby Search request, 10 per place / 20 in all, one fast call, cache per area and type, medium confidence and the Why? line, fallback to general knowledge).
+- A one-off guard run showed no test reaches the real Places Nearby Search.
+- Playwright walkthrough (`scripts/screenshots.mjs`) on desktop 1280 and phone 390 against a temporary local server: all steps ran, 0 page errors. Looked at: the 24-hour pickers and the "next day" note, About you, the checkmarks and the Tonight's outfit row, the photo thumbnails, the 3 looks with fit badges, and the looks scrolling sideways on a phone.
+- Not checked this round: axe accessibility scan, a real Gemini or Google run of the new features.
+

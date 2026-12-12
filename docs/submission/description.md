@@ -19,27 +19,38 @@ They do not know where you are going.
 
 dressme is a specialized agent for one question: *does my outfit fit the place I am going tonight?*
 
-You give the venue, the city, the hours you will be out, and a photo or a few words about your outfit.
-Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe.
+You give the venue, the city, the hours you will be out (24-hour pickers; a night can run past midnight), and
+your outfit in any mix: pieces you tap in your wardrobe, up to 4 photos (worn or laid flat), and a few words.
+Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe of 50 pieces
+per style. **About you** (optional, saved only in your browser): style (Menswear, Womenswear or Both) picks
+the sample wardrobe, and an age range tunes the advice. It is never stored or logged on our server, and
+never guessed from photos.
 The agent then does the research a well-dressed local friend would do, live on the page:
 
 1. **Finds the venue** on Google Maps and looks at up to ten of its photos. Only photos that show guests
    count. It works out how that crowd dresses (formality 1–5, shoes, colours, fit) and reads reviews for
-   dress-code or door mentions.
+   dress-code or door mentions. If fewer than 3 photos show guests, it looks at 2–3 similar places nearby
+   (same type, within about 2 km, most reviewed first; at most 20 photos, one AI call) and says so in one
+   line: *"Few photos of guests here, so I looked at 2 similar places nearby: X and Y."*
 2. **Checks the weather for every hour** you are out (Open-Meteo) and plans for the coldest one, usually
    the walk home. If you say where you are coming from and how (walk, taxi or car, public transport), it
    counts your **minutes outside** on the way there and home, in code: a taxi door to door needs no coat even
    at −10 °C; 20 minutes walking home at 03:00 does.
-3. **Reads your outfit** from the photo (worn or laid flat) or your words. With both, the photo wins for
-   type and colour, and a clear mismatch gets one line: *"Your photo looks like a black hoodie, not a white
+3. **Reads your outfit**: all photos and your words in one fast AI call; pieces you tapped in the wardrobe
+   are already known, so they need no AI at all. With a photo and words, the photo wins for type and
+   colour, and a clear mismatch gets one line: *"Your photo looks like a black hoodie, not a white
    t-shirt. I used the photo."*
 4. **Searches your wardrobe**: similar pieces are ranked in code (formality closest to the crowd, warmth
-   for the night, colour with what you keep, then details), and only the top 3 per type go to the AI. It
-   picks the **one change** with the biggest effect and the **full outfit**, all from clothes you own.
+   for the night, colour with what you keep, then details, and a small nudge for the age range if you gave
+   one), and only the top 3 per type go to the AI. It picks the **one change** with the biggest effect and
+   up to **3 complete looks**, all from clothes you own.
 
-The result card shows only what helps you decide: two scores (*Your outfit: 40/100* and *Suggested outfit:
-~65/100, estimated*) and a one-line verdict, the suggested outfit piece by piece with photos (what you
-keep, what changes, the one change highlighted, one line on why that piece, and *Also works: 2 more*), the weather for every hour with a **Bring tonight** checklist, and one
+The result card shows only what helps you decide: your outfit's fit badge (*40* in a ring that goes from red
+at 0 through yellow to green at 100) and a one-line verdict, then up to **3 looks**: look 1 is the best fit,
+built around the one change; looks 2 and 3 are other good ways to dress for the same place, each with a
+plain intention (*"Elegant and taller: black dress + black heels"*). Each look shows its estimated fit badge
+and the full outfit piece by piece with photos (keep or new, one short reason per piece, *Also works: 2 more*
+in look 1). Looks under 60 are never shown: fewer looks instead. Then the weather for every hour with a **Bring tonight** checklist, and one
 line on what it is based on (*"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast"*)
 with a **Why?** toggle for up to 3 plain reasons. You can ask follow-ups: *"What if I wear the boots?"*
 
@@ -84,14 +95,16 @@ in any of them:
 - **The score follows the evidence.** Code sets a score band from the formality gap between your outfit
   and this crowd; the model cannot score above it.
 - **Honest about evidence.** Few guests in the photos, summer pictures, or a place found in another city: it
-  says so and its confidence drops. With too few photos it falls back to general knowledge and the page says
+  says so and its confidence drops. With too few guests it looks at similar places nearby (confidence medium);
+  only if that fails too does it fall back to general knowledge (confidence low), and the page says
   *"Based on what people usually wear at places like …"*.
 - **One change, really one.** Guardrails split "wear the coat and swap the shoes", keep alternatives
   different from the main change, and accept only pieces from the wardrobe of that check.
-- **The suggested outfit is checked too.** Right types, the one change always in it, a coat only when the
-  trip or the weather needs one, at most one accessory; the suggested score is never below yours and a
-  coat alone never raises it.
-- **Tested.** 624 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **The looks are checked too.** Real pieces only, no duplicates, right types, the one change always in
+  look 1, a coat only when the trip or the weather needs one, at most one accessory, scores 0–100, look 1
+  never below your score, looks clearly different from each other, none under 60. Still ONE reasoning call
+  per check.
+- **Tested.** 650 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 

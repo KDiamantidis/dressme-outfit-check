@@ -129,10 +129,10 @@ td.them { color: var(--muted); }
     <div>
       <h2>Research first,<br>then <em>one</em> change.</h2>
       <ul class="list">
-        <li><b>1</b>Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)</li>
-        <li><b>2</b>Weather for every hour you are out, and your minutes outside on the way there and home → the coat, or no coat</li>
-        <li><b>3</b>Your outfit (photo or words) → the formality gap</li>
-        <li><b>4</b>Your wardrobe (your own photos, or a sample) → similar pieces ranked in code, top 3 per type → the full outfit, the one change highlighted</li>
+        <li><b>1</b>Venue photos and reviews on Google Maps → how this crowd dresses; too few guests → similar places nearby</li>
+        <li><b>2</b>Weather for every hour out, and minutes outside on the way → coat or no coat</li>
+        <li><b>3</b>Your outfit: tapped pieces, up to 4 photos, words → the formality gap</li>
+        <li><b>4</b>Your wardrobe → pieces ranked in code, top 3 per type → up to 3 complete looks</li>
       </ul>
     </div>
     <div class="shot fit" style="width:720px;justify-self:end">{{shot:docs/screenshots/03-live-steps.png}}</div>
@@ -148,8 +148,8 @@ td.them { color: var(--muted); }
     <div class="arch">
       <div><b>Research · in code</b><p>Places search, venue photos → vision, hourly forecast, outfit, minutes outside on the trip, wardrobe search. Run in parallel.</p></div>
       <div><b>Reason · Gemini</b><p>One call with a strict answer schema. It may call tools for extra searches.</p></div>
-      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, the suggested score never below yours, ids from this check's wardrobe only.</p></div>
-      <div><b>Show</b><p>Your score and the suggested outfit’s (estimated), the full outfit with the one change, the weather for your hours, one “Based on” line.</p></div>
+      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, looks with real pieces only, clearly different, none under 60, look 1 never below your score.</p></div>
+      <div><b>Show</b><p>Your fit badge, up to 3 complete looks (estimated) with one reason per piece, the weather for your hours, one “Based on” line.</p></div>
     </div>
     <div class="facts">
       <div><strong>{{tests}}</strong><span>automated tests</span></div>

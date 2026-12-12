@@ -14,20 +14,20 @@ Does your outfit fit the place you are going tonight?
 ## 3. Which place fits your outfit better?
 Same outfit, two venues, compared on request ("Compare with another place" under the result):
 *"Your outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt."*
-- **Work-Work, Trondheim** (casual crowd): 74, suggested outfit ~74 — style fits, add the warm coat: ≈ 11 min outside walking home at 03:00, feels like −12°C (a coat does not change the fit).
-- **VOG CLUB, Thessaloniki** (dressier crowd): 40, suggested outfit ~65 (estimated) — one change: swap the grey hoodie for the dark striped button-up shirt.
+- **Work-Work, Trondheim** (casual crowd): your outfit 74; look 1 (74, estimated) — style fits, add the warm coat: ≈ 11 min outside walking home at 03:00, feels like −12°C (a coat does not change the fit).
+- **VOG CLUB, Thessaloniki** (dressier crowd): your outfit 40; look 1 (65, estimated) — one change: swap the grey hoodie for the dark striped button-up shirt. Look 2 (62): "Bolder: light blue oxford shirt".
 
 ## 4. How it decides
-1. Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)
-2. Weather for every hour you are out, and your minutes outside on the way there and home → the coat, or no coat
-3. Your outfit (photo or words) → the formality gap
-4. Your wardrobe (your own clothes added by photo, or a sample) → similar pieces ranked in code, top 3 per type to the AI → the full outfit, with the ONE change highlighted
-You pick the city, then the venue, from suggestions as you type (Google Places Autocomplete near that city, through our server); a picked venue skips the text search. The occasion can be in your own words. Shown live, step by step. The result shows only what helps you decide: your score and the suggested outfit's estimated score, verdict, the full outfit piece by piece (keep / change, the one change highlighted, "Also works"), the weather with a bring-tonight checklist, and one "Based on …" line with a Why? toggle.
+1. Venue photos and reviews on Google Maps → how this crowd dresses; too few guests → similar places nearby
+2. Weather for every hour out, and minutes outside on the way → coat or no coat
+3. Your outfit: tapped pieces, up to 4 photos, words → the formality gap
+4. Your wardrobe → pieces ranked in code, top 3 per type → up to 3 complete looks
+You pick the city, then the venue, from suggestions as you type, and the hours with 24-hour pickers. The occasion can be in your own words; About you (style, age range) is optional and stays in your browser. Shown live, step by step. The result: your fit badge (red → yellow → green), the verdict, up to 3 looks with an intention, an estimated fit badge and one reason per piece, the weather with a bring-tonight checklist, and one "Based on …" line with a Why? toggle.
 
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
-- Score band set by the evidence; confidence capped by the evidence; only pieces from this check's wardrobe; the suggested score never below yours
-- 8-scenario evaluation + 624 tests; recorded demo replay with no AI calls
+- Score band set by the evidence; confidence capped by the evidence; looks checked in code: real pieces only, no duplicates, clearly different, none under 60, look 1 never below your score
+- 8-scenario evaluation + 650 tests; recorded demo replay with no AI calls
 - A check takes usually 5–30 seconds, up to about a minute when the AI is busy
 - Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*
