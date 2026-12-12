@@ -131,12 +131,12 @@ td.them { color: var(--muted); }
         <li><b>1</b>Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)</li>
         <li><b>2</b>Weather for every hour you are out → the coldest moment</li>
         <li><b>3</b>Your outfit (photo or words) → the formality gap</li>
-        <li><b>4</b>Your wardrobe → the one change, plus alternatives</li>
+        <li><b>4</b>Your wardrobe (your own photos, or a sample) → the one change, plus alternatives</li>
       </ul>
     </div>
     <div class="shot fit">{{shot:docs/screenshots/03-live-steps.png}}</div>
   </div>
-  <p class="foot"><span>Shown live, step by step</span><span>No extra AI calls for: why this score · at the door · bring tonight · share card</span></p>
+  <p class="foot"><span>Shown live, step by step</span><span>No extra AI calls for: bring tonight · share card · same outfit, two rooms</span></p>
 </div></section>
 
 <!-- 5 -->
@@ -147,18 +147,18 @@ td.them { color: var(--muted); }
     <div class="arch">
       <div><b>Research · in code</b><p>Places search, venue photos → vision, hourly forecast, outfit, wardrobe search. Run in parallel.</p></div>
       <div><b>Reason · Gemini</b><p>One call with a strict answer schema. It may call tools for extra searches.</p></div>
-      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, real wardrobe ids only.</p></div>
-      <div><b>Show</b><p>Evidence list with numbers, confidence level, sources credited.</p></div>
+      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, ids from this check's wardrobe only.</p></div>
+      <div><b>Show</b><p>Score, verdict, one change, the weather for your hours, one line on what it is based on.</p></div>
     </div>
     <div class="facts">
       <div><strong>{{tests}}</strong><span>automated tests</span></div>
       <div><strong>8</strong><span>evaluation scenarios</span></div>
       <div><strong>{{seconds}}</strong><span>per check, cached venue (up to a minute when Gemini is busy)</span></div>
-      <div><strong>0</strong><span>accessibility violations (axe)</span></div>
+      <div><strong>10</strong><span>own pieces a day per visitor, one fast AI call each</span></div>
     </div>
     <p class="lede" style="margin-top:64px;font-size:27px;max-width:none">Also checked: our parsers on recorded real Google Places and Open-Meteo responses, 20 visitors at once, nights that cross midnight and clock changes, 300 broken model answers, and the Docker image run as in production.</p>
   </div>
-  <p class="foot"><span>Instructed to look at clothing only · Google data never written to disk</span><span>Demo replay: recorded runs, no AI calls</span></p>
+  <p class="foot"><span>Clothing only · Google data and your photos never written to disk</span><span>Demo replay: recorded runs, no AI calls</span></p>
 </div></section>
 
 <!-- 6 -->
@@ -170,8 +170,8 @@ td.them { color: var(--muted); }
       <tr><th></th><th>Outfit raters</th><th>Wardrobe planners</th><th>dressme</th></tr>
       <tr><td>The real venue</td><td class="them">an occasion menu at most</td><td class="them">no</td><td class="us">that venue's photos and reviews</td></tr>
       <tr><td>Weather for your hours</td><td class="them">no</td><td class="them">today, in some</td><td class="us">every hour, coldest marked</td></tr>
-      <tr><td>Your own clothes</td><td class="them">some</td><td class="them">yes</td><td class="us">one change, with photos</td></tr>
-      <tr><td>Evidence and confidence</td><td class="them">a reason</td><td class="them">no</td><td class="us">both, shown on the page</td></tr>
+      <tr><td>Your own clothes</td><td class="them">some</td><td class="them">yes</td><td class="us">add by photo; one change from them</td></tr>
+      <tr><td>What it is based on</td><td class="them">a reason</td><td class="them">no</td><td class="us">one line, plain reasons on request</td></tr>
     </table>
   </div>
   <p class="foot"><span>From our market research of public apps, 12 Dec 2026</span><span>Facts only</span></p>
@@ -192,7 +192,7 @@ td.them { color: var(--muted); }
     </div>
     <div class="shot" style="height:860px">{{shot:docs/screenshots/15-share-card.png}}</div>
   </div>
-  <p class="foot"><span>Next: wardrobe import, try-on of the one change, app</span><span>Share card: no photo of you</span></p>
+  <p class="foot"><span>Next: try-on of the one change, wardrobe sync, native app</span><span>Share card: no photo of you</span></p>
 </div></section>
 
 <!-- 8 -->

@@ -47,6 +47,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: lining-nums; /* Cormorant's default figures are old-style */
 }
 ::selection { background: var(--ink); color: var(--ivory); }
 input, textarea { caret-color: var(--ink); }
@@ -327,9 +328,9 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .bring-list input:checked + label .bring-what { text-decoration: line-through; color: var(--muted); }
 
 /* ---------- under the hood (about page) ---------- */
-.hood-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 0;
+.hood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0; margin: 0;
   border-top: 1px solid var(--line); }
-.hood-grid > div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column-reverse; gap: 4px; }
+.hood-grid > div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
 .hood-grid dt { font-size: 14px; color: var(--muted); }
 .hood-grid dd { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 31px; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
 
@@ -382,7 +383,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .msg.bot { justify-self: start; background: var(--paper); border: 1px solid var(--line); }
 .msg.pending { color: var(--muted); }
 .msg .new-score { display: block; margin-top: 10px; font-family: var(--serif); font-weight: 700; font-size: 22px; }
-.msg .alt-pieces { margin-top: 12px; max-width: 320px; }
+.msg .alt-pieces { margin-top: 12px; grid-template-columns: repeat(auto-fill, 120px); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .chip { font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; padding: 8px 14px; border-color: var(--line); }
 .chat-form { display: flex; gap: 16px; align-items: end; margin-top: 18px; }
@@ -416,8 +417,11 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .add-btn:has(input:disabled) { opacity: 0.55; cursor: progress; }
 @media (hover: hover) { .add-btn:hover { background: var(--paper); border-color: var(--ink); } }
 .my-status { margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
-.my-piece { display: flex; flex-direction: column; gap: 4px; }
-.my-piece .my-name { margin-top: 6px; padding: 4px 0; font-size: 15px; }
+.rail-group ul:has(.my-piece) { grid-template-columns: 1fr; gap: 14px; }
+.my-piece { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+.my-piece .piece-photo { grid-row: span 3; }
+.my-piece .my-name { margin-top: 0; padding: 2px 0 4px; font-size: 15px; }
+.my-piece .my-remove { justify-self: start; }
 .my-piece .my-type { font: inherit; font-size: 14px; color: var(--ink); background: transparent; border: 0;
   border-bottom: 1px solid var(--line); padding: 4px 0; border-radius: 0; width: 100%; }
 .my-piece .my-type:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

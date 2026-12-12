@@ -21,14 +21,14 @@ Same outfit, two venues:
 1. Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)
 2. Weather for every hour you are out → the coldest moment
 3. Your outfit (photo or words) → the formality gap
-4. Your wardrobe → the ONE change, plus alternatives
-Shown live, step by step. Then, with no extra AI calls: why this score (formality scale), what reviews say at the door, a bring-tonight checklist, a share card.
+4. Your wardrobe (your own clothes added by photo, or a sample) → the ONE change, plus alternatives
+Shown live, step by step. The result shows only what helps you decide: score, verdict, the one change, alternatives, the weather with a bring-tonight checklist, and one "Based on …" line with a Why? toggle.
 
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
-- Score band set by the evidence; confidence capped by the evidence
-- 8-scenario evaluation + 543 tests; recorded demo replay with no AI calls
-- Privacy: instructed to look at clothing only; Google data never written to disk
+- Score band set by the evidence; confidence capped by the evidence; only pieces from this check's wardrobe
+- 8-scenario evaluation + 554 tests; recorded demo replay with no AI calls
+- Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*
 
 ## 6. How we are different
@@ -36,8 +36,8 @@ Shown live, step by step. Then, with no extra AI calls: why this score (formalit
 |---|---|---|---|
 | The real venue | occasion menu at most | no | that venue's photos + reviews |
 | Weather for your hours | no | today, in some | every hour, coldest marked |
-| Your own clothes | some | yes | one change, with photos |
-| Evidence + confidence | a reason | no | both |
+| Your own clothes | some | yes | add them by photo; one change, with its photo |
+| What the advice is based on | a reason | no | one line, plain reasons on request |
 *Facts only, from our research in `docs/COMPETITION.md`; no product named on the slide.*
 
 ## 7. Business value

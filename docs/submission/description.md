@@ -9,7 +9,7 @@ Not "rate my outfit". dressme tells you if your outfit fits **this venue tonight
 ## Short description (for the form, under 255 characters)
 
 An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather and
-your own wardrobe, then tells you if your outfit fits that place tonight, with one clear change.
+your wardrobe (add your clothes by photo), then tells you if your outfit fits that place tonight, with one change.
 
 ## Long description
 
@@ -20,6 +20,7 @@ They do not know where you are going.
 dressme is a specialized agent for one question: *does my outfit fit the place I am going tonight?*
 
 You give the venue, the city, the hours you will be out, and a photo or a few words about your outfit.
+Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe.
 The agent then does the research a well-dressed local friend would do, live on the page:
 
 1. **Finds the venue** on Google Maps and looks at up to ten of its photos. Only photos that show guests
@@ -31,20 +32,22 @@ The agent then does the research a well-dressed local friend would do, live on t
 4. **Searches your wardrobe** and picks the **one change** with the biggest effect, plus alternatives,
    all from clothes you own, with photos.
 
-The result is a venue-fit score, a verdict, the one change, alternatives, an hourly weather strip, the
-evidence it used and an honest confidence level. You can ask follow-ups: *"What if I wear the boots?"*
+The result card shows only what helps you decide: a venue-fit score and a one-line verdict, the one
+change with its photo, alternatives, the weather for every hour with a **Bring tonight** checklist, and one
+line on what it is based on (*"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast"*)
+with a **Why?** toggle for up to 3 plain reasons. You can ask follow-ups: *"What if I wear the boots?"*
 
-Around the answer, built from the research it already did (no extra AI calls):
+Also on the page:
 
-- **Why this score:** your formality and the crowd's on one 1–5 scale, the style of each, and whether
-  you are ready for the coldest hour.
-- **At the door:** what guest reviews say about the dress code or door policy, with "check with the venue".
-- **Bring tonight:** a small checklist from the hourly forecast (coat, hat and gloves, umbrella), with times.
-- **Under the hood:** research steps, venue photos looked at, reviews read, Gemini calls, time, cache.
-- **Share card:** save the result as a clean image (venue, score, verdict, the one change). It never
-  contains a photo of you.
+- **My wardrobe:** add your clothes by photo (several at once, or the phone camera). One fast AI call per photo
+  describes the piece; you can rename it, change its type or remove it. Up to 10 new pieces a day. Your pieces
+  and their photos stay in your browser; nothing is stored on the server.
+- **Share card:** save the result as a clean image (venue, score, verdict, the one change, the coldest hour). It
+  never contains a photo of you.
 - **Occasion (optional):** date, birthday, after work, club night or dinner shapes the advice (not the score).
 - **Same outfit, two rooms:** two checks side by side. It can also be installed on a phone like an app.
+- **How it works** (a separate page): the research steps and the numbers of your last check (time, photos and
+  reviews looked at, AI calls, cache).
 
 ### How we are different
 
@@ -56,18 +59,19 @@ in any of them:
 |---|---|---|---|
 | Knows the real place you are going | No (an occasion menu at most) | No | **Yes:** that venue's photos and reviews |
 | Weather for the hours you are out | No | Today's weather in some | **Every hour of the night, coldest hour marked** |
-| Uses your own clothes | Some | Yes | **Yes:** one change, with photos |
-| Shows its evidence and how sure it is | A reason, no confidence | No | **Yes:** evidence list and a confidence level |
+| Uses your own clothes | Some | Yes | **Yes:** add them by photo; one change, with its photo |
+| Says what the advice is based on | A reason | No | **Yes:** one "Based on …" line, plain reasons on request |
 
 ### Why it can be trusted
 
 - **The score follows the evidence.** Code sets a score band from the formality gap between your outfit
   and this crowd; the model cannot score above it.
-- **Honest confidence.** Few guests in the photos, summer pictures, or a place found in another city: it
-  says so and confidence drops (high becomes medium). With too few photos it falls back to general knowledge, marked low confidence.
-- **One change, really one.** Guardrails split "wear the coat and swap the shoes" and keep alternatives
-  different from the main change.
-- **Tested.** 543 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Honest about evidence.** Few guests in the photos, summer pictures, or a place found in another city: it
+  says so and its confidence drops. With too few photos it falls back to general knowledge and the page says
+  *"Based on what people usually wear at places like …"*.
+- **One change, really one.** Guardrails split "wear the coat and swap the shoes", keep alternatives
+  different from the main change, and accept only pieces from the wardrobe of that check.
+- **Tested.** 554 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
@@ -92,17 +96,18 @@ scrolling a venue's photos by hand. dressme does that research in about 5 second
 2. **B2B "dress code" layer.** Venue crowd profiles (built from public photos, stored only as our own
    short text) can be sold as an API to city guides, hotel concierge apps, event and ticketing platforms:
    "what people wear here" is information no listing has today.
-3. **Premium for regulars:** your own full wardrobe, saved venues, trip packing for several nights.
+3. **Premium for regulars:** your wardrobe synced across devices, saved venues, trip packing for several nights.
 
 **Why it can be cheap.** The expensive part (studying a venue's photos) runs once and is cached for
-7 days. After that a check needs one fast vision call (your outfit) and usually one reasoning call.
+7 days. After that a check needs one fast vision call (your outfit) and usually one reasoning call. Adding a
+piece to your wardrobe is one fast call, once.
 Daily caps per visitor and in total keep the cost bounded.
 
 ### Privacy
 
 The agent is instructed to look only at clothing, never to judge faces, bodies, age or gender. Google photos and reviews are
 never stored, only our own short text profile. Your outfit photo stays in memory during the research step and is
-then dropped.
+then dropped. Photos of your own clothes are read once and kept only in your browser.
 
 ### Links
 

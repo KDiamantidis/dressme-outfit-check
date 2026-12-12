@@ -186,3 +186,9 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 - Empty "My wardrobe": the check uses the chosen sample wardrobe and says so in one line ("Your wardrobe is empty, so I used the sample men's wardrobe.").
 - Guardrails unchanged: the one change and the alternatives must be real ids from the wardrobe of THIS check.
 - Tests: 9 new (Gemini mocked). Real check: 3 fast calls on 3 real photos, all right (`evals/results/own_wardrobe_real.md`).
+
+### Final pass (Sat 12 Dec, evening)
+- Every screen checked with Playwright on phone and desktop (see `docs/VERIFICATION.md`). Fixes from it: hero lines shortened to two on phones, lining figures page-wide, smaller pieces in chat replies, one row per piece in My wardrobe, aligned numbers on `/about`, used pieces outlined in the rail again.
+- New screenshots (`node scripts/screenshots.mjs`, no AI calls): `10-based-on`, `12-about`, `17-my-wardrobe` added; `10-why-this-score`, `12-under-the-hood` removed.
+- Slides, cover and PDF rendered again (`scripts/render_docs.mjs`); slide 5 now shows "10 own pieces a day" instead of the axe count (axe was not re-run), and "5 s per check" from the quiet-load run.
+- README, `description.md`, `slides.md` and `video_script.md` match the app: result card contents, "Based on" line, Demo badge, one footer credit line, `/about`, My wardrobe.

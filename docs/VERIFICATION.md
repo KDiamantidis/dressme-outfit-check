@@ -178,3 +178,12 @@ pytest -q                                   # 536 tests, about 35 s, no keys nee
 python scripts/run_evals.py                 # offline evaluation (stub answers)
 docker build -t dressme . && docker run --rm -p 8000:8000 -e TZ=UTC dressme   # then open /?demo=1
 ```
+
+## After the declutter and My wardrobe (Sat 12 Dec, evening)
+
+| Check | How | Result |
+|---|---|---|
+| Automated tests | `pytest -q` (Gemini mocked; 9 new tests for My wardrobe) | **554 pass** |
+| Every screen, phone 390 and desktop 1280 | Playwright: start, research steps, result (Why? open), compare, chat, share card, sample and My wardrobe (upload, camera input, rename, retype, remove, reload), About, the limit / quota / error / no-recording notices, empty-form error | 0 page errors, no sideways scroll, Cormorant Garamond loaded on `/`, `/about`, `/?demo=1` |
+| My wardrobe with the real fast model | 3 real photos through `POST /api/wardrobe/item`, hard budget of 3 fast and 0 main calls | 3 / 3 right (`evals/results/own_wardrobe_real.md`); nothing written to disk |
+| Accessibility (axe) | not run again after these changes | the earlier "0 violations" applies to the previous page only |
