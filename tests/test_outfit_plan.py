@@ -212,12 +212,13 @@ def test_recordings_without_a_full_outfit_get_one_in_code():
     assert vog["answer"]["suggested_score"] > vog["answer"]["fit_score"]  # the shirt lifts the formality
 
 
-def test_page_shows_both_scores_and_the_outfit():
+def test_page_shows_the_fit_badges_and_the_looks():
     from fastapi.testclient import TestClient
 
     from app.main import app
     js = TestClient(app).get("/static/app.js").text
-    for s in ("Suggested outfit", "estimated", "Your suggested outfit", "Also works: ", "The one change", "out of 100 · your outfit"):
+    for s in ("Look scores are estimated.", "looks for tonight", "Look 1 · Best fit", "Also works: ", "The one change",
+              "Your outfit", "fitBadge", "hsl(", "from tonight's outfit", "Ends at ", "the next day."):
         assert s in js
 
 
