@@ -566,12 +566,14 @@ function basedOn(data) {
   const req = lastRequest || {};
   const name = data.venue ? data.venue.name : req.venue || "this venue";
   const guests = Number.isInteger(p.photos_with_people) ? p.photos_with_people : 0;
-  const crowd = p.crowd && !data.baseline_used && guests > 0
-    ? `${guests} photo${guests === 1 ? "" : "s"} of guests at ${name}`
-    : `what people usually wear at places like ${name}`;
+  const nb = data.nearby;
+  const crowd = nb ? `photos of guests at ${nb.venues.length} similar places nearby`
+    : p.crowd && !data.baseline_used && guests > 0
+      ? `${guests} photo${guests === 1 ? "" : "s"} of guests at ${name}`
+      : `what people usually wear at places like ${name}`;
   const w = data.weather;
   const forecast = w && w.available ? ` and ${req.date === todayISO() ? "tonight's" : "the"} forecast` : "";
-  const why = [];
+  const why = nb ? [nb.line] : [];
   const door = (p.dress_code_notes || []).find((n) => !JARGON.test(n));
   if (door && !data.venue_mismatch) why.push(`Reviews say: ${door.replace(/\.$/, "")}.`);
   for (const r of data.answer.reasons) if (!JARGON.test(r) && why.length < 3) why.push(r);
@@ -817,12 +819,22 @@ function normalize(data) {
   a.suggested_score = Number.isFinite(raw.suggested_score) && raw.suggested_score >= a.fit_score
     ? Math.min(100, Math.round(raw.suggested_score)) : null;
   const SLOTS = ["outerwear", "dress", "top", "bottom", "shoes", "accessory"];
-  const plan = (Array.isArray(data.outfit_plan) ? data.outfit_plan : []).filter((p) => isObj(p) && SLOTS.includes(p.slot) && str(p.name))
+  const cleanPieces = (list) => (Array.isArray(list) ? list : []).filter((p) => isObj(p) && SLOTS.includes(p.slot) && str(p.name))
     .map((p) => ({ slot: p.slot, keep: p.keep === true, main: p.main === true, name: str(p.name), item_id: str(p.item_id),
       color: str(p.color), why: str(p.why), also_works: strs(p.also_works).slice(0, 2) }));
+  const plan = cleanPieces(data.outfit_plan);
+  // Up to 3 complete looks; never one under 60 (the server already drops them: this is a second guard).
+  let looks = (Array.isArray(data.looks) ? data.looks : []).filter(isObj).map((l) => ({
+    intention: str(l.intention), pieces: cleanPieces(l.pieces),
+    score: Number.isFinite(l.score) ? Math.max(0, Math.min(100, Math.round(l.score))) : -1,
+  })).filter((l) => l.pieces.length && l.score >= 60).slice(0, 3);
+  if (!looks.length && plan.length && a.suggested_score !== null && a.suggested_score >= 60) {
+    looks = [{ intention: "", pieces: plan, score: a.suggested_score }];
+  }
   const wIn = isObj(data.weather) ? data.weather : null;
   data = {
-    ...data, answer: a, outfit_plan: plan,
+    ...data, answer: a, outfit_plan: plan, looks,
+    nearby: isObj(data.nearby) && str(data.nearby.line) ? { line: str(data.nearby.line), venues: strs(data.nearby.venues) } : null,
     items: isObj(data.items) ? data.items : {},
     venue: isObj(data.venue) && str(data.venue.name) ? data.venue : null,
     venue_mismatch: isObj(data.venue_mismatch) && Number.isFinite(data.venue_mismatch.km) ? data.venue_mismatch : null,
@@ -846,20 +858,11 @@ function renderResult(input) {
   const profile = data.profile || {};
   if (!isObj(profile.crowd) || !str(profile.crowd.summary)) profile.crowd = null;
 
-  const scoreNum = el("span", { class: "score-num", text: "0" });
-  const gaugeFill = el("span");
-  gaugeFill.style.setProperty("--fit", Math.max(0, Math.min(100, a.fit_score)) / 100);
-  const next = a.suggested_score !== null && data.outfit_plan.length
-    ? el("p", { class: "score-next", "aria-label": `Suggested outfit: about ${a.suggested_score} out of 100, estimated` },
-      el("span", { class: "score-next-label", text: "Suggested outfit" }),
-      el("span", { class: "score-next-num", text: `~${a.suggested_score}/100` }),
-      el("span", { class: "score-next-est", text: "estimated" }))
-    : null;
+  const yours = fitBadge(a.fit_score, { size: "lg", label: `Your outfit: ${a.fit_score} out of 100 for this venue`, start: 0 });
+  const scoreNum = yours.querySelector(".fit-num");
   const score = el("div", { class: "score" },
-    el("div", { role: "img", "aria-label": `Your outfit: ${a.fit_score} out of 100 for this venue` }, scoreNum,
-      el("span", { class: "score-of", text: "out of 100 · your outfit" })),
-    el("div", { class: "gauge" }, gaugeFill),
-    next,
+    yours,
+    el("span", { class: "score-of", text: "Your outfit" }),
     data.replay ? el("span", { class: "badge demo", text: "Demo" }) : null);
 
   const warnings = [];
@@ -877,7 +880,7 @@ function renderResult(input) {
   );
 
   const mainItem = items[a.main_change.wardrobe_item_id];
-  const main = data.outfit_plan.length ? outfitBlock(data, items) : el("section", { class: "block" },
+  const main = data.looks.length ? looksBlock(data, items) : el("section", { class: "block" },
     el("h3", { class: "block-title", text: "The one change" }),
     el("div", { class: "look" },
       mainItem ? piece(mainItem) : null,
@@ -890,7 +893,7 @@ function renderResult(input) {
   if (!mainItem && main.querySelector(".look")) main.querySelector(".look").style.gridTemplateColumns = "1fr";
 
   // With the full outfit, "Also works" under each piece replaces the separate "Or try" list.
-  const alts = a.alternatives.length && !data.outfit_plan.length ? el("section", { class: "block" },
+  const alts = a.alternatives.length && !data.looks.length ? el("section", { class: "block" },
     el("h3", { class: "block-title", text: "Or try" }),
     el("ol", { class: "alts", tabindex: "0", "aria-label": "Other options from your wardrobe" }, a.alternatives.map((alt) => el("li", { class: "alt" },
       alt.wardrobe_item_ids.length ? el("div", { class: "alt-pieces" }, alt.wardrobe_item_ids.map((id) => piece(items[id]))) : null,
@@ -925,6 +928,7 @@ function renderResult(input) {
   void resultEl.offsetWidth; // restart the entrance
   resultEl.classList.add("reveal");
   countUp(scoreNum, a.fit_score);
+  requestAnimationFrame(() => resultEl.querySelectorAll(".fit-badge").forEach((b) => b.classList.add("on")));
   markUsed(data);
   mainEntry = entryOf(data, req);
   saveStats(data);
@@ -933,31 +937,59 @@ function renderResult(input) {
   resultEl.focus({ preventScroll: true });
 }
 
-// The full suggested outfit, piece by piece: what you keep, what changes (the ONE main change marked),
-// why that piece and not the other close options, and "Also works" with their thumbnails.
-function outfitBlock(data, items) {
+// Fit badge: the number in a small circle; the ring fills to the score, its colour on a smooth scale
+// red (0) -> yellow (50) -> green (100). The same badge for "Your outfit" and for each look.
+function fitColor(score) {
+  const t = Math.max(0, Math.min(100, score));
+  return `hsl(${Math.round(t * 1.2)} 70% ${t > 30 && t < 75 ? 36 : 40}%)`;
+}
+function fitBadge(score, { size = "sm", label = "", start = null } = {}) {
+  const r = 27;
+  const c = +(2 * Math.PI * r).toFixed(2);
+  const ring = svg(`<svg class="fit-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="track" cx="32" cy="32" r="${r}"/><circle class="arc" cx="32" cy="32" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c}"/></svg>`);
+  const arc = ring.querySelector(".arc");
+  arc.style.stroke = fitColor(score);
+  arc.style.setProperty("--off", (c * (1 - score / 100)).toFixed(2));
+  return el("span", { class: `fit-badge ${size}`, role: "img", "aria-label": label || `Fit ${score} out of 100` },
+    ring, el("span", { class: "fit-num", "aria-hidden": "true", text: String(start === null ? score : start) }));
+}
+
+// Up to 3 complete looks, piece by piece: keep or new, one short reason per piece, the ONE main change marked
+// in look 1, and "Also works" with thumbnails there.
+function looksBlock(data, items) {
   const a = data.answer;
-  const pieces = data.outfit_plan.map((p) => {
-    const item = p.keep ? { name: p.name, color: p.color } : (items[p.item_id] || { name: p.name, color: p.color });
-    const tag = p.main ? "The one change" : p.keep ? "Keep" : "Change";
-    const also = p.also_works.map((id) => items[id]).filter(Boolean);
-    return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}` },
-      piece({ ...item, name: p.name }),
-      el("p", { class: "op-tag", text: tag }),
-      !p.main && !p.keep && p.why ? el("p", { class: "op-why", text: p.why }) : null,
-      also.length ? el("div", { class: "op-also" },
-        el("p", { class: "op-also-label", text: `Also works: ${also.length} more` }),
-        el("div", { class: "op-also-row" }, also.map((it) => el("span", { class: "op-thumb", title: it.name },
-          it.image ? el("img", { src: it.image, alt: it.name, loading: "lazy", width: "60", height: "75" })
-            : el("span", { class: "swatch", style: `background:${swatch(it.color)}`, role: "img", "aria-label": it.name }))))) : null,
-    );
+  const cards = data.looks.map((look, n) => {
+    const pieces = look.pieces.map((p) => {
+      const known = p.item_id && items[p.item_id];
+      const item = known ? { ...known, name: p.name } : { name: p.name, color: p.color };
+      const tag = p.main ? "The one change" : p.keep ? "Keep" : "New";
+      const also = n === 0 ? p.also_works.map((id) => items[id]).filter(Boolean) : [];
+      return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}${item.image ? " has-photo" : ""}` },
+        piece(item),
+        el("p", { class: "op-tag", text: tag }),
+        p.why ? el("p", { class: "op-why", text: p.why }) : null,
+        also.length ? el("div", { class: "op-also" },
+          el("p", { class: "op-also-label", text: `Also works: ${also.length} more` }),
+          el("div", { class: "op-also-row" }, also.map((it) => el("span", { class: "op-thumb", title: it.name },
+            it.image ? el("img", { src: it.image, alt: it.name, loading: "lazy", width: "60", height: "75" })
+              : el("span", { class: "swatch", style: `background:${swatch(it.color)}`, role: "img", "aria-label": it.name }))))) : null,
+      );
+    });
+    return el("li", { class: `look-card${n === 0 ? " is-best" : ""}` },
+      el("div", { class: "look-head" },
+        fitBadge(look.score, { label: `Look ${n + 1}: about ${look.score} out of 100, estimated` }),
+        el("div", { class: "look-head-text" },
+          el("p", { class: "look-n", text: n === 0 ? "Look 1 · Best fit" : `Look ${n + 1}` }),
+          look.intention ? el("p", { class: "look-intent", text: look.intention }) : null)),
+      el("ol", { class: "outfit-pieces", tabindex: "0", "aria-label": `Look ${n + 1}, piece by piece` }, pieces));
   });
-  return el("section", { class: "block outfit-block" },
-    el("h3", { class: "block-title", text: "Your suggested outfit" }),
+  return el("section", { class: "block looks-block" },
+    el("h3", { class: "block-title", text: data.looks.length === 1 ? "Your look for tonight" : `${data.looks.length} looks for tonight` }),
     el("div", { class: "look-text" },
       el("p", { class: "change", text: a.main_change.change }),
       a.main_change.why ? el("p", { class: "why", text: a.main_change.why }) : null),
-    el("ol", { class: "outfit-pieces", "aria-label": "The suggested outfit, piece by piece" }, pieces),
+    el("p", { class: "looks-est", text: "Look scores are estimated." }),
+    el("ol", { class: "looks", "aria-label": "Complete looks" }, cards),
   );
 }
 
@@ -1049,7 +1081,8 @@ function renderCompare(a, b) {
 
 function markUsed(data) {
   const a = data.answer;
-  const used = new Set([a.main_change.wardrobe_item_id, ...a.alternatives.flatMap((x) => x.wardrobe_item_ids || [])]);
+  const used = new Set([a.main_change.wardrobe_item_id, ...a.alternatives.flatMap((x) => x.wardrobe_item_ids || []),
+    ...(data.looks || []).flatMap((l) => l.pieces.filter((p) => !p.keep).map((p) => p.item_id))]);
   document.querySelectorAll("#wardrobe-list [data-id]").forEach((n) => n.classList.toggle("used", used.has(n.dataset.id)));
 }
 

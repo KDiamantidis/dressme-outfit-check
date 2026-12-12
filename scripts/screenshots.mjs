@@ -48,6 +48,8 @@ async function walkthrough(page) {
   await page.waitForTimeout(2200);
   await el("#result .verdict-head", "04-result");
   await el("#result", "05-result-card");
+  const looks = page.locator("#result .looks-block");
+  if (await looks.count()) await el("#result .looks-block", "27-looks");
   const bring = page.locator("#result .bring-list");
   if (await bring.count()) await el("#result .weather-block", "11-bring-tonight");
   const why = page.locator("#result .why-toggle");
@@ -74,8 +76,8 @@ async function walkthrough(page) {
   await page.click('.share-row button:has-text("Save as image")');
   const d = await dl;
   if (d) { await d.saveAs(out + "15-share-card.png"); log.push("15-share-card"); }
-  // women's sample wardrobe rail
-  await page.check('input[name="sample"][value="women"]', { force: true });
+  // women's sample wardrobe rail (the style in About you picks it)
+  await page.check('input[name="style"][value="womenswear"]', { force: true });
   await page.waitForTimeout(900);
   await el(".wardrobe, aside", "08-wardrobe-women");
   // about page (numbers of the last check)
@@ -107,6 +109,31 @@ async function walkthrough(page) {
   await el(".my-piece:has(.my-warn)", "23-name-warning");
   await page.evaluate(() => { localStorage.removeItem("dressme-my-wardrobe"); localStorage.removeItem("dressme-wardrobe-source"); });
   await page.unroute("**/api/wardrobe/item");
+
+  // 24-hour time pickers (the night crosses midnight), About you, and tonight's outfit from many pieces
+  await page.goto(`${base}/`);
+  await page.evaluate(() => localStorage.removeItem("dressme-about"));
+  await page.reload();
+  await page.waitForSelector("#wardrobe-list li");
+  await page.selectOption("#start-h", "22");
+  await page.selectOption("#start-m", "30");
+  await page.selectOption("#end-h", "02");
+  await el("#check-form fieldset:nth-of-type(2)", "24-time-picker");
+  await page.check('input[name="style"][value="womenswear"]', { force: true });
+  await page.check('input[name="age"][value="25-34"]', { force: true });
+  await page.waitForTimeout(900);
+  await el("#about", "25-about-you");
+  for (const id of ["dress-black-lace", "shoes-black-pumps", "acc-red-silk-scarf"]) {
+    await page.locator(`#wardrobe-list li[data-id="${id}"] .pick`).click();
+  }
+  await page.setInputFiles("#photo-input", ["data/wardrobes/photos/px-9488191.jpg"]);
+  await page.fill('textarea[name="outfit_text"]', "Thin black tights");
+  await page.waitForTimeout(400);
+  await page.evaluate(() => document.querySelector("#form-title").scrollIntoView({ behavior: "instant" }));
+  await el("#tonight", "26-tonight-outfit");
+  await el("#check-form fieldset:nth-of-type(4)", "28-what-you-wear");
+  await el(".wardrobe, aside", "29-wardrobe-picked");
+  await page.evaluate(() => localStorage.removeItem("dressme-about"));
 
   // getting there (optional): the form section, filled like the recorded Work-Work walk (nothing is sent)
   // city first, then venue, with suggestions (venue answer mocked like a real one: no Places call)
@@ -143,7 +170,7 @@ async function walkthrough(page) {
   await page.waitForSelector("#wardrobe-list li");
   await page.waitForTimeout(1000);
   await shot("07-mobile");
-  await page.check('input[name="sample"][value="women"]', { force: true });
+  await page.check('input[name="style"][value="womenswear"]', { force: true });
   await pickWhere(page, "", "Thessaloniki", "VOG CLUB");
   await page.click("#submit");
   await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
@@ -155,12 +182,15 @@ async function walkthrough(page) {
   // phone: the walk home in the result (recorded Work-Work run with a trip)
   await page.goto(`${base}/?demo=1`);
   await page.waitForSelector("#wardrobe-list li");
-  await page.check('input[name="sample"][value="men"]', { force: true });
+  await page.check('input[name="style"][value="menswear"]', { force: true });
   await page.waitForFunction(() => document.querySelector("#venue-input").value !== "");
   await page.click("#submit");
   await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
   await page.waitForTimeout(2200);
   await el("#result .weather-block", "19-mobile-trip");
+  const mlooks = page.locator("#result .looks-block");
+  if (await mlooks.count()) await el("#result .looks-block", "30-mobile-looks");
+  await page.evaluate(() => localStorage.removeItem("dressme-about"));
   return { saved: log, errors };
 }
 
