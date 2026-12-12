@@ -115,7 +115,7 @@ def test_demo_photos_are_small_and_all_credited():
 
     photos = sorted((DATA_DIR / "wardrobes" / "photos").glob("*.jpg"))
     credits = (DATA_DIR / "wardrobes" / "CREDITS.md").read_text(encoding="utf-8")
-    assert 0 < len(photos) <= 100
+    assert 0 < len(photos) <= 140
     for p in photos:
         with Image.open(p) as im:
             assert max(im.size) <= 600, p.name

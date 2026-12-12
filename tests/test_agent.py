@@ -384,7 +384,8 @@ def test_check_uses_the_chosen_wardrobe(monkeypatch):
 
 def test_ids_from_another_wardrobe_are_dropped(monkeypatch):
     fake_tools(monkeypatch)
-    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(FINAL)))])  # ids from the placeholder wardrobe
+    other = json.loads(json.dumps(FINAL).replace("outer-black-wool-coat", "outer-only-in-another-wardrobe"))
+    seen = scripted_llm(monkeypatch, [resp(text(json.dumps(other)))])  # an id that is not in the men's sample
     payload = agent.run_check(make_session(wardrobe="men"), lambda e: None)
     assert payload["answer"]["main_change"]["wardrobe_item_id"] == ""
     assert len(seen) == 1
