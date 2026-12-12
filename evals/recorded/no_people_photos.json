@@ -1,0 +1,49 @@
+{
+ "recorded": "2026-12-12T09:03+00:00",
+ "models": {
+  "gemini-3.6-flash": 1
+ },
+ "seconds": 3.5,
+ "raw_answer": {
+  "verdict": "Great fit for the room — just add a warm outer coat",
+  "fit_score": 85,
+  "reasons": [
+   "Your black jeans and grey hoodie match the relaxed Nordic indie vibe at Blå perfectly.",
+   "Formality matches the crowd's casual style level (2/5).",
+   "It will feel like -6°C at night, so a heavy outer layer is essential for traveling to and from the venue."
+  ],
+  "main_change": {
+   "change": "Add your navy wool overcoat before heading out",
+   "why": "It drops to -6°C feels-like late at night, and you need a warm layer to get to the club safely.",
+   "wardrobe_item_id": "outer-navy-wool-overcoat"
+  },
+  "alternatives": [
+   {
+    "title": "Swap sneakers for leather boots",
+    "wardrobe_item_ids": [
+     "shoes-black-work-boots"
+    ],
+    "why": "Your black leather lace-up boots offer better warmth and grip on cold pavement while matching the venue's dark color palette."
+   },
+   {
+    "title": "Layer with a knit sweater instead of the hoodie",
+    "wardrobe_item_ids": [
+     "top-striped-knit"
+    ],
+    "why": "Your navy and grey striped knit sweater keeps the casual tone while adding extra warmth inside."
+   }
+  ],
+  "weather": {
+   "summary": "-2°C, feels like -6°C at 02:00, dry",
+   "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+  },
+  "fit_notes": "",
+  "evidence": [
+   "Venue profile needed baseline lookup; baseline style used for Oslo live music venue.",
+   "1 of 10 venue photos showed guests.",
+   "5 reviews checked, 2 mentioned dress code.",
+   "Coldest temperature reaching -2°C (feels like -6°C) around 02:00."
+  ],
+  "confidence": "low"
+ }
+}

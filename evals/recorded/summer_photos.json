@@ -1,0 +1,49 @@
+{
+ "recorded": "2026-12-12T09:03+00:00",
+ "models": {
+  "gemini-3.6-flash": 1
+ },
+ "seconds": 3.2,
+ "raw_answer": {
+  "verdict": "Almost there — swap the hoodie for a shirt and add a warm coat",
+  "fit_score": 68,
+  "reasons": [
+   "Your outfit is one step more casual than the crowd's smart-casual style.",
+   "A grey hoodie looks a bit too relaxed for a nightlife concert venue.",
+   "Black jeans and clean sneakers are a good starting base."
+  ],
+  "main_change": {
+   "change": "Swap your grey hoodie for your dark striped button-up shirt",
+   "why": "It elevates your top half to match the crowd's smart casual vibe without feeling overly dressed up.",
+   "wardrobe_item_id": "top-striped-shirt"
+  },
+  "alternatives": [
+   {
+    "title": "Upgrade your shoes to Chelsea boots",
+    "wardrobe_item_ids": [
+     "shoes-brown-chelsea-boots"
+    ],
+    "why": "Swapping sneakers for leather Chelsea boots instantly raises your formality level to match the venue."
+   },
+   {
+    "title": "Add a wool overcoat for the cold walk",
+    "wardrobe_item_ids": [
+     "outer-navy-wool-overcoat"
+    ],
+    "why": "It keeps you warm in sub-zero temperatures while maintaining a sharp look outside."
+   }
+  ],
+  "weather": {
+   "summary": "-2°C, feels like -6°C at 02:00, dry",
+   "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+  },
+  "fit_notes": "",
+  "evidence": [
+   "7 of 10 venue photos showed guests wearing smart casual tops and dark trousers.",
+   "Venue crowd formality is rated 3/5; your outfit is currently 2/5.",
+   "Temperatures will drop to -2°C (feels like -6°C) during your night out.",
+   "Venue photos showed summer attire, which was used for style and formality guidance only."
+  ],
+  "confidence": "high"
+ }
+}

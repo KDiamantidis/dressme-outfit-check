@@ -1,0 +1,48 @@
+{
+ "recorded": "2026-12-12T09:02+00:00",
+ "models": {
+  "gemini-3.6-flash": 1
+ },
+ "seconds": 4.1,
+ "raw_answer": {
+  "verdict": "A bit too casual — swap the hoodie for a shirt and add a jacket",
+  "fit_score": 65,
+  "reasons": [
+   "The crowd at VOG CLUB dresses in smart casual nightlife attire with dark tones and fitted tops.",
+   "Your grey hoodie is one step below the venue's standard, making the overall look too relaxed for a night out here.",
+   "It will feel like 7°C late at night, so an outer layer is needed for traveling to and from the venue."
+  ],
+  "main_change": {
+   "change": "Swap your grey hoodie for your pale pink button-up shirt.",
+   "why": "A button-up shirt instantly elevates your outfit to match the crowd's smart casual nightlife style.",
+   "wardrobe_item_id": "top-pink-shirt"
+  },
+  "alternatives": [
+   {
+    "title": "Add a leather jacket for warmth and style",
+    "wardrobe_item_ids": [
+     "outer-black-leather-jacket"
+    ],
+    "why": "Layering a black leather jacket over your outfit adds warmth for the chilly night while fitting the sleek, dark-toned chic vibe."
+   },
+   {
+    "title": "Wear a dark silk blouse",
+    "wardrobe_item_ids": [
+     "top-black-silk-blouse"
+    ],
+    "why": "Replacing the hoodie with a black silk blouse creates a dark, polished night-out look that perfectly fits the crowd."
+   }
+  ],
+  "weather": {
+   "summary": "11°C to 13°C, feels like 7°C at 02:00, dry",
+   "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+  },
+  "fit_notes": "",
+  "evidence": [
+   "7 of 10 venue photos showed guests wearing smart casual nightlife attire in dark tones.",
+   "5 reviews checked with no specific dress code issues reported.",
+   "Lowest temperature feels like 7°C around 02:00."
+  ],
+  "confidence": "high"
+ }
+}

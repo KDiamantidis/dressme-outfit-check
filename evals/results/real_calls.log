@@ -1,0 +1,5 @@
+2026-12-12 09:02 eval casual_at_vog main=1 models={'gemini-3.6-flash': 1} 4.1s
+2026-12-12 09:02 eval dressy_at_workwork main=1 models={'gemini-3.6-flash': 1} 3.3s
+2026-12-12 09:03 eval flat_lay_at_vog main=1 models={'gemini-3.6-flash': 1} 3.4s
+2026-12-12 09:03 eval no_people_photos main=1 models={'gemini-3.6-flash': 1} 3.5s
+2026-12-12 09:03 eval summer_photos main=1 models={'gemini-3.6-flash': 1} 3.2s

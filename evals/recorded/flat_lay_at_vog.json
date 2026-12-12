@@ -1,0 +1,48 @@
+{
+ "recorded": "2026-12-12T09:03+00:00",
+ "models": {
+  "gemini-3.6-flash": 1
+ },
+ "seconds": 3.4,
+ "raw_answer": {
+  "verdict": "Great base — smarten up the shoes and top",
+  "fit_score": 72,
+  "reasons": [
+   "Your black t-shirt and jeans fit the venue's dark casual vibe, but the overall look is one step below the crowd's smart-casual style.",
+   "Grey suede sneakers read a bit too casual compared to the chic nightlife attire seen at VOG CLUB.",
+   "Adding a outer layer is necessary for the 7°C feels-like temperature late at night."
+  ],
+  "main_change": {
+   "change": "Swap your grey suede sneakers for your brown leather Chelsea boots",
+   "why": "Upgrading your footwear immediately lifts your outfit to match the venue's smart casual standard.",
+   "wardrobe_item_id": "shoes-brown-chelsea-boots"
+  },
+  "alternatives": [
+   {
+    "title": "Add a dark leather jacket",
+    "wardrobe_item_ids": [
+     "outer-black-leather-jacket"
+    ],
+    "why": "Keeps your casual base while layering seamlessly for the cooler night temperatures."
+   },
+   {
+    "title": "Switch to a dark button-up shirt",
+    "wardrobe_item_ids": [
+     "top-striped-shirt"
+    ],
+    "why": "Replaces the casual t-shirt with a fitted, smart top that aligns perfectly with the crowd."
+   }
+  ],
+  "weather": {
+   "summary": "11°C, feels like 7°C at 02:00, dry",
+   "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+  },
+  "fit_notes": "",
+  "evidence": [
+   "7 of 10 venue photos showed guests.",
+   "Crowd formality level is 3/5 (smart casual with dark tones).",
+   "5 venue reviews checked with zero dress code warnings."
+  ],
+  "confidence": "high"
+ }
+}

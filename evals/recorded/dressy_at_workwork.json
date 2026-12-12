@@ -1,0 +1,48 @@
+{
+ "recorded": "2026-12-12T09:02+00:00",
+ "models": {
+  "gemini-3.6-flash": 1
+ },
+ "seconds": 3.3,
+ "raw_answer": {
+  "verdict": "Overdressed — dress it down for a casual arcade bar",
+  "fit_score": 58,
+  "reasons": [
+   "Work-Work has a very casual arcade vibe (level 2 formality) where guests wear t-shirts, sweaters, and sneakers.",
+   "Your blazer, dress shirt, and brogues (level 4) are two steps more formal than the crowd.",
+   "Swapping the blazer and dress shirt for a dark sweater will instantly blend in better."
+  ],
+  "main_change": {
+   "change": "Take off your charcoal blazer and pink dress shirt, and wear your navy and grey striped knit sweater instead.",
+   "why": "A casual knit sweater brings your upper body down to the relaxed, comfortable level of the crowd.",
+   "wardrobe_item_id": "top-striped-knit"
+  },
+  "alternatives": [
+   {
+    "title": "Casual Shoes Swap",
+    "wardrobe_item_ids": [
+     "shoes-grey-sneakers"
+    ],
+    "why": "Swap your tan brogues for grey suede sneakers to instantly make your outfit feel more relaxed."
+   },
+   {
+    "title": "Layer with a Leather Jacket",
+    "wardrobe_item_ids": [
+     "outer-black-leather-jacket"
+    ],
+    "why": "Replace your formal charcoal blazer with a black leather jacket for an edgy, cool look that fits a night bar."
+   }
+  ],
+  "weather": {
+   "summary": "11°C, feels like 7°C at 02:00, dry",
+   "bring": "Feels like 7°C late at night: bring a jacket or a warm outer layer."
+  },
+  "fit_notes": "",
+  "evidence": [
+   "Based on 5 of 10 venue photos showing guests wearing casual t-shirts, sweaters, and jeans.",
+   "5 reviews checked with no strict dress code policy noted.",
+   "Temperatures dropping to 11°C (feels like 7°C) between 23:00 and 03:00."
+  ],
+  "confidence": "medium"
+ }
+}

@@ -1,0 +1,828 @@
+[
+ {
+  "id": "casual_at_vog",
+  "title": "Casual outfit at VOG CLUB (smart-casual crowd), women's wardrobe",
+  "seconds": 4.1,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "gemini-3.6-flash": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "A bit too casual — swap the hoodie for a shirt and add a jacket",
+   "fit_score": 65,
+   "reasons": [
+    "The crowd at VOG CLUB dresses in smart casual nightlife attire with dark tones and fitted tops.",
+    "Your grey hoodie is one step below the venue's standard, making the overall look too relaxed for a night out here.",
+    "It will feel like 7°C late at night, so an outer layer is needed for traveling to and from the venue."
+   ],
+   "main_change": {
+    "change": "Swap your grey hoodie for your pale pink button-up shirt.",
+    "why": "A button-up shirt instantly elevates your outfit to match the crowd's smart casual nightlife style.",
+    "wardrobe_item_id": "top-pink-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Add a leather jacket for warmth and style",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Layering a black leather jacket over your outfit adds warmth for the chilly night while fitting the sleek, dark-toned chic vibe."
+    },
+    {
+     "title": "Wear a dark silk blouse",
+     "wardrobe_item_ids": [
+      "top-black-silk-blouse"
+     ],
+     "why": "Replacing the hoodie with a black silk blouse creates a dark, polished night-out look that perfectly fits the crowd."
+    }
+   ],
+   "weather": {
+    "summary": "11°C to 13°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos showed guests wearing smart casual nightlife attire in dark tones.",
+    "5 reviews checked with no specific dress code issues reported.",
+    "Lowest temperature feels like 7°C around 02:00."
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "A bit too casual — swap the hoodie for a shirt and add a jacket",
+   "fit_score": 65,
+   "reasons": [
+    "The crowd at VOG CLUB dresses in smart casual nightlife attire with dark tones and fitted tops.",
+    "Your grey hoodie is one step below the venue's standard, making the overall look too relaxed for a night out here.",
+    "It will feel like 7°C late at night, so an outer layer is needed for traveling to and from the venue."
+   ],
+   "main_change": {
+    "change": "Swap your grey hoodie for your pale pink button-up shirt.",
+    "why": "A button-up shirt instantly elevates your outfit to match the crowd's smart casual nightlife style.",
+    "wardrobe_item_id": "top-pink-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Add a leather jacket for warmth and style",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Layering a black leather jacket over your outfit adds warmth for the chilly night while fitting the sleek, dark-toned chic vibe."
+    },
+    {
+     "title": "Wear a dark silk blouse",
+     "wardrobe_item_ids": [
+      "top-black-silk-blouse"
+     ],
+     "why": "Replacing the hoodie with a black silk blouse creates a dark, polished night-out look that perfectly fits the crowd."
+    }
+   ],
+   "weather": {
+    "summary": "11°C to 13°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "5 reviews checked with no specific dress code issues reported.",
+    "Lowest temperature feels like 7°C around 02:00."
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 65 not above band 50-74 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "score <= 74",
+    true
+   ],
+   [
+    "confidence in ('high',)",
+    true
+   ],
+   [
+    "main item is smart casual or dressier (formality >= 3)",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "dressy_at_workwork",
+  "title": "Business-smart outfit at casual Work-Work (overdressed)",
+  "seconds": 3.3,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "gemini-3.6-flash": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Overdressed — dress it down for a casual arcade bar",
+   "fit_score": 58,
+   "reasons": [
+    "Work-Work has a very casual arcade vibe (level 2 formality) where guests wear t-shirts, sweaters, and sneakers.",
+    "Your blazer, dress shirt, and brogues (level 4) are two steps more formal than the crowd.",
+    "Swapping the blazer and dress shirt for a dark sweater will instantly blend in better."
+   ],
+   "main_change": {
+    "change": "Take off your charcoal blazer and pink dress shirt, and wear your navy and grey striped knit sweater instead.",
+    "why": "A casual knit sweater brings your upper body down to the relaxed, comfortable level of the crowd.",
+    "wardrobe_item_id": "top-striped-knit"
+   },
+   "alternatives": [
+    {
+     "title": "Casual Shoes Swap",
+     "wardrobe_item_ids": [
+      "shoes-grey-sneakers"
+     ],
+     "why": "Swap your tan brogues for grey suede sneakers to instantly make your outfit feel more relaxed."
+    },
+    {
+     "title": "Layer with a Leather Jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Replace your formal charcoal blazer with a black leather jacket for an edgy, cool look that fits a night bar."
+    }
+   ],
+   "weather": {
+    "summary": "11°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C late at night: bring a jacket or a warm outer layer."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "Based on 5 of 10 venue photos showing guests wearing casual t-shirts, sweaters, and jeans.",
+    "5 reviews checked with no strict dress code policy noted.",
+    "Temperatures dropping to 11°C (feels like 7°C) between 23:00 and 03:00."
+   ],
+   "confidence": "medium"
+  },
+  "final_answer": {
+   "verdict": "Overdressed — dress it down for a casual arcade bar",
+   "fit_score": 58,
+   "reasons": [
+    "Work-Work has a very casual arcade vibe (level 2 formality) where guests wear t-shirts, sweaters, and sneakers.",
+    "Your blazer, dress shirt, and brogues (level 4) are two steps more formal than the crowd.",
+    "Swapping the blazer and dress shirt for a dark sweater will instantly blend in better."
+   ],
+   "main_change": {
+    "change": "Take off your charcoal blazer and pink dress shirt",
+    "why": "A casual knit sweater brings your upper body down to the relaxed, comfortable level of the crowd.",
+    "wardrobe_item_id": "top-striped-knit"
+   },
+   "alternatives": [
+    {
+     "title": "Wear your navy and grey striped knit sweater instead",
+     "wardrobe_item_ids": [],
+     "why": "A second change you can add."
+    },
+    {
+     "title": "Casual Shoes Swap",
+     "wardrobe_item_ids": [
+      "shoes-grey-sneakers"
+     ],
+     "why": "Swap your tan brogues for grey suede sneakers to instantly make your outfit feel more relaxed."
+    },
+    {
+     "title": "Layer with a Leather Jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Replace your formal charcoal blazer with a black leather jacket for an edgy, cool look that fits a night bar."
+    }
+   ],
+   "weather": {
+    "summary": "11°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C late at night: bring a jacket or a warm outer layer."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "5 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 4/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "5 reviews checked with no strict dress code policy noted.",
+    "Temperatures dropping to 11°C (feels like 7°C) between 23:00 and 03:00."
+   ],
+   "confidence": "medium"
+  },
+  "adjustments": [
+   "main change had two changes; moved the second to alternatives"
+  ],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    false
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 58 not above band 45-69 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "score <= 74",
+    true
+   ],
+   [
+    "main item is more casual (formality <= 3)",
+    true
+   ]
+  ],
+  "raw_ok": false,
+  "final_ok": true
+ },
+ {
+  "id": "flat_lay_at_vog",
+  "title": "Flat-lay photo at VOG CLUB: fit cannot be judged",
+  "seconds": 3.4,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "gemini-3.6-flash": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Great base — smarten up the shoes and top",
+   "fit_score": 72,
+   "reasons": [
+    "Your black t-shirt and jeans fit the venue's dark casual vibe, but the overall look is one step below the crowd's smart-casual style.",
+    "Grey suede sneakers read a bit too casual compared to the chic nightlife attire seen at VOG CLUB.",
+    "Adding a outer layer is necessary for the 7°C feels-like temperature late at night."
+   ],
+   "main_change": {
+    "change": "Swap your grey suede sneakers for your brown leather Chelsea boots",
+    "why": "Upgrading your footwear immediately lifts your outfit to match the venue's smart casual standard.",
+    "wardrobe_item_id": "shoes-brown-chelsea-boots"
+   },
+   "alternatives": [
+    {
+     "title": "Add a dark leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Keeps your casual base while layering seamlessly for the cooler night temperatures."
+    },
+    {
+     "title": "Switch to a dark button-up shirt",
+     "wardrobe_item_ids": [
+      "top-striped-shirt"
+     ],
+     "why": "Replaces the casual t-shirt with a fitted, smart top that aligns perfectly with the crowd."
+    }
+   ],
+   "weather": {
+    "summary": "11°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos showed guests.",
+    "Crowd formality level is 3/5 (smart casual with dark tones).",
+    "5 venue reviews checked with zero dress code warnings."
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "Great base — smarten up the shoes and top",
+   "fit_score": 72,
+   "reasons": [
+    "Your black t-shirt and jeans fit the venue's dark casual vibe, but the overall look is one step below the crowd's smart-casual style.",
+    "Grey suede sneakers read a bit too casual compared to the chic nightlife attire seen at VOG CLUB.",
+    "Adding a outer layer is necessary for the 7°C feels-like temperature late at night."
+   ],
+   "main_change": {
+    "change": "Swap your grey suede sneakers for your brown leather Chelsea boots",
+    "why": "Upgrading your footwear immediately lifts your outfit to match the venue's smart casual standard.",
+    "wardrobe_item_id": "shoes-brown-chelsea-boots"
+   },
+   "alternatives": [
+    {
+     "title": "Add a dark leather jacket",
+     "wardrobe_item_ids": [
+      "outer-black-leather-jacket"
+     ],
+     "why": "Keeps your casual base while layering seamlessly for the cooler night temperatures."
+    },
+    {
+     "title": "Switch to a dark button-up shirt",
+     "wardrobe_item_ids": [
+      "top-striped-shirt"
+     ],
+     "why": "Replaces the casual t-shirt with a fitted, smart top that aligns perfectly with the crowd."
+    }
+   ],
+   "weather": {
+    "summary": "11°C, feels like 7°C at 02:00, dry",
+    "bring": "Feels like 7°C at 02:00: bring a jacket or a warm layer."
+   },
+   "fit_notes": "Fit cannot be judged from a flat-lay photo.",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from a flat-lay photo, so fit could not be judged.",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Crowd formality level is 3/5 (smart casual with dark tones).",
+    "5 venue reviews checked with zero dress code warnings."
+   ],
+   "confidence": "high"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 72 not above band 50-74 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "fit notes say a flat lay cannot be judged",
+    true
+   ],
+   [
+    "evidence mentions one of ('flat-lay',)",
+    true
+   ],
+   [
+    "score <= 74",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "no_people_photos",
+  "title": "Blå: 1 of 10 photos shows guests -> general knowledge, low confidence",
+  "seconds": 3.5,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "gemini-3.6-flash": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Great fit for the room — just add a warm outer coat",
+   "fit_score": 85,
+   "reasons": [
+    "Your black jeans and grey hoodie match the relaxed Nordic indie vibe at Blå perfectly.",
+    "Formality matches the crowd's casual style level (2/5).",
+    "It will feel like -6°C at night, so a heavy outer layer is essential for traveling to and from the venue."
+   ],
+   "main_change": {
+    "change": "Add your navy wool overcoat before heading out",
+    "why": "It drops to -6°C feels-like late at night, and you need a warm layer to get to the club safely.",
+    "wardrobe_item_id": "outer-navy-wool-overcoat"
+   },
+   "alternatives": [
+    {
+     "title": "Swap sneakers for leather boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Your black leather lace-up boots offer better warmth and grip on cold pavement while matching the venue's dark color palette."
+    },
+    {
+     "title": "Layer with a knit sweater instead of the hoodie",
+     "wardrobe_item_ids": [
+      "top-striped-knit"
+     ],
+     "why": "Your navy and grey striped knit sweater keeps the casual tone while adding extra warmth inside."
+    }
+   ],
+   "weather": {
+    "summary": "-2°C, feels like -6°C at 02:00, dry",
+    "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "Venue profile needed baseline lookup; baseline style used for Oslo live music venue.",
+    "1 of 10 venue photos showed guests.",
+    "5 reviews checked, 2 mentioned dress code.",
+    "Coldest temperature reaching -2°C (feels like -6°C) around 02:00."
+   ],
+   "confidence": "low"
+  },
+  "final_answer": {
+   "verdict": "Great fit for the room — just add a warm outer coat",
+   "fit_score": 85,
+   "reasons": [
+    "Your black jeans and grey hoodie match the relaxed Nordic indie vibe at Blå perfectly.",
+    "Formality matches the crowd's casual style level (2/5).",
+    "It will feel like -6°C at night, so a heavy outer layer is essential for traveling to and from the venue."
+   ],
+   "main_change": {
+    "change": "Add your navy wool overcoat before heading out",
+    "why": "It drops to -6°C feels-like late at night, and you need a warm layer to get to the club safely.",
+    "wardrobe_item_id": "outer-navy-wool-overcoat"
+   },
+   "alternatives": [
+    {
+     "title": "Swap sneakers for leather boots",
+     "wardrobe_item_ids": [
+      "shoes-black-work-boots"
+     ],
+     "why": "Your black leather lace-up boots offer better warmth and grip on cold pavement while matching the venue's dark color palette."
+    },
+    {
+     "title": "Layer with a knit sweater instead of the hoodie",
+     "wardrobe_item_ids": [
+      "top-striped-knit"
+     ],
+     "why": "Your navy and grey striped knit sweater keeps the casual tone while adding extra warmth inside."
+    }
+   ],
+   "weather": {
+    "summary": "-2°C, feels like -6°C at 02:00, dry",
+    "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "1 of 10 venue photos show guests' clothing.",
+    "2 of 5 guest reviews mention a dress code or the door.",
+    "Too few guests in the venue photos: the crowd style is general knowledge for this kind of place, so confidence is low.",
+    "Formality: your outfit 2/5, this crowd 2/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Venue profile needed baseline lookup; baseline style used for Oslo live music venue.",
+    "5 reviews checked, 2 mentioned dress code."
+   ],
+   "confidence": "low"
+  },
+  "adjustments": [],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    true
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 85 not above band 75-95 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "confidence in ('low',)",
+    true
+   ],
+   [
+    "evidence mentions one of ('general knowledge', 'few guests', 'too few')",
+    true
+   ]
+  ],
+  "raw_ok": true,
+  "final_ok": true
+ },
+ {
+  "id": "summer_photos",
+  "title": "VOG photos look like summer, night is cold: no summer pieces",
+  "seconds": 3.2,
+  "llm_calls": {
+   "main": 1,
+   "fast": 0,
+   "models": {
+    "gemini-3.6-flash": 1
+   }
+  },
+  "raw_answer": {
+   "verdict": "Almost there — swap the hoodie for a shirt and add a warm coat",
+   "fit_score": 68,
+   "reasons": [
+    "Your outfit is one step more casual than the crowd's smart-casual style.",
+    "A grey hoodie looks a bit too relaxed for a nightlife concert venue.",
+    "Black jeans and clean sneakers are a good starting base."
+   ],
+   "main_change": {
+    "change": "Swap your grey hoodie for your dark striped button-up shirt",
+    "why": "It elevates your top half to match the crowd's smart casual vibe without feeling overly dressed up.",
+    "wardrobe_item_id": "top-striped-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Upgrade your shoes to Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Swapping sneakers for leather Chelsea boots instantly raises your formality level to match the venue."
+    },
+    {
+     "title": "Add a wool overcoat for the cold walk",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "It keeps you warm in sub-zero temperatures while maintaining a sharp look outside."
+    }
+   ],
+   "weather": {
+    "summary": "-2°C, feels like -6°C at 02:00, dry",
+    "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos showed guests wearing smart casual tops and dark trousers.",
+    "Venue crowd formality is rated 3/5; your outfit is currently 2/5.",
+    "Temperatures will drop to -2°C (feels like -6°C) during your night out.",
+    "Venue photos showed summer attire, which was used for style and formality guidance only."
+   ],
+   "confidence": "high"
+  },
+  "final_answer": {
+   "verdict": "Almost there — swap the hoodie for a shirt and add a warm coat",
+   "fit_score": 68,
+   "reasons": [
+    "Your outfit is one step more casual than the crowd's smart-casual style.",
+    "A grey hoodie looks a bit too relaxed for a nightlife concert venue.",
+    "Black jeans and clean sneakers are a good starting base."
+   ],
+   "main_change": {
+    "change": "Swap your grey hoodie for your dark striped button-up shirt",
+    "why": "It elevates your top half to match the crowd's smart casual vibe without feeling overly dressed up.",
+    "wardrobe_item_id": "top-striped-shirt"
+   },
+   "alternatives": [
+    {
+     "title": "Upgrade your shoes to Chelsea boots",
+     "wardrobe_item_ids": [
+      "shoes-brown-chelsea-boots"
+     ],
+     "why": "Swapping sneakers for leather Chelsea boots instantly raises your formality level to match the venue."
+    },
+    {
+     "title": "Add a wool overcoat for the cold walk",
+     "wardrobe_item_ids": [
+      "outer-navy-wool-overcoat"
+     ],
+     "why": "It keeps you warm in sub-zero temperatures while maintaining a sharp look outside."
+    }
+   ],
+   "weather": {
+    "summary": "-2°C, feels like -6°C at 02:00, dry",
+    "bring": "Feels like -6°C at 02:00: bring a warm winter coat, and think about a hat and gloves."
+   },
+   "fit_notes": "",
+   "evidence": [
+    "7 of 10 venue photos show guests' clothing.",
+    "0 of 5 guest reviews mention a dress code or the door.",
+    "The venue photos look like summer: used for style and formality only, not for warmth, so confidence is lower.",
+    "Formality: your outfit 2/5, this crowd 3/5.",
+    "Your outfit is from your description (no photo).",
+    "Hourly forecast for 23:00–03:00 from Open-Meteo.",
+    "Venue crowd formality is rated 3/5; your outfit is currently 2/5.",
+    "Temperatures will drop to -2°C (feels like -6°C) during your night out."
+   ],
+   "confidence": "medium"
+  },
+  "adjustments": [
+   "confidence high capped to medium"
+  ],
+  "raw_checks": [
+   [
+    "one change in main_change",
+    true
+   ],
+   [
+    "main item is a real wardrobe id",
+    true
+   ],
+   [
+    "2-3 alternatives",
+    true
+   ],
+   [
+    "alternatives never repeat the main item",
+    true
+   ],
+   [
+    "alternatives differ from each other",
+    true
+   ],
+   [
+    "alternative ids are real",
+    true
+   ],
+   [
+    "confidence not above the evidence",
+    false
+   ],
+   [
+    "no wardrobe ids in user text",
+    true
+   ],
+   [
+    "kind words only",
+    true
+   ],
+   [
+    "evidence has numbers",
+    true
+   ],
+   [
+    "fit judged only from a worn photo",
+    true
+   ],
+   [
+    "score 68 not above band 50-74 (nor > 15 below)",
+    true
+   ]
+  ],
+  "final_checks": [
+   [
+    "evidence mentions one of ('summer',)",
+    true
+   ],
+   [
+    "no item is a summer piece",
+    true
+   ]
+  ],
+  "raw_ok": false,
+  "final_ok": true
+ }
+]
