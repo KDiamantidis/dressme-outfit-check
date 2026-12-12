@@ -1,7 +1,10 @@
 # dressme — Outfit Check
 
-**A venue-aware AI stylist agent.** Tell it where you are going, when, and what you plan to wear.
-It researches the place, the crowd and the weather, then tells you if your outfit fits and what to change.
+**Not "rate my outfit". dressme tells you if your outfit fits *this* venue tonight.**
+
+A venue-aware AI stylist agent. Tell it where you are going, when, and what you plan to wear.
+It studies what guests really wear at that place (from its Google Maps photos and reviews), the weather
+for every hour you are out, and your own wardrobe. Then it gives you **one** clear change, with honest confidence.
 
 Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 
@@ -30,6 +33,13 @@ Then you can ask follow-up questions in the same chat: *"What if I wear the blac
 | ![steps](docs/screenshots/03-live-steps.png) | ![card](docs/screenshots/05-result-card.png) | ![chat](docs/screenshots/06-chat.png) |
 
 More in [docs/screenshots](docs/screenshots) (including phone width).
+
+## Try it without a key: demo replay
+
+Open the page with **`?demo=1`** (or click *Watch a recorded run* when the AI limit is reached).
+It plays back **recorded real runs** (`data/replays/*.json`) with their real step timing, and makes
+**no** Gemini or Google calls. The page says clearly "Demo replay" on the banner and on the result.
+Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-men --text "black jeans, white sneakers, grey hoodie" --ask "What if I wear the boots?"`.
 
 ## Demo wardrobes
 
@@ -111,7 +121,7 @@ How one check works:
 3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
    When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, shoes and the top or bottom at the crowd's formality).
 4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so the model decides: answer now, or search for something else first. Normal case: **1 call**. Hard cap: 3 calls; the last one must answer.
-5. The server checks the answer against the facts: unknown wardrobe ids are removed, the score is clamped, and confidence is capped by the real evidence. The page shows the total time and how many Gemini calls were used.
+5. **Guardrails in code** (`app/answer.py`) check the answer against the facts: exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows the total time and how many Gemini calls were used.
 6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
 
 ### Gemini calls per check
@@ -160,8 +170,10 @@ python scripts/try_venue.py "Blå" "Oslo"                    # tools 1-3: venue,
 python scripts/try_agent.py "Blå" "Oslo" --text "grey hoodie, jeans, white sneakers" --ask "what about the black boots?"
 python scripts/prewarm.py                                   # fill the cache for the demo venues
 python scripts/pick_venues.py "cocktail bar" Trondheim     # rank venues by guests in their photos
-node scripts/screenshots.mjs                                # browser walkthrough + screenshots (live, records events)
-REPLAY=docs/screenshots/replay-thessaloniki.json node scripts/screenshots.mjs   # same, no Gemini calls
+python scripts/run_evals.py                                 # offline evaluation, 8 scenarios (no key needed)
+python scripts/run_evals.py --mode real --max-calls 10      # the same against the real model
+python scripts/record_replay.py "VOG CLUB Thessaloniki" Thessaloniki --id vog-women --wardrobe women --text "..."
+node scripts/screenshots.mjs                                # browser walkthrough + screenshots
 python scripts/import_wardrobe.py                           # build wardrobe.json from your photos
 pytest -q                                                   # run the tests (no keys or network needed)
 ```
@@ -184,6 +196,8 @@ pytest -q                                                   # run the tests (no 
 | `GEMINI_MODEL_FAST_FALLBACKS` | no | The same for the fast model, e.g. `gemini-3.5-flash-lite,gemini-3.1-flash-lite`. |
 | `GOOGLE_PLACES_API_KEY` | yes | Google Maps Platform key with *Places API (New)* enabled |
 | `MAX_REQUESTS_PER_IP_PER_DAY` | no (default 10) | Outfit checks per visitor per day |
+| `MAX_CHECKS_PER_DAY` | no (default 300) | Outfit checks per day for **all** visitors together (protects the Gemini quota). When reached, the page offers the recorded demo |
+| `TRUSTED_PROXY_HOPS` | no (default 1) | How many proxies sit in front of the app. The visitor IP is taken from that position in `X-Forwarded-For`, counted from the right, so visitors cannot fake it. `0` = no proxy |
 | `GEMINI_THINKING_LEVEL` | no (default `low`) | Gemini thinking level for agent calls (`minimal`, `low`, `medium`, `high`). Empty = model default. Low keeps checks fast. |
 | `DB_PATH` | no | Where the SQLite file lives (default `data/dressme.sqlite3`) |
 
@@ -192,6 +206,7 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 ## Limits and cost control
 
 - **Per-IP daily limit** (default 10 checks), stored in SQLite as a salted hash, never as a raw IP. Friendly message when reached.
+- **Global daily cap** (`MAX_CHECKS_PER_DAY`, default 300) so a busy day cannot use up the whole quota.
 - **Max 3 main-model calls and 8 tool calls** per check, **2** main-model calls per follow-up, **10** follow-ups per session.
 - Two models with **separate quotas**: perception on the fast model, reasoning on the main model.
 - **Fallback chains:** when a model is out of quota (HTTP 429), the next model in its chain is used. Out-of-quota models are remembered in SQLite (per-minute limits for about a minute, daily limits until the daily reset at midnight Pacific time), so no request is wasted on them. `/api/health` lists them.
@@ -201,6 +216,15 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 - Timeouts and retries on every outside call. If one tool fails, the agent continues and says what is missing.
 - Places returns at most 10 photos per venue, so the crowd profile uses up to 10 photos.
 
+## Answer quality
+
+`python scripts/run_evals.py` runs 8 scenarios with real cached crowd profiles (casual outfit at VOG CLUB,
+the same outfit at Work-Work, a dressy outfit at a casual bar, a flat-lay photo, a venue with 1 of 10 people
+photos, a −14 °C night, rain, summer venue photos). Each answer is checked for properties: one main change,
+alternatives that differ from it, a score inside the evidence band, confidence no higher than the evidence,
+no fit comments on a flat-lay photo, kind words. It checks the model's raw answer (to measure the prompt)
+and the final answer after the guardrails (must always pass). Results go to `evals/results/`.
+
 ## Privacy
 
 - The agent looks **only at clothing**. Prompts tell Gemini never to identify, describe or judge people, faces, bodies, age, gender or ethnicity.
@@ -208,6 +232,19 @@ Put them in `.env` locally. `.env` is never committed; `.env.example` shows the 
 - Your outfit photo is kept in memory only while the check runs, then dropped. It is never stored.
 - The request log has no images and no personal data: time, venue, city, duration, number of tool calls, outcome.
 - The page shows **"Venue data from Google Maps"** whenever Places data is used.
+
+## Credits
+
+- Venue data and photos: Google Maps Platform (Places API New). Shown live, never stored.
+- Weather: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+- Demo wardrobe photos: [Pixabay](https://pixabay.com/) contributors, listed one by one in [data/wardrobes/CREDITS.md](data/wardrobes/CREDITS.md).
+- Fonts: Bodoni Moda and Jost, SIL Open Font License, self-hosted in `static/fonts/` (see its LICENSE.md).
+- AI: Google Gemini.
+
+## License
+
+Copyright © 2026 Konstantinos Diamantidis. **All rights reserved.** The source is public so the judges can
+read it; it is not licensed for reuse. Third-party photos, fonts and data keep their own licences (see Credits).
 
 ## Deploy
 
@@ -218,15 +255,21 @@ See [DEPLOY.md](DEPLOY.md) for the Docker image and step-by-step BoxLite Cloud i
 ```
 app/
   main.py          FastAPI app: page, /api/check, /api/chat (SSE), /api/wardrobe, /api/health
-  agent.py         agent loop, tool declarations, final JSON answer, follow-ups
+  agent.py         agent loop, tool declarations, follow-ups
+  answer.py        answer schema + guardrails (one change, score band, confidence cap, evidence)
+  prompts.py       system prompt and nudges
+  sessions.py      in-memory check sessions
+  validation.py    form checks (dates, times, text limits)
+  replays.py       demo replay of recorded real runs
   tools/           venue, venue_style, weather, outfit, wardrobe, baseline
   llm.py           Gemini client: structured output, retries
   http.py          httpx client: timeouts, retries
   db.py            SQLite: profile cache, rate limits, request log
   images.py        upload checks and resizing
 static/            index.html, style.css, app.js (no build step)
-data/              wardrobe.json, wardrobe_photos/, demo_venues.json
-scripts/           try_venue, try_agent, prewarm, import_wardrobe
+data/              wardrobes/ (men, women + CREDITS.md), replays/, demo_venues.json
+evals/             8 scenarios, stub answers, results
+scripts/           try_venue, try_agent, prewarm, import_wardrobe, run_evals, record_replay
 style_guide.md     general taste rules loaded into the system prompt (no country rules)
 tests/             pytest, all external calls mocked
 ```
@@ -244,7 +287,11 @@ by milestone:
 5. Wardrobe import from real photos, alternatives with item photos, baseline fallback
 6. Cache prewarming for the demo venues
 7. Slim Docker image and BoxLite deploy guide
-8. This README
+8. Demo wardrobes from Pixabay (men and women)
+9. Robustness: input checks, safe photo decoding, wrong-city warning, timeouts and fallbacks
+10. Answer quality: guardrails in code and an offline evaluation with 8 scenarios
+11. Demo replay of recorded real runs
+12. Editorial UI redesign
 
 Stack: Python, FastAPI, Google Gemini (`google-genai`, function calling + structured output + vision),
 Google Places API (New), Open-Meteo, SQLite, vanilla HTML/CSS/JS.

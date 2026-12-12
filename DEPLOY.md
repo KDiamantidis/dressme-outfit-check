@@ -1,5 +1,42 @@
 # Deploying dressme — Outfit Check to BoxLite Cloud
 
+## Open questions to check in BoxLite first
+
+Nothing was created or changed on BoxLite. These are the things I could not confirm from the docs:
+
+1. **Proxy hops.** How many proxies add an `X-Forwarded-For` entry in front of the box? The app trusts
+   `TRUSTED_PROXY_HOPS` (default 1, which is right for one reverse proxy). If it is wrong, all visitors may
+   share one daily limit. Ask BoxLite support or check their serve-http docs.
+2. **Long SSE streams and idle-stop.** Does an open Server-Sent Events stream count as traffic for
+   "Stop when idle"? A live check takes 10–30 s, so with the default 15 minutes this should be safe.
+3. **Image CMD.** Does a box created without a command run the Dockerfile `CMD` (uvicorn)? Test once.
+4. **Volume owner.** The app runs as uid 10001. If a mounted `/data` volume is root-owned, writing the
+   SQLite file fails ("unable to open database file" in the logs).
+5. **Preview warning page.** Does the public tunnel URL show a BoxLite "preview" notice to judges? If so,
+   check whether it can be turned off for a public box.
+6. **Where to enter env vars** in the web console.
+
+## Measured locally (Sat 12 Dec)
+
+| | |
+|---|---|
+| Image size | 306 MB (python:3.12-slim + pure wheels; no compiler) |
+| Build time | 18 s (cached base) |
+| Cold start (docker run → `/api/health` OK) | **5.5 s** |
+| Memory at idle | 62 MB, so the Small size (1 GiB) is plenty |
+| Health check | `GET /api/health` (Dockerfile `HEALTHCHECK` every 30 s) |
+| Start command | `uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1` (the app reads `X-Forwarded-For` itself; uvicorn proxy headers are off on purpose, they would trust a faked left-most entry) |
+
+## Environment variables for the box
+
+Required: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GOOGLE_PLACES_API_KEY`.
+Recommended: `GEMINI_MODEL_FAST`, `GEMINI_MODEL_FALLBACKS`, `GEMINI_MODEL_FAST_FALLBACKS`,
+`GEMINI_THINKING_LEVEL=low`, `MAX_REQUESTS_PER_IP_PER_DAY=10`, `MAX_CHECKS_PER_DAY=300`,
+`TRUSTED_PROXY_HOPS=1`, `PORT=8000`. Never `PIXABAY_API_KEY` (only for a local script).
+
+The recorded demo (`/?demo=1`) works even without any key, so judges can always see a full run.
+
+
 Simple guide for a beginner on Windows. Steps I could not confirm in the official docs are marked **(check in the BoxLite dashboard)**.
 
 ## What BoxLite Cloud is (short)

@@ -32,3 +32,10 @@ data/wardrobe_photos/*
 data/wardrobes/.cache
 # Pixabay credits must ship with the photos
 !data/wardrobes/CREDITS.md
+
+# Font licence must ship with the fonts
+!static/fonts/LICENSE.md
+# Not needed at runtime
+evals
+docs
+.playwright-mcp
