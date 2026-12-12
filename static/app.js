@@ -757,7 +757,7 @@ function renderResult(data) {
 
   const alts = a.alternatives.length ? el("section", { class: "block" },
     el("h3", { class: "block-title", text: "Or try" }),
-    el("ol", { class: "alts" }, a.alternatives.map((alt) => el("li", { class: "alt" },
+    el("ol", { class: "alts", tabindex: "0", "aria-label": "Other options from your wardrobe" }, a.alternatives.map((alt) => el("li", { class: "alt" },
       alt.wardrobe_item_ids.length ? el("div", { class: "alt-pieces" }, alt.wardrobe_item_ids.map((id) => piece(items[id]))) : null,
       el("p", { class: "alt-title", text: alt.title }),
       el("p", { class: "alt-why", text: alt.why }),
@@ -767,7 +767,7 @@ function renderResult(data) {
   const w = data.weather;
   let hours = null;
   if (w && w.available && w.hours && w.hours.length) {
-    hours = el("ol", { class: "hours", "aria-label": "Feels-like temperature per hour" }, w.hours.map((h) => {
+    hours = el("ol", { class: "hours", tabindex: "0", "aria-label": "Feels-like temperature per hour" }, w.hours.map((h) => {
       const coldest = h.time === w.coldest_time;
       const temp = typeof h.feels_like_c === "number" ? `${Math.round(h.feels_like_c)}°` : "–";
       return el("li", { class: coldest ? "coldest" : "" },
