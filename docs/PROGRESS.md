@@ -163,3 +163,9 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 - Contrast on ivory: muted text #625c53 → #4d4841 (5.7 → 7.8:1), warning rust #8a3b12 → #7a3310 (6.7 → 7.9:1), placeholder #8b8479 → #6e675d (3.2 → 4.8:1). Main text stays 16:1.
 - Same fonts and colours in the share card, cover (`cover.png`) and slides (`slides.html`, `slides.pdf`). Slide 4 now shows the whole research screenshot (it was cut at the left before).
 - Checked with Playwright on desktop 1280 and phone 390 (start and demo results): fonts load, no page errors, no sideways scroll. All screenshots in `docs/screenshots/` taken again from the demo replay, with no API keys set: no Gemini or Google calls.
+
+### Heading font: Cormorant Garamond (Sat 12 Dec)
+- Headings in Cormorant Garamond (self-hosted, OFL, latin subset, weights 600–700): 600 for big headings, 700 for small ones, italic 600 for emphasis. Sizes about 12% larger than with Playfair, since Cormorant is smaller per px. Lining figures for scores and numbers (Cormorant's default figures are old-style).
+- Body stays Jost 400, 16 px and up; contrast unchanged.
+- Preload, service worker cache (v4) and `static/fonts/LICENSE.md` updated; Playfair files removed.
+- Share card uses its own copy of the font with lining figures. Cover, slides (HTML, PNG, PDF) rendered again with `scripts/render_docs.mjs`.

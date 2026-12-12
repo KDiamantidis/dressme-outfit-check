@@ -1,6 +1,6 @@
 # Slides (8)
 
-Style: ivory background, near-black text, Playfair Display headings, Jost text, one image per slide, lots of space.
+Style: ivory background, near-black text, Cormorant Garamond headings, Jost text, one image per slide, lots of space.
 
 ## 1. dressme — Outfit Check
 Does your outfit fit the place you are going tonight?

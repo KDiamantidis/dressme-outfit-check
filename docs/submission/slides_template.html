@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><title>dressme — Outfit Check · slides</title>
 <!-- Template. Build with: python scripts/build_slides.py  (inlines fonts, photos, screenshots and real-run numbers) -->
 <style>
-@font-face { font-family: "Playfair Display"; src: url("{{font:static/fonts/playfair-display.woff2}}") format("woff2"); font-weight: 400 900; }
-@font-face { font-family: "Playfair Display"; src: url("{{font:static/fonts/playfair-display-italic.woff2}}") format("woff2"); font-style: italic; font-weight: 400 900; }
+@font-face { font-family: "Cormorant Garamond"; src: url("{{font:static/fonts/cormorant-garamond.woff2}}") format("woff2"); font-weight: 600 700; }
+@font-face { font-family: "Cormorant Garamond"; src: url("{{font:static/fonts/cormorant-garamond-italic.woff2}}") format("woff2"); font-style: italic; font-weight: 600 700; }
 @font-face { font-family: "Jost"; src: url("{{font:static/fonts/jost.woff2}}") format("woff2"); font-weight: 300 600; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --ivory: #F3EEE6; --ink: #141210; --muted: #4d4841; --line: #d3cabc; --rust: #7a3310; --paper: #FAF7F1; }
@@ -12,24 +12,25 @@ html, body { scrollbar-width: none; }
 body { background: #8b867e; font-family: "Jost", sans-serif; font-weight: 400; color: var(--ink); }
 .slide { width: 1920px; height: 1080px; background: var(--ivory); position: relative; overflow: hidden; margin: 0 auto 40px; }
 .frame { position: absolute; inset: 72px 96px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.mark { position: absolute; top: -52px; left: 0; font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; font-size: 34px; }
+.mark { position: absolute; top: -52px; left: 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 38px; }
 .num { position: absolute; top: -44px; right: 0; font-size: 16px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .foot { position: absolute; bottom: -44px; left: 0; right: 0; display: flex; justify-content: space-between; font-size: 15px; letter-spacing: .06em; color: var(--muted); }
 .body { position: absolute; inset: 64px 0; }
-h1 { font-family: "Playfair Display", serif; font-weight: 500; font-size: 98px; line-height: 1.04; letter-spacing: -.015em; }
-h2 { font-family: "Playfair Display", serif; font-weight: 500; font-size: 76px; line-height: 1.06; letter-spacing: -.01em; }
-h1 em, h2 em { font-style: italic; }
+h1 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 110px; line-height: 1.02; letter-spacing: -.015em; }
+h2 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 85px; line-height: 1.04; letter-spacing: -.01em; }
+h1 em, h2 em { font-style: italic; font-weight: 600; }
+[style*="Cormorant"], .pair .score, .facts strong, .big-link, td:first-child, .pair .venue { font-variant-numeric: lining-nums; }
 .kicker { font-size: 17px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 26px; }
 .lede { font-size: 32px; line-height: 1.42; color: #2b2824; max-width: 28em; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 96px; height: 100%; align-items: center; }
 .list { list-style: none; margin-top: 48px; border-top: 1px solid var(--line); }
 .list li { font-size: 30px; line-height: 1.35; padding: 22px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 70px 1fr; }
-.list li b { font-family: "Playfair Display", serif; font-weight: 600; font-size: 34px; color: var(--muted); }
+.list li b { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 38px; color: var(--muted); }
 .shot { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 30px 60px -40px rgba(20,18,16,.45); overflow: hidden; }
 .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .shot.fit { height: auto !important; align-self: center; }
 .shot.fit img { height: auto; object-fit: contain; }
-.missing { display: grid; place-items: center; color: var(--muted); font-size: 22px; font-style: italic; font-family: "Playfair Display", serif; }
+.missing { display: grid; place-items: center; color: var(--muted); font-size: 24px; font-style: italic; font-weight: 600; font-family: "Cormorant Garamond", serif; }
 .still { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 78%; justify-self: center; }
 .still div { background: var(--paper); overflow: hidden; }
 .still img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
@@ -38,16 +39,16 @@ h1 em, h2 em { font-style: italic; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 56px; border-top: 1px solid var(--ink); }
 .pair > div { padding: 36px 40px 0 0; }
 .pair > div + div { padding-left: 40px; border-left: 1px solid var(--line); }
-.pair .venue { font-family: "Playfair Display", serif; font-weight: 600; font-size: 44px; }
+.pair .venue { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 49px; }
 .pair .city { font-size: 16px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-.pair .score { font-family: "Playfair Display", serif; font-weight: 500; font-size: 168px; line-height: 1; margin-top: 18px; }
+.pair .score { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 188px; line-height: 1; margin-top: 18px; }
 .pair .score small { font-family: "Jost", sans-serif; font-size: 20px; letter-spacing: .14em; color: var(--muted); margin-left: 10px; }
 .pair .line { font-size: 27px; line-height: 1.4; margin-top: 18px; max-width: 22em; }
-.pair .line i { font-family: "Playfair Display", serif; }
+.pair .line i { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 1.1em; }
 table { border-collapse: collapse; width: 100%; margin-top: 56px; font-size: 27px; }
 th, td { text-align: left; padding: 22px 20px 22px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 500; font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-td:first-child { font-family: "Playfair Display", serif; font-weight: 600; font-size: 30px; width: 28%; }
+td:first-child { font-family: "Cormorant Garamond", serif; font-weight: 700; font-size: 34px; width: 28%; }
 td.us { color: var(--ink); font-weight: 500; }
 td.them { color: var(--muted); }
 .arch { display: flex; align-items: stretch; gap: 0; margin-top: 64px; border: 1px solid var(--ink); }
@@ -57,9 +58,9 @@ td.them { color: var(--muted); }
 .arch p { font-size: 25px; line-height: 1.4; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; border-top: 1px solid var(--line); }
 .facts div { padding: 26px 24px 0 0; }
-.facts strong { display: block; font-family: "Playfair Display", serif; font-weight: 500; font-size: 76px; line-height: 1; }
+.facts strong { display: block; font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 85px; line-height: 1; }
 .facts span { font-size: 21px; color: var(--muted); }
-.big-link { font-family: "Playfair Display", serif; font-weight: 500; font-size: 54px; margin-top: 28px; }
+.big-link { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 60px; margin-top: 28px; }
 .small { font-size: 22px; color: var(--muted); margin-top: 14px; }
 </style></head><body>
 
@@ -199,7 +200,7 @@ td.them { color: var(--muted); }
   <p class="mark">dressme</p><p class="num">08 · Try it</p>
   <div class="body two">
     <div>
-      <h1 style="font-size:84px">Not "rate my outfit".<br>Does it fit <em>this</em> place tonight?</h1>
+      <h1 style="font-size:94px">Not "rate my outfit".<br>Does it fit <em>this</em> place tonight?</h1>
       <p class="big-link">{{live_url}}</p>
       <p class="small">Recorded demo, no key needed: {{live_url}}/?demo=1</p>
       <p class="small">Code: {{repo_url}}</p>

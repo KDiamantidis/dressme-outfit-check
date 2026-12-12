@@ -158,7 +158,7 @@ def test_ui_has_demo_buttons_hero_and_credits():
 
 
 def test_self_hosted_fonts_are_served():
-    for name in ("playfair-display.woff2", "playfair-display-italic.woff2", "jost.woff2"):
+    for name in ("cormorant-garamond.woff2", "cormorant-garamond-italic.woff2", "jost.woff2"):
         r = client.get(f"/static/fonts/{name}")
         assert r.status_code == 200 and len(r.content) > 10_000
     # every font the stylesheet and the service worker point to is really there

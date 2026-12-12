@@ -579,6 +579,18 @@ function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
   return y;
 }
 
+// The card's own copy of the heading font with lining figures (Cormorant's default figures are old-style).
+let cardFontsReady = null;
+function cardFonts() {
+  const fonts = [["/static/fonts/cormorant-garamond.woff2", "normal"], ["/static/fonts/cormorant-garamond-italic.woff2", "italic"]];
+  cardFontsReady = cardFontsReady || Promise.all([
+    ...fonts.map(([url, style]) => new FontFace("Card Serif", `url(${url})`, { style, weight: "600 700", featureSettings: '"lnum" 1' })
+      .load().then((f) => document.fonts.add(f))),
+    ...["400 20px Jost", "500 20px Jost"].map((f) => document.fonts.load(f)),
+  ]).catch(() => { cardFontsReady = null; });
+  return cardFontsReady;
+}
+
 async function drawShareCard(data, items) {
   const a = data.answer;
   const req = lastRequest || {};
@@ -586,13 +598,11 @@ async function drawShareCard(data, items) {
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
-  try {
-    await Promise.all(['500 40px "Playfair Display"', 'italic 500 40px "Playfair Display"', '400 20px Jost', '500 20px Jost'].map((f) => document.fonts.load(f)));
-  } catch { /* system fonts are fine */ }
-  const serif = '"Playfair Display", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
+  try { await cardFonts(); } catch { /* system fonts are fine */ }
+  const serif = '"Card Serif", "Cormorant Garamond", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = "#F3EEE6"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#141210";
-  ctx.font = `italic 500 40px ${serif}`; ctx.fillText("dressme", M, M + 26);
+  ctx.font = `italic 600 44px ${serif}`; ctx.fillText("dressme", M, M + 26);
   ctx.font = `500 20px ${sans}`; ctx.textAlign = "right";
   ctx.fillText("OUTFIT CHECK", W - M, M + 22); ctx.textAlign = "left";
   ctx.fillRect(M, M + 56, W - 2 * M, 2);
@@ -600,17 +610,17 @@ async function drawShareCard(data, items) {
   const venue = data.venue ? data.venue.name : req.venue || "";
   ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#4d4841";
   ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : "", OCCASION_TEXT[data.occasion] || ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
-  ctx.fillStyle = "#141210"; ctx.font = `500 64px ${serif}`;
-  let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 74, 2);
+  ctx.fillStyle = "#141210"; ctx.font = `600 72px ${serif}`;
+  let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 80, 2);
 
-  ctx.font = `500 180px ${serif}`; ctx.fillText(String(a.fit_score), M - 6, y + 165);
+  ctx.font = `600 200px ${serif}`; ctx.fillText(String(a.fit_score), M - 6, y + 165);
   const sw = ctx.measureText(String(a.fit_score)).width;
   ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#4d4841";
   ctx.fillText("/ 100  VENUE FIT", M + sw + 18, y + 165);
   ctx.fillStyle = "#d3cabc"; ctx.fillRect(M, y + 194, W - 2 * M, 4);
   ctx.fillStyle = "#141210"; ctx.fillRect(M, y + 194, (W - 2 * M) * Math.max(0, Math.min(100, a.fit_score)) / 100, 4);
-  ctx.font = `italic 500 46px ${serif}`;
-  y = wrapText(ctx, a.verdict, M, y + 266, W - 2 * M, 56, 2);
+  ctx.font = `italic 600 52px ${serif}`;
+  y = wrapText(ctx, a.verdict, M, y + 266, W - 2 * M, 60, 2);
 
   const item = Object.hasOwn(items, a.main_change.wardrobe_item_id) ? items[a.main_change.wardrobe_item_id] : null;
   const img = await loadImg(item && item.image);
@@ -630,8 +640,8 @@ async function drawShareCard(data, items) {
     }
     textX = M + bw + 40;
   }
-  ctx.fillStyle = "#141210"; ctx.font = `500 38px ${serif}`;
-  let ty = wrapText(ctx, a.main_change.change, textX, top + 86, W - M - textX, 48, 4);
+  ctx.fillStyle = "#141210"; ctx.font = `600 43px ${serif}`;
+  let ty = wrapText(ctx, a.main_change.change, textX, top + 86, W - M - textX, 50, 4);
   if (item && str(item.name)) { ctx.font = `20px ${sans}`; ctx.fillStyle = "#4d4841"; ty = wrapText(ctx, item.name, textX, ty + 10, W - M - textX, 28, 2); }
   const wx = data.weather;
   if (wx && wx.available && typeof wx.min_feels_like_c === "number") {
@@ -639,9 +649,9 @@ async function drawShareCard(data, items) {
     if (wy + 40 <= H - M - 70) {
     ctx.fillStyle = "#141210"; ctx.fillRect(M, wy - 44, W - 2 * M, 1);
     ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#4d4841"; ctx.fillText("TONIGHT", M, wy - 6);
-    ctx.font = `italic 500 34px ${serif}`; ctx.fillStyle = "#141210";
+    ctx.fillStyle = "#141210";
     const bring = bringList(wx).map((b) => b.what.replace(/^An? /, "").toLowerCase()).slice(0, 2).join(", ");
-    ctx.font = `italic 500 30px ${serif}`;
+    ctx.font = `italic 600 34px ${serif}`;
     wrapText(ctx, `Feels like ${Math.round(wx.min_feels_like_c)}° at ${hhmm(wx.coldest_time)}${bring ? ` · bring ${bring}` : ""}`, M, wy + 38, W - 2 * M, 40, 1);
     }
   }

@@ -2,17 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><title>dressme cover</title>
 <!-- Render with the app running: open http://localhost:8000 assets; screenshot at 1600x900 -->
 <style>
-@font-face { font-family: "Playfair Display"; src: url("http://localhost:8000/static/fonts/playfair-display.woff2") format("woff2"); font-weight: 400 900; }
-@font-face { font-family: "Playfair Display"; src: url("http://localhost:8000/static/fonts/playfair-display-italic.woff2") format("woff2"); font-style: italic; font-weight: 400 900; }
+@font-face { font-family: "Cormorant Garamond"; src: url("http://localhost:8000/static/fonts/cormorant-garamond.woff2") format("woff2"); font-weight: 600 700; }
+@font-face { font-family: "Cormorant Garamond"; src: url("http://localhost:8000/static/fonts/cormorant-garamond-italic.woff2") format("woff2"); font-style: italic; font-weight: 600 700; }
 @font-face { font-family: "Jost"; src: url("http://localhost:8000/static/fonts/jost.woff2") format("woff2"); font-weight: 300 600; }
 * { box-sizing: border-box; margin: 0; }
 body { width: 1600px; height: 900px; background: #F3EEE6; color: #141210; font-family: "Jost", sans-serif; font-weight: 400; overflow: hidden; }
 .frame { position: absolute; inset: 48px; border-top: 1px solid #141210; border-bottom: 1px solid #141210; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: center; }
-.mark { position: absolute; top: -40px; left: 0; font-family: "Playfair Display", serif; font-style: italic; font-weight: 500; font-size: 30px; }
+.mark { position: absolute; top: -40px; left: 0; font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 600; font-size: 34px; }
 .mark span { font-style: normal; font-family: "Jost", sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .04em; color: #4d4841; margin-left: 6px; }
 .tag { position: absolute; top: -34px; right: 0; font-size: 14px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #4d4841; }
-h1 { font-family: "Playfair Display", serif; font-weight: 500; font-size: 92px; line-height: 1.02; letter-spacing: -.015em; }
-h1 em { font-style: italic; }
+h1 { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 103px; line-height: 1.0; letter-spacing: -.015em; }
+h1 em { font-style: italic; font-weight: 600; }
+h1, .mark { font-variant-numeric: lining-nums; }
 .lede { margin-top: 36px; font-size: 26px; line-height: 1.45; max-width: 30em; color: #2b2824; }
 .pair { margin-top: 44px; display: flex; gap: 0; font-size: 19px; }
 .pair div { padding: 14px 26px; border: 1px solid #141210; }
