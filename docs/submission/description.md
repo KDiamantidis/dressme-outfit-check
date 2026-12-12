@@ -34,6 +34,30 @@ The agent then does the research a well-dressed local friend would do, live on t
 The result is a venue-fit score, a verdict, the one change, alternatives, an hourly weather strip, the
 evidence it used and an honest confidence level. You can ask follow-ups: *"What if I wear the boots?"*
 
+Around the answer, built from the research it already did (no extra AI calls):
+
+- **Why this score:** your formality and the crowd's on one 1–5 scale, the style of each, and whether
+  you are ready for the coldest hour.
+- **At the door:** what guest reviews say about the dress code or door policy, with "check with the venue".
+- **Bring tonight:** a small checklist from the hourly forecast (coat, hat and gloves, umbrella), with times.
+- **Under the hood:** research steps, venue photos looked at, reviews read, Gemini calls, time, cache.
+- **Share card:** save the result as a clean image (venue, score, verdict, the one change). It never
+  contains a photo of you.
+- **Same outfit, two rooms:** two checks side by side. It can also be installed on a phone like an app.
+
+### How we are different
+
+We looked at outfit raters, occasion stylists, wardrobe planners and try-on apps (see `docs/COMPETITION.md`).
+They are good at what they do: rating a look, organising a closet, trying clothes on. What we did not find
+in any of them:
+
+| | Outfit raters | Wardrobe planners | dressme |
+|---|---|---|---|
+| Knows the real place you are going | No (an occasion menu at most) | No | **Yes:** that venue's photos and reviews |
+| Weather for the hours you are out | No | Today's weather in some | **Every hour of the night, coldest hour marked** |
+| Uses your own clothes | Some | Yes | **Yes:** one change, with photos |
+| Shows its evidence and how sure it is | A reason, no confidence | No | **Yes:** evidence list and a confidence level |
+
 ### Why it can be trusted
 
 - **The score follows the evidence.** Code sets a score band from the formality gap between your outfit

@@ -1,4 +1,4 @@
-# Slides (7)
+# Slides (8)
 
 Style: ivory background, near-black text, Bodoni Moda headings, Jost text, one image per slide, lots of space.
 
@@ -22,7 +22,7 @@ Same outfit, two venues:
 2. Weather for every hour you are out → the coldest moment
 3. Your outfit (photo or words) → the formality gap
 4. Your wardrobe → the ONE change, plus alternatives
-Shown live, step by step.
+Shown live, step by step. Then, with no extra AI calls: why this score (formality scale), what reviews say at the door, a bring-tonight checklist, a share card.
 
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
@@ -31,12 +31,21 @@ Shown live, step by step.
 - Privacy: instructed to look at clothing only; Google data never written to disk
 *Diagram: the mermaid chart from the README.*
 
-## 6. Business value
+## 6. How we are different
+| | Outfit raters | Wardrobe planners | dressme |
+|---|---|---|---|
+| The real venue | occasion menu at most | no | that venue's photos + reviews |
+| Weather for your hours | no | today, in some | every hour, coldest marked |
+| Your own clothes | some | yes | one change, with photos |
+| Evidence + confidence | a reason | no | both |
+*Facts only, from our research in `docs/COMPETITION.md`; no product named on the slide.*
+
+## 7. Business value
 - **Who:** travellers, people new to a city, first visits (clubs abroad, dates, work dinners)
 - **Missing piece:** when your wardrobe cannot close the gap, the agent knows exactly what is missing, where and when: a high-intent moment for a retail partner (after your own clothes, never instead)
 - **B2B:** "what people wear here" as an API for city guides, hotel concierge and ticketing apps
 - **Cheap to run:** venue research is cached 7 days; a check is then usually 1 vision + 1 reasoning call
 
-## 7. Try it
+## 8. Try it
 Live: [URL] · Recorded demo: [URL]/?demo=1 · Code: [GitHub URL]
 Not "rate my outfit". Does it fit **this** place tonight?

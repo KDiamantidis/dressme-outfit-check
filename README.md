@@ -26,6 +26,16 @@ The agent researches and answers with one result card:
 
 Then you can ask follow-up questions in the same chat: *"What if I wear the black boots?"*
 
+Around the answer, built only from the research above (**no extra AI calls**, all in `static/app.js`):
+
+- **Why this score:** your outfit and the crowd on one 1–5 formality scale, both styles, and whether you are ready for the coldest hour.
+- **At the door:** dress-code or door-policy lines from the guest reviews, with "check with the venue".
+- **Bring tonight:** a checklist from the hourly forecast (coat, hat and gloves, umbrella, windproof layer), with times.
+- **Under the hood:** research steps, venue photos looked at, reviews read, Gemini calls, time, cached or fresh.
+- **Share card:** "Save as image" draws a 1080×1350 card in the browser (venue, score, verdict, the one change). Nothing is uploaded and it never contains a photo of you.
+- **Same outfit, two rooms:** after two checks, both side by side.
+- **Install as an app:** web app manifest + a network-first service worker (never serves old code when online; API calls are never cached).
+
 ## Screenshots
 
 | Live research steps | Result card | Follow-up chat |
@@ -91,6 +101,10 @@ We do **not** hard-code rules per country. The agent **looks at real photos of t
 (from Google Maps), works out what its crowd wears (clothing only), reads reviews for dress-code or door
 mentions, and compares your outfit with that. If the photos show too few guests, it falls back to general
 knowledge and says so clearly with **low confidence**.
+
+We compared dressme with outfit raters, occasion stylists, wardrobe planners and try-on apps
+([docs/COMPETITION.md](docs/COMPETITION.md)). We found none that studies the real venue you are going to,
+plans for every hour of your night, and shows its evidence and confidence.
 
 You see the research happen live: *"Finding the venue…", "10 venue photos checked — 6 show people",
 "Crowd here: relaxed indie, sneakers", "Checking weather 23:00–03:00…"*.
@@ -271,6 +285,7 @@ app/
 static/            index.html, style.css, app.js (no build step)
 data/              wardrobes/ (men, women + CREDITS.md), replays/, demo_venues.json
 evals/             8 scenarios, stub answers, results
+docs/              PROGRESS, VERIFICATION (what we tested), COMPETITION (market research), submission/
 scripts/           try_venue, try_agent, prewarm, import_wardrobe, run_evals, record_replay
 style_guide.md     general taste rules loaded into the system prompt (no country rules)
 tests/             pytest, all external calls mocked
