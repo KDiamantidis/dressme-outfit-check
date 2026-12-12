@@ -189,7 +189,7 @@ python scripts/pick_venues.py "cocktail bar" Trondheim     # rank venues by gues
 python scripts/run_evals.py                                 # offline evaluation, 8 scenarios (no key needed)
 python scripts/run_evals.py --mode real --max-calls 10      # the same against the real model
 python scripts/record_replay.py "VOG CLUB Thessaloniki" Thessaloniki --id vog-women --wardrobe women --text "..."
-node scripts/screenshots.mjs                                # browser walkthrough + screenshots
+node scripts/screenshots.mjs                                # screenshots from the demo replay (no AI calls)
 python scripts/import_wardrobe.py                           # build wardrobe.json from your photos
 pytest -q                                                   # run the tests (no keys or network needed)
 ```

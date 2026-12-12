@@ -1,102 +1,88 @@
-// Browser walkthrough: runs ONE real check + ONE follow-up in Chromium and saves screenshots.
+// Final screenshots from the recorded real runs (demo replay): no Gemini or Google calls, no keys needed.
 //
-//   node scripts/screenshots.mjs [baseUrl] [outDir]
-//   REPLAY=docs/screenshots/replay-thessaloniki.json node scripts/screenshots.mjs   # no Gemini calls
+//   node scripts/screenshots.mjs [baseUrl] [outDir]      # with the app running (uvicorn app.main:app)
 //
 // Needs the `playwright` npm package (e.g. from `npx playwright`), resolved via PLAYWRIGHT_PATH or normally.
-// Live mode costs real Gemini calls (1 fast + 2-3 main for the check, 1-2 main for the follow-up) and
-// records the server events to <outDir>/replay-last.json, so the screenshots can be re-taken for free.
-// Replay mode serves recorded events instead of calling /api/check and /api/chat.
+// Needs the Work-Work and VOG CLUB recordings in data/replays/ (scripts/record_replay.py).
 
 import { createRequire } from "node:module";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
 
 const base = process.argv[2] || "http://localhost:8000";
-const out = process.argv[3] || "docs/screenshots";
+const out = (process.argv[3] || "docs/screenshots").replace(/\/?$/, "/");
 mkdirSync(out, { recursive: true });
 
-const shot = async (page, name, opts = {}) => {
-  await page.screenshot({ path: `${out}/${name}.png`, fullPage: true, ...opts });
-  console.log("saved", name);
-};
+async function walkthrough(page) {
+  // Final screenshots from the recorded real runs (demo replay: no AI calls). Run with one dev server on :8000.
+  
+  const log = [];
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const shot = async (name, opts = {}) => { await page.screenshot({ path: out + name + ".png", ...opts }); log.push(name); };
+  const el = async (sel, name) => { await page.locator(sel).first().screenshot({ path: out + name + ".png" }); log.push(name); };
+
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto(`${base}/?demo=1`);
+  await page.waitForSelector("#wardrobe-list li");
+  await page.waitForTimeout(1200);
+  await shot("01-start");
+  await page.click('button[data-demo="work-work"]');
+  await page.waitForTimeout(2600);
+  await el("#research", "03-live-steps");
+  await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
+  await page.waitForTimeout(2200);
+  await el("#result .verdict-head", "04-result");
+  await el("#result", "05-result-card");
+  const bd = page.locator("#result .breakdown");
+  if (await bd.count()) await el("#result .breakdown", "10-why-this-score");
+  const bring = page.locator("#result .bring-list");
+  if (await bring.count()) await el("#result .weather-block", "11-bring-tonight");
+  await el("#result .hood", "12-under-the-hood");
+  // second venue -> comparison
+  await page.click(".next-demo");
+  await page.waitForSelector("#compare:not([hidden])", { timeout: 60000 });
+  await page.waitForTimeout(2200);
+  const door = page.locator("#result .door");
+  if (await door.count()) await el("#result .door", "13-at-the-door");
+  await el("#compare", "14-compare");
+  // chat
+  const chip = page.locator("#chat-suggestions button").first();
+  if (await chip.count()) {
+    await chip.click();
+    await page.waitForTimeout(6000);
+    await el("#chat", "06-chat");
+  }
+  // share card (download)
+  const dl = page.waitForEvent("download", { timeout: 10000 }).catch(() => null);
+  await page.click('.share-row button:has-text("Save as image")');
+  const d = await dl;
+  if (d) { await d.saveAs(out + "15-share-card.png"); log.push("15-share-card"); }
+  // women's wardrobe rail
+  await page.check('input[name="wardrobe"][value="women"]', { force: true });
+  await page.waitForTimeout(900);
+  await el(".wardrobe, aside", "08-wardrobe-women");
+
+  // phone
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${base}/?demo=1`);
+  await page.waitForSelector("#wardrobe-list li");
+  await page.waitForTimeout(1000);
+  await shot("07-mobile");
+  await page.click('button[data-demo="vog-club"]');
+  await page.waitForSelector("#result:not([hidden])", { timeout: 60000 });
+  await page.waitForTimeout(2200);
+  await el("#result", "16-mobile-result");
+  await page.evaluate(() => document.querySelector("aside, .wardrobe").scrollIntoView());
+  await shot("09-wardrobe-mobile");
+  return { saved: log, errors };
+}
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-const problems = [];
-page.on("console", (m) => { if (m.type() === "error") problems.push(`console: ${m.text()}`); });
-page.on("pageerror", (e) => problems.push(`pageerror: ${e.message}`));
-
-const recorded = {};
-if (process.env.REPLAY) {
-  const fx = JSON.parse(readFileSync(process.env.REPLAY, "utf-8"));
-  console.log("REPLAY mode:", fx.note);
-  const serve = (body) => (route) => route.fulfill({ status: 200, contentType: "text/event-stream", body });
-  await page.route("**/api/check", serve(fx.check));
-  await page.route("**/api/chat", serve(fx.chat));
-} else {
-  page.on("response", async (r) => {
-    const m = r.url().match(/\/api\/(check|chat)$/);
-    if (m && r.ok()) recorded[m[1]] = await r.text().catch(() => "");
-  });
-}
-
-await page.goto(base, { waitUntil: "networkidle" });
-await page.waitForFunction(() => document.querySelectorAll("#wardrobe-list li").length > 0);
-await shot(page, "01-start");
-
-await page.fill("input[name=venue]", "Dentro sto Bar");
-await page.fill("input[name=city]", "Thessaloniki");
-await page.fill("input[name=date]", "2026-12-12");
-await page.fill("input[name=start]", "23:00");
-await page.fill("input[name=end]", "03:00");
-await page.fill("textarea[name=outfit_text]", "black jeans, white sneakers, grey hoodie");
-await shot(page, "02-inputs");
-
-const t0 = Date.now();
-await page.click("button[type=submit]");
-await page.waitForFunction(() => document.querySelectorAll("#progress li.done").length >= 4, null, { timeout: 60000 });
-await page.waitForTimeout(400); // let the fade-in finish
-await shot(page, "03-live-steps");
-
-await page.waitForSelector("#result:not([hidden])", { timeout: 240000 });
-await page.waitForTimeout(800); // smooth scroll
-console.log(`result after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-await shot(page, "04-result");
-const card = await page.$("#result");
-await card.screenshot({ path: `${out}/05-result-card.png` });
-console.log("saved 05-result-card");
-
-await page.fill("#chat-form input[name=message]", "What if I wear the black Chelsea boots instead of the sneakers?");
-await page.click("#chat-form button");
-await page.waitForFunction(() => {
-  const bots = document.querySelectorAll(".msg.bot");
-  return bots.length && !bots[bots.length - 1].classList.contains("pending");
-}, null, { timeout: 180000 });
-await page.waitForTimeout(300);
-const chat = await page.$("#chat");
-await chat.scrollIntoViewIfNeeded();
-await chat.screenshot({ path: `${out}/06-chat.png` });
-console.log("saved 06-chat");
-
-// Same page at phone width (no new check needed).
-await page.setViewportSize({ width: 390, height: 844 });
-await page.waitForTimeout(300);
-await shot(page, "07-mobile");
-
-const info = await page.evaluate(() => ({
-  steps: [...document.querySelectorAll("#progress li")].map((li) => li.textContent),
-  reply: document.querySelector(".msg.bot:last-of-type")?.textContent,
-  nullText: document.querySelector("#result").innerText.includes("null"),
-  stillPending: document.querySelectorAll("#progress li.pending").length,
-  overflowX: document.documentElement.scrollWidth > window.innerWidth,
-}));
-console.log(JSON.stringify(info, null, 2));
-if (problems.length) console.log("PROBLEMS:\n" + problems.join("\n"));
-if (!process.env.REPLAY && recorded.check) {
-  writeFileSync(`${out}/replay-last.json`, JSON.stringify({ note: `Recorded live run ${new Date().toISOString()}`, ...recorded }, null, 1));
-  console.log("recorded events to replay-last.json");
-}
+const page = await browser.newPage({ deviceScaleFactor: 1 });
+const { saved, errors } = await walkthrough(page);
 await browser.close();
+console.log("saved:", saved.join(", "));
+if (errors.length) { console.error("page errors:", errors); process.exit(1); }

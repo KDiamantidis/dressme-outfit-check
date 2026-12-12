@@ -782,7 +782,7 @@ function renderResult(data) {
       );
     }));
   }
-  const weather = el("section", { class: "block" },
+  const weather = el("section", { class: "block weather-block" },
     el("h3", { class: "block-title", text: "Tonight's weather" }),
     el("p", { class: "weather-summary", text: a.weather.summary }),
     hours,
