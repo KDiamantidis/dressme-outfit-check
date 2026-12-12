@@ -49,9 +49,22 @@ Do these in order. Everything in the image was tested locally (numbers below); n
 
 ## Measured locally
 
-MEASURED_TABLE
+Checked Sun 13 Dec, 00:20 Oslo, on the final code (Docker Desktop, Windows):
+
+| | |
+|---|---|
+| Build | 15 s with cached layers (about 1 min from scratch) |
+| Image size | 318 MB (python:3.12-slim, 126 wardrobe photos) |
+| Start with env vars only + `TZ=UTC` → `/api/health` OK | **4.6 s** |
+| `.env` in the image | none (`.dockerignore`) |
+| Container clock | UTC (the app works in the venue's local time itself) |
+| Check inside the container | `POST /api/demo/check` (recorded Work-Work run, no keys): 17 events, result 74 with 3 looks and 3 other combinations each |
+| Memory after a check | 68 MB, so Small (1 GiB) is plenty |
+| Health check | `GET /api/health` every 30 s (Dockerfile `HEALTHCHECK`) |
 
 ## Details
+
+The same steps with more explanation, for when something does not work.
 
 Simple guide for a beginner on Windows. Steps I could not confirm in the official docs are marked **(check in the BoxLite dashboard)**.
 
