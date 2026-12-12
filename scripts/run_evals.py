@@ -103,6 +103,7 @@ def _stub_tools(stack: ExitStack, sc: Scenario) -> None:
         (weather_mod, "geocode_city"): lambda city: None,
         (outfit_mod, "analyze_outfit"): lambda *a, **k: OutfitAnalysis.model_validate(sc.outfit),
         (baseline_mod, "baseline_style"): baseline,
+        (style_mod, "nearby_crowd_profile"): lambda v, on_progress=None: None,  # scenarios: no nearby photos recorded
     }
     for (mod, name), fn in patches.items():
         stack.enter_context(mock.patch.object(mod, name, fn))

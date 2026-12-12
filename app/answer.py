@@ -143,12 +143,36 @@ def split_two_changes(text: str) -> tuple[str, str | None]:
 
 # ---- facts -> evidence lines -----------------------------------------------------------
 
+def crowd_of(facts: dict) -> dict:
+    """The crowd the advice is about: the venue's own photos when they show enough guests, else the similar
+    places nearby, else the few venue photos, else general knowledge."""
+    profile = facts.get("profile") or {}
+    if profile.get("crowd") and not profile.get("needs_baseline"):
+        return profile["crowd"]
+    return ((facts.get("nearby") or {}).get("crowd") or profile.get("crowd")
+            or (facts.get("baseline") or {}).get("crowd") or {})
+
+
+def nearby_line(nearby: dict | None) -> str:
+    """The one plain line about the nearby fallback, e.g. '... 2 similar places nearby: X and Y.'"""
+    names = [n for n in (nearby or {}).get("venues") or [] if n]
+    if not names:
+        return ""
+    joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return (f"Few photos of guests here, so I looked at {len(names)} similar place{'s' if len(names) != 1 else ''} "
+            f"nearby: {joined}.")
+
+
 def evidence_confidence(facts: dict) -> Confidence:
     """The highest confidence the research supports."""
     from app.tools.venue_style import confidence_for
 
     p = facts.get("profile")
-    if not p or facts.get("baseline") or "venue" not in facts or facts.get("venue_mismatch"):
+    if "venue" not in facts or facts.get("venue_mismatch"):
+        return "low"
+    if facts.get("nearby") and not facts.get("baseline"):
+        return "medium"  # photos of similar places nearby: real evidence, but not of this venue
+    if not p or facts.get("baseline"):
         return "low"
     level = confidence_for(p.get("photos_with_people", 0))
     if level == "high" and p.get("photo_season") == "summer":
@@ -170,6 +194,8 @@ def fact_lines(facts: dict, req_city: str = "") -> list[str]:
     if profile.get("reviews_checked"):
         n, m = profile.get("reviews_mentioning_dress_code", 0), profile["reviews_checked"]
         lines.append(f"{n} of {m} guest reviews mention a dress code or the door.")
+    if facts.get("nearby") and not baseline:
+        lines.append(nearby_line(facts["nearby"]))
     if baseline:
         lines.append("Too few guests in the venue photos: the crowd style is general knowledge for this kind of "
                      "place, so confidence is low.")

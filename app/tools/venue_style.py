@@ -183,3 +183,120 @@ def build_venue_style_profile(
     else:
         log.warning("only %d of %d venue photos downloaded; profile not cached", len(photos), len(venue.photo_names))
     return profile
+
+
+# ---- fallback: similar places nearby ------------------------------------------------------
+
+NEARBY_VENUES = 3  # look at 2-3 places of the same type
+NEARBY_PER_VENUE = 10
+NEARBY_MAX_PHOTOS = 20
+NEARBY_CELL = 0.01  # cache per area: a grid cell of ~1 km, and per type
+
+
+class NearbyProfile(BaseModel):
+    """What the crowd wears at 2-3 similar places near the venue (when its own photos show too few guests)."""
+    place_type: str
+    venues: list[str]
+    photos_used: int
+    photos_with_people: int
+    crowd: CrowdClothing
+    photo_season: Season = "unknown"
+    confidence: Literal["medium"] = "medium"
+    from_cache: bool = False
+
+
+NEARBY_SYSTEM = """You help a fashion stylist understand the dress style of a kind of venue in one area.
+You get numbered photos from the public map listings of a few similar places close to each other.
+
+Rules:
+- Look ONLY at clothing. Never identify, name or describe people, faces, bodies, age, gender or ethnicity.
+- For each photo say if guests' clothing is clearly visible. Ignore food, drinks, empty rooms, logos, menus, staff uniforms and performers on stage.
+- Describe the clothing of the guests across all these places together, using only photos that show guests.
+  If none do, set formality to 0 and leave the lists empty.
+- The photos have no dates. Take FORMALITY and STYLE from them; do not list seasonal pieces as typical
+  (shorts, sandals, tank tops, heavy winter coats). Say which season the photos look like in photo_season.
+- There are no reviews: leave dress_code_notes empty and reviews_mentioning_dress_code 0.
+"""
+
+
+def nearby_key(lat: float, lng: float, place_type: str) -> str:
+    cell = lambda x: round(round(x / NEARBY_CELL) * NEARBY_CELL, 2)  # noqa: E731
+    return f"nearby:{place_type.strip().lower()}:{cell(lat):.2f}:{cell(lng):.2f}"
+
+
+def _share(counts: list[int], total: int) -> list[int]:
+    """How many photos to take from each place: at most NEARBY_PER_VENUE each and `total` in all, fair turns."""
+    take = [0] * len(counts)
+    while sum(take) < total:
+        moved = False
+        for i, n in enumerate(counts):
+            if sum(take) < total and take[i] < min(n, NEARBY_PER_VENUE):
+                take[i] += 1
+                moved = True
+        if not moved:
+            break
+    return take
+
+
+def nearby_crowd_profile(
+    venue: venue_mod.Venue,
+    *,
+    on_progress: Callable[[str], None] | None = None,
+    use_cache: bool = True,
+) -> NearbyProfile | None:
+    """Look at 2-3 places of the same type within ~2 km (most reviewed first): their photos (max 10 per place,
+    20 in all) in ONE fast-model call. None when there is no such place or their photos show too few guests
+    (then general knowledge is the last fallback)."""
+    say = on_progress or (lambda _msg: None)
+    place_type = venue.primary_type or (venue.types[0] if venue.types else "")
+    if not place_type or (venue.lat == 0 and venue.lng == 0):
+        return None
+    key = nearby_key(venue.lat, venue.lng, place_type)
+    if use_cache and (cached := db.get_cached_profile(key)):
+        if not cached.get("crowd"):
+            return None  # we looked recently and found nothing useful
+        profile = NearbyProfile.model_validate(cached)
+        profile.from_cache = True
+        return profile
+
+    places = venue_mod.nearby_similar(venue.lat, venue.lng, place_type, exclude=venue.place_id,
+                                      limit=NEARBY_VENUES)
+    if len(places) < 2:
+        db.save_profile(key, {"crowd": None, "venues": [p.name for p in places]})
+        return None
+    take = _share([len(p.photo_names[:MAX_PHOTOS]) for p in places], NEARBY_MAX_PHOTOS)
+    names = [n for p, k in zip(places, take) for n in p.photo_names[:k]]
+    labels = [p.name for p, k in zip(places, take) for _ in range(k)]
+    say(f"Looking at photos of {len(places)} similar places nearby…")
+
+    def one(name: str) -> bytes | None:
+        try:
+            return to_jpeg(venue_mod.download_photo(name), max_side=800, quality=80)
+        except Exception as exc:  # a missing photo should not stop the analysis
+            log.warning("nearby photo download failed: %s", exc)
+            return None
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        got = list(pool.map(one, names))
+    photos = [(label, jpeg) for label, jpeg in zip(labels, got) if jpeg]
+    if not photos:
+        return None  # nothing downloaded: do not cache, Google may be back soon
+
+    parts: list = [f"Places ({place_type.replace('_', ' ')}), all within 2 km of each other: "
+                   + "; ".join(p.name for p in places)]
+    for i, (label, jpeg) in enumerate(photos, start=1):
+        parts.append(f"Photo {i} ({label}):")
+        parts.append(llm.image_part(jpeg))
+    analysis = llm.generate_structured(parts, PhotoAnalysis, system=NEARBY_SYSTEM, temperature=0.2, model="fast")
+
+    with_people = len({p.index for p in analysis.photos if p.shows_people and 1 <= p.index <= len(photos)})
+    used = [p.name for p in places if any(label == p.name for label, _ in photos)]
+    if with_people < MIN_PEOPLE_PHOTOS or analysis.crowd.formality <= 0:
+        if len(photos) * 2 >= len(names):
+            db.save_profile(key, {"crowd": None, "venues": used})
+        return None
+    profile = NearbyProfile(place_type=place_type, venues=used, photos_used=len(photos),
+                            photos_with_people=with_people, crowd=analysis.crowd, photo_season=analysis.photo_season)
+    if len(photos) * 2 >= len(names):  # not when most downloads failed
+        db.save_profile(key, profile.model_dump())
+    return profile

@@ -14,6 +14,7 @@ from app.config import get_settings
 SEARCH_URL = "https://places.googleapis.com/v1/places:searchText"
 DETAILS_URL = "https://places.googleapis.com/v1/places/{place_id}"
 PHOTO_URL = "https://places.googleapis.com/v1/{photo_name}/media"
+NEARBY_URL = "https://places.googleapis.com/v1/places:searchNearby"
 
 # Only the fields we use (FieldMask keeps the request cheap).
 SEARCH_FIELDS = ",".join(
@@ -31,6 +32,13 @@ SEARCH_FIELDS = ",".join(
     ]
 )
 DETAILS_FIELDS = "id,displayName,formattedAddress,location,types,primaryType,priceLevel,rating,reviews,photos"
+
+# Nearby places of the same type: only what is needed to pick them and show their photos (no reviews).
+NEARBY_FIELDS = ",".join(f"places.{f}" for f in
+                         ("id", "displayName", "formattedAddress", "location", "types", "primaryType",
+                          "userRatingCount", "photos"))
+NEARBY_RADIUS_M = 2000
+NEARBY_RESULTS = 10  # asked from Google; the most reviewed ones are kept
 
 MAX_REVIEW_CHARS = 600
 
@@ -57,6 +65,7 @@ class Venue(BaseModel):
     primary_type: str | None = None
     price_level: str | None = None
     rating: float | None = None
+    rating_count: int | None = None
     reviews: list[Review] = Field(default_factory=list)
     photo_names: list[str] = Field(default_factory=list)
     other_matches: list[OtherMatch] = Field(default_factory=list)
@@ -135,6 +144,7 @@ def _parse_place(p: dict) -> Venue:
         primary_type=p.get("primaryType"),
         price_level=p.get("priceLevel"),
         rating=p.get("rating"),
+        rating_count=p.get("userRatingCount"),
         reviews=reviews,
         photo_names=[ph["name"] for ph in (p.get("photos") or []) if ph.get("name")],
     )
@@ -194,6 +204,27 @@ def venue_by_id(place_id: str, session_token: str = "") -> Venue:
     venue = _parse_place(data)
     _remember(venue)
     return venue
+
+
+def nearby_similar(lat: float, lng: float, place_type: str, *, exclude: str = "",
+                   radius_m: int = NEARBY_RADIUS_M, limit: int = 3) -> list[Venue]:
+    """Places of the same primary type within ~2 km (one Places Nearby Search), most reviewed first.
+    Only places with photos count; the venue itself (`exclude`) is left out."""
+    resp = http.request(
+        "POST",
+        NEARBY_URL,
+        headers=_headers(NEARBY_FIELDS),
+        json={
+            "includedPrimaryTypes": [place_type],
+            "maxResultCount": NEARBY_RESULTS,
+            "rankPreference": "POPULARITY",
+            "locationRestriction": {"circle": {"center": {"latitude": lat, "longitude": lng}, "radius": float(radius_m)}},
+        },
+    )
+    places = [_parse_place(p) for p in (resp.json().get("places") or []) if p.get("id")]
+    places = [v for v in places if v.place_id != exclude and v.photo_names]
+    places.sort(key=lambda v: v.rating_count or 0, reverse=True)
+    return places[:limit]
 
 
 def download_photo(photo_name: str, max_width_px: int = 800) -> bytes:

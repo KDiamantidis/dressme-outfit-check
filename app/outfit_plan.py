@@ -32,7 +32,7 @@ from __future__ import annotations
 import re
 from typing import Iterable
 
-from app.answer import score_band
+from app.answer import crowd_of, score_band
 
 SLOT_ORDER = ("outerwear", "dress", "top", "bottom", "shoes", "accessory")
 CORE = ("top", "bottom", "dress", "shoes")
@@ -79,8 +79,7 @@ def is_neutral(color: str) -> bool:
 
 def night(facts: dict) -> dict:
     """Crowd formality, crowd words and colours, coldest feels-like, and the warmth each slot needs."""
-    profile = facts.get("profile") or {}
-    crowd = profile.get("crowd") or (facts.get("baseline") or {}).get("crowd") or {}
+    crowd = crowd_of(facts)
     guide = facts.get("score_guide") or {}
     target = crowd.get("formality") or guide.get("crowd_formality")
     target = target if isinstance(target, int) and 1 <= target <= 5 else 3

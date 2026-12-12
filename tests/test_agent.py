@@ -94,6 +94,8 @@ def fake_tools(monkeypatch, profile_people=7, sync=None):
     monkeypatch.setattr(weather_mod, "get_weather_window", weather)
     monkeypatch.setattr(outfit_mod, "analyze_outfit", outfit)
     monkeypatch.setattr(baseline_mod, "baseline_style", baseline)
+    # No similar place nearby by default (tests/test_nearby.py covers that fallback).
+    monkeypatch.setattr(style_mod, "nearby_crowd_profile", lambda v, on_progress=None: calls.append("nearby") or None)
     return calls
 
 

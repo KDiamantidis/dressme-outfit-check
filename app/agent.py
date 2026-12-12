@@ -24,7 +24,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from app import llm, outfit_plan
-from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, score_guide, strip_ids
+from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, crowd_of, nearby_line, score_guide, strip_ids
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.prompts import FINAL_NUDGE, FOLLOWUP_NUDGE, system_prompt  # noqa: F401 - re-exported
@@ -244,6 +244,18 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
             ]
         }
 
+    if name == "similar_nearby":
+        v = session.facts.get("venue") or {}
+        step("Few guests in the photos here: looking at similar places nearby…")
+        n = style_mod.nearby_crowd_profile(venue_mod.Venue.model_validate(v), on_progress=step)
+        if n is None:
+            step("No similar place nearby with enough photos of guests", done=True)
+            return {"found": False}
+        session.facts["nearby"] = n.model_dump()
+        step(f"{len(n.venues)} similar places nearby ({', '.join(n.venues)}): {n.photos_with_people} of "
+             f"{n.photos_used} photos show guests — crowd: {n.crowd.vibe}", done=True)
+        return {**n.model_dump(), "note": nearby_line(session.facts["nearby"])}
+
     if name == "baseline_style":
         city, vtype = str(args.get("city") or req.city), str(args.get("venue_type") or "bar")
         step(f"Checking typical style for a {vtype.replace('_', ' ')} in {city}…")
@@ -316,7 +328,9 @@ async def _research(session: Session, emit: Emit) -> dict:
         needs_baseline, venue_type = True, "bar"
         out["weather"] = await asyncio.to_thread(_weather_by_city, session, start, end, emit)
 
-    if needs_baseline:
+    if needs_baseline and venue:  # first: what guests wear at 2-3 similar places nearby (photos, medium)
+        out["similar_nearby"] = await tool("similar_nearby", {})
+    if needs_baseline and not session.facts.get("nearby"):  # last: general knowledge (low)
         out["baseline_style"] = await tool("baseline_style", {"city": req.city, "venue_type": venue_type})
 
     out["outfit"] = await outfit_task
@@ -327,7 +341,7 @@ async def _research(session: Session, emit: Emit) -> dict:
 
     # Search the wardrobe for the usual gaps now (no LLM), so the agent can answer in ONE call.
     facts = session.facts
-    crowd = (facts.get("profile") or {}).get("crowd") or (facts.get("baseline") or {}).get("crowd") or {}
+    crowd = crowd_of(facts)
     guide = score_guide(facts.get("outfit"), crowd)
     if guide:
         facts["score_guide"] = out["score_guide"] = guide
@@ -360,7 +374,7 @@ def _check_research(session: Session) -> None:
                 "(worn, or laid out flat), or describe it in words."
             )
         facts.pop("outfit", None)  # the model reads the user's own words instead
-    has_crowd = bool((facts.get("profile") or {}).get("crowd") or facts.get("baseline"))
+    has_crowd = bool(crowd_of(facts))
     if not has_crowd and session.quota_hits:
         raise QuotaError("fast model out of quota: no crowd style")
 
@@ -635,6 +649,9 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         "venue": facts.get("venue"),
         "profile": facts.get("profile"),
         "baseline_used": bool(facts.get("baseline")),
+        "nearby": ({"venues": facts["nearby"]["venues"], "photos_used": facts["nearby"]["photos_used"],
+                    "photos_with_people": facts["nearby"]["photos_with_people"], "line": nearby_line(facts["nearby"])}
+                   if facts.get("nearby") else None),
         "weather": facts.get("weather"),
         "outfit": facts.get("outfit"),
         "venue_mismatch": facts.get("venue_mismatch"),
