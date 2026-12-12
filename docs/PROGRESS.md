@@ -89,7 +89,7 @@ Results: `evals/results/stub.md`. It also runs in `pytest`.
 
 ## UI (2.1)
 
-- Look: ivory #F3EEE6 and near-black, Bodoni Moda headings + Jost text, **self-hosted** (`static/fonts/`, OFL,
+- Look: ivory #F3EEE6 and near-black, Playfair Display headings + Jost text, **self-hosted** (`static/fonts/`, OFL,
   no Google Fonts call at runtime), thin rules, lots of white space. No real brand's logo, name or layout.
 - Hero: "Does your outfit fit the place you are going *tonight?*" with a still life of three wardrobe photos
   (Pixabay, already credited) and two one-click buttons: **Try: Work-Work, Trondheim** (men's wardrobe) and
@@ -156,3 +156,10 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 3. **Record the video** with `docs/submission/video_script.md` (use the live app, or `?demo=1` if the AI quota is low).
 4. **Submit on lablab** before Sun 13 Dec 16:00 Oslo: description, slides PDF, video, cover image, live link, repo link.
 
+
+### UI readability fix (Sat 12 Dec, after the freeze: a fix, not a feature)
+- Headings: Playfair Display (self-hosted, OFL, latin subset) instead of Bodoni Moda; weight 500 for big headings, 600 for small ones. Biggest sizes a little smaller (hero 92 → 78 px, verdict 54 → 48 px, slide titles 132 → 98 px) so lines break well.
+- Text: Jost 400 instead of 300; body and sentence text at least 16 px (photo captions 14–15 px, credits 13 px). Uppercase labels: Jost 500 with letter spacing.
+- Contrast on ivory: muted text #625c53 → #4d4841 (5.7 → 7.8:1), warning rust #8a3b12 → #7a3310 (6.7 → 7.9:1), placeholder #8b8479 → #6e675d (3.2 → 4.8:1). Main text stays 16:1.
+- Same fonts and colours in the share card, cover (`cover.png`) and slides (`slides.html`, `slides.pdf`). Slide 4 now shows the whole research screenshot (it was cut at the left before).
+- Checked with Playwright on desktop 1280 and phone 390 (start and demo results): fonts load, no page errors, no sideways scroll. All screenshots in `docs/screenshots/` taken again from the demo replay, with no API keys set: no Gemini or Google calls.

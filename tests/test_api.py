@@ -1,5 +1,6 @@
 import io
 import json
+import re
 from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
@@ -157,9 +158,13 @@ def test_ui_has_demo_buttons_hero_and_credits():
 
 
 def test_self_hosted_fonts_are_served():
-    for name in ("bodoni-moda.woff2", "bodoni-moda-italic.woff2", "jost.woff2"):
+    for name in ("playfair-display.woff2", "playfair-display-italic.woff2", "jost.woff2"):
         r = client.get(f"/static/fonts/{name}")
         assert r.status_code == 200 and len(r.content) > 10_000
+    # every font the stylesheet and the service worker point to is really there
+    css = client.get("/static/style.css").text + client.get("/static/sw.js").text
+    for path in set(re.findall(r"/static/fonts/[\w.-]+\.woff2", css)):
+        assert client.get(path).status_code == 200, path
 
 
 def _used_today(key):

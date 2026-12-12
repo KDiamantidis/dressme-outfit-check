@@ -587,36 +587,36 @@ async function drawShareCard(data, items) {
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
   try {
-    await Promise.all(['40px "Bodoni Moda"', 'italic 40px "Bodoni Moda"', '20px Jost', '500 20px Jost'].map((f) => document.fonts.load(f)));
+    await Promise.all(['500 40px "Playfair Display"', 'italic 500 40px "Playfair Display"', '400 20px Jost', '500 20px Jost'].map((f) => document.fonts.load(f)));
   } catch { /* system fonts are fine */ }
-  const serif = '"Bodoni Moda", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
+  const serif = '"Playfair Display", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = "#F3EEE6"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#141210";
-  ctx.font = `italic 40px ${serif}`; ctx.fillText("dressme", M, M + 26);
+  ctx.font = `italic 500 40px ${serif}`; ctx.fillText("dressme", M, M + 26);
   ctx.font = `500 20px ${sans}`; ctx.textAlign = "right";
   ctx.fillText("OUTFIT CHECK", W - M, M + 22); ctx.textAlign = "left";
   ctx.fillRect(M, M + 56, W - 2 * M, 2);
 
   const venue = data.venue ? data.venue.name : req.venue || "";
-  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#625c53";
+  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#4d4841";
   ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : "", OCCASION_TEXT[data.occasion] || ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
-  ctx.fillStyle = "#141210"; ctx.font = `64px ${serif}`;
+  ctx.fillStyle = "#141210"; ctx.font = `500 64px ${serif}`;
   let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 74, 2);
 
-  ctx.font = `180px ${serif}`; ctx.fillText(String(a.fit_score), M - 6, y + 165);
+  ctx.font = `500 180px ${serif}`; ctx.fillText(String(a.fit_score), M - 6, y + 165);
   const sw = ctx.measureText(String(a.fit_score)).width;
-  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#625c53";
+  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#4d4841";
   ctx.fillText("/ 100  VENUE FIT", M + sw + 18, y + 165);
   ctx.fillStyle = "#d3cabc"; ctx.fillRect(M, y + 194, W - 2 * M, 4);
   ctx.fillStyle = "#141210"; ctx.fillRect(M, y + 194, (W - 2 * M) * Math.max(0, Math.min(100, a.fit_score)) / 100, 4);
-  ctx.font = `italic 46px ${serif}`;
+  ctx.font = `italic 500 46px ${serif}`;
   y = wrapText(ctx, a.verdict, M, y + 266, W - 2 * M, 56, 2);
 
   const item = Object.hasOwn(items, a.main_change.wardrobe_item_id) ? items[a.main_change.wardrobe_item_id] : null;
   const img = await loadImg(item && item.image);
   const top = y + 50;
   ctx.fillStyle = "#141210"; ctx.fillRect(M, top - 24, W - 2 * M, 1);
-  ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#625c53"; ctx.fillText("THE ONE CHANGE", M, top + 14);
+  ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#4d4841"; ctx.fillText("THE ONE CHANGE", M, top + 14);
   let textX = M;
   const bw = 224, bh = 280;
   if (item) {
@@ -630,24 +630,24 @@ async function drawShareCard(data, items) {
     }
     textX = M + bw + 40;
   }
-  ctx.fillStyle = "#141210"; ctx.font = `38px ${serif}`;
+  ctx.fillStyle = "#141210"; ctx.font = `500 38px ${serif}`;
   let ty = wrapText(ctx, a.main_change.change, textX, top + 86, W - M - textX, 48, 4);
-  if (item && str(item.name)) { ctx.font = `20px ${sans}`; ctx.fillStyle = "#625c53"; ty = wrapText(ctx, item.name, textX, ty + 10, W - M - textX, 28, 2); }
+  if (item && str(item.name)) { ctx.font = `20px ${sans}`; ctx.fillStyle = "#4d4841"; ty = wrapText(ctx, item.name, textX, ty + 10, W - M - textX, 28, 2); }
   const wx = data.weather;
   if (wx && wx.available && typeof wx.min_feels_like_c === "number") {
     const wy = Math.max(top + 40 + (item ? bh : 0), ty) + 64;
     if (wy + 40 <= H - M - 70) {
     ctx.fillStyle = "#141210"; ctx.fillRect(M, wy - 44, W - 2 * M, 1);
-    ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#625c53"; ctx.fillText("TONIGHT", M, wy - 6);
-    ctx.font = `italic 34px ${serif}`; ctx.fillStyle = "#141210";
+    ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#4d4841"; ctx.fillText("TONIGHT", M, wy - 6);
+    ctx.font = `italic 500 34px ${serif}`; ctx.fillStyle = "#141210";
     const bring = bringList(wx).map((b) => b.what.replace(/^An? /, "").toLowerCase()).slice(0, 2).join(", ");
-    ctx.font = `italic 30px ${serif}`;
+    ctx.font = `italic 500 30px ${serif}`;
     wrapText(ctx, `Feels like ${Math.round(wx.min_feels_like_c)}° at ${hhmm(wx.coldest_time)}${bring ? ` · bring ${bring}` : ""}`, M, wy + 38, W - 2 * M, 40, 1);
     }
   }
 
   ctx.fillStyle = "#141210"; ctx.fillRect(M, H - M - 40, W - 2 * M, 1);
-  ctx.font = `20px ${sans}`; ctx.fillStyle = "#625c53";
+  ctx.font = `20px ${sans}`; ctx.fillStyle = "#4d4841";
   const conf = CONF_TEXT[a.confidence] || "";
   ctx.fillText([conf, data.replay ? "Demo replay" : ""].filter(Boolean).join("  ·  "), M, H - M);
   const credit = [data.places_used ? "Venue data: Google Maps" : "", data.weather && data.weather.available ? "Weather: Open-Meteo" : ""].filter(Boolean).join(" · ");
