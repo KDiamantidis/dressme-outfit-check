@@ -199,3 +199,11 @@ def test_merge_evidence_skips_repeated_counts():
     merged = merge_evidence(["7 of 10 venue photos show guests' clothing."],
                             ["7 of 10 photos had people", "Reviews call it upscale", "Reviews call it upscale"])
     assert merged == ["7 of 10 venue photos show guests' clothing.", "Reviews call it upscale"]
+
+
+def test_summer_photos_lower_high_confidence_to_medium():
+    from app.answer import evidence_confidence
+    facts = {"venue": {}, "profile": {"photos_with_people": 8, "photo_season": "summer"}}
+    assert evidence_confidence(facts) == "medium"
+    facts["profile"]["photo_season"] = "winter"
+    assert evidence_confidence(facts) == "high"

@@ -503,8 +503,10 @@ def run_check(session: Session, emit: Emit) -> dict:
     for note in req.notes:
         emit({"type": "step", "text": note, "done": True, "warn": True})
 
-    findings = research(session, emit)
-    session.request.image_jpeg = None  # do not keep the photo longer than needed
+    try:
+        findings = research(session, emit)
+    finally:
+        session.request.image_jpeg = None  # do not keep the photo longer than needed, even if research fails
     t_research = time.perf_counter() - t0
 
     emit({"type": "step", "text": "Comparing your outfit with the crowd and the weather…"})

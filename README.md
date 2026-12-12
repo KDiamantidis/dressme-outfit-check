@@ -20,8 +20,8 @@ You give:
 The agent researches and answers with one result card:
 
 1. **Venue fit:** a score from 0 to 100, with short reasons. The score measures how well your outfit matches what people actually wear at *this* venue.
-2. **Weather:** the coldest and wettest moment while you are out, and what to bring ("feels like −11°C at 03:00 → winter coat").
-3. **Changes:** one clear main change, plus 2–3 alternatives from **your own wardrobe**, with photos.
+2. **Weather:** every hour while you are out (the coldest hour is marked, with the rain chance per hour), and what to bring ("feels like −11°C at 03:00 → winter coat").
+3. **Changes:** one clear main change, plus up to 3 alternatives from **your own wardrobe**, with photos.
 4. **Evidence + confidence:** what the answer is based on ("1 of 10 venue photos showed guests", "2 reviews mention the door") and a confidence level (high / medium / low).
 
 Then you can ask follow-up questions in the same chat: *"What if I wear the black boots?"*
@@ -37,7 +37,7 @@ More in [docs/screenshots](docs/screenshots) (including phone width).
 ## Try it without a key: demo replay
 
 Open the page with **`?demo=1`** (or click *Watch a recorded run* when the AI limit is reached).
-It plays back **recorded real runs** (`data/replays/*.json`) with their real step timing, and makes
+It plays back **recorded real runs** (`data/replays/*.json`) with their recorded step timing (long model waits are shortened to a few seconds), and makes
 **no** Gemini or Google calls. The page says clearly "Demo replay" on the banner and on the result.
 Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-men --text "black jeans, white sneakers, grey hoodie" --ask "What if I wear the boots?"`.
 
@@ -111,7 +111,7 @@ flowchart LR
     T2 & T4 & T6 --> GF[GEMINI_MODEL_FAST<br/>vision / perception<br/>structured JSON]
     T2 <--> DB[(SQLite<br/>profile cache 7 days,<br/>rate limits, request log)]
     R -- "all findings in one message" --> A["2. Agent: GEMINI_MODEL<br/>tools + answer schema<br/>max 3 calls"]
-    A --> T5[search_wardrobe] --> W[(data/wardrobe.json)]
+    A --> T5[search_wardrobe] --> W[(data/wardrobes: men / women)]
     A -- "final answer JSON" --> API
 ```
 
@@ -129,6 +129,7 @@ How one check works:
 | | Fast model (perception) | Main model (reasoning) |
 |---|---|---|
 | Venue already cached (normal demo case) | 1 (outfit) | 1, max 3 |
+| Venue cached, but few guests in its photos | 1, or 2 if the baseline is not cached yet | 1, max 3 |
 | New venue | 2 (venue photos + reviews, outfit) | 1, max 3 |
 | New venue, few guests in photos | 3 (+ baseline, cached per city and venue type) | 1, max 3 |
 | Follow-up question | 0 | 1–2 |
@@ -142,7 +143,7 @@ How one check works:
 | `build_venue_style_profile(place_id)` | Downloads up to 10 venue photos (all that Places gives), asks Gemini which ones show guests and what they wear (formality 1–5, tops, bottoms, shoes, outerwear, colors, vibe), and scans reviews for dress code / door policy. Cached for 7 days. | Place Photos (New) + Gemini vision |
 | `get_weather_window(lat, lng, start, end)` | Hourly weather in your time window: coldest "feels like" moment, rain chance, wind, and a "what to bring" hint. Clear message if the date is more than 16 days ahead. | Open-Meteo (free, no key) |
 | `analyze_outfit(photo or text)` | Lists your garments (type, color, style, formality 1–5). Detects if the photo is **worn** (then it also comments on fit and proportions) or a **flat lay** (then it says fit cannot be judged). | Gemini vision |
-| `search_wardrobe(needs)` | Finds items in your wardrobe that fix the gaps ("darker, more formal shoes", "warm outer layer"). Simple, explainable scoring. | `data/wardrobe.json` |
+| `search_wardrobe(needs)` | Finds items in your wardrobe that fix the gaps ("darker, more formal shoes", "warm outer layer"). Simple, explainable scoring. | `data/wardrobes/men.json`, `women.json` (or your own `data/wardrobe.json`) |
 | `baseline_style(city, venue_type)` | Fallback when fewer than 3 venue photos show guests: typical style for this venue type in this city. Always **low confidence**. Cached. | Gemini |
 
 Every tool is a plain Python function with typed (pydantic) input and output, and has unit tests that run without the LLM or the network.
@@ -197,7 +198,7 @@ pytest -q                                                   # run the tests (no 
 | `GOOGLE_PLACES_API_KEY` | yes | Google Maps Platform key with *Places API (New)* enabled |
 | `MAX_REQUESTS_PER_IP_PER_DAY` | no (default 10) | Outfit checks per visitor per day |
 | `MAX_CHECKS_PER_DAY` | no (default 300) | Outfit checks per day for **all** visitors together (protects the Gemini quota). When reached, the page offers the recorded demo |
-| `TRUSTED_PROXY_HOPS` | no (default 1) | How many proxies sit in front of the app. The visitor IP is taken from that position in `X-Forwarded-For`, counted from the right, so visitors cannot fake it. `0` = no proxy |
+| `TRUSTED_PROXY_HOPS` | no (code default 0; the Docker image sets 1) | How many proxies sit in front of the app. The visitor IP is taken from that position in `X-Forwarded-For`, counted from the right, so visitors cannot fake it. `0` = no proxy |
 | `GEMINI_THINKING_LEVEL` | no (default `low`) | Gemini thinking level for agent calls (`minimal`, `low`, `medium`, `high`). Empty = model default. Low keeps checks fast. |
 | `DB_PATH` | no | Where the SQLite file lives (default `data/dressme.sqlite3`) |
 
@@ -228,9 +229,9 @@ and the final answer after the guardrails (must always pass). Results go to `eva
 ## Privacy
 
 - The agent looks **only at clothing**. Prompts tell Gemini never to identify, describe or judge people, faces, bodies, age, gender or ethnicity.
-- **Google photos and review texts are never written to disk.** They stay in memory during the request. We cache only our own derived text profile (for example "smart casual, dark colors, sneakers").
-- Your outfit photo is kept in memory only while the check runs, then dropped. It is never stored.
-- The request log has no images and no personal data: time, venue, city, duration, number of tool calls, outcome.
+- **Google photos and review texts are never written to disk.** They are kept only in the server's memory (a small recent-venues list), never on disk. We cache only our own derived text profile (for example "smart casual, dark colors, sneakers").
+- Your outfit photo is kept in memory only during the research step, then dropped (also when the check fails). It is never stored.
+- The request log has no images and no IP addresses: time, venue, city, duration, number of tool calls, outcome, and the number of AI calls or the error type.
 - The page shows **"Venue data from Google Maps"** whenever Places data is used.
 
 ## Credits

@@ -130,7 +130,10 @@ def evidence_confidence(facts: dict) -> Confidence:
     p = facts.get("profile")
     if not p or facts.get("baseline") or "venue" not in facts or facts.get("venue_mismatch"):
         return "low"
-    return confidence_for(p.get("photos_with_people", 0))
+    level = confidence_for(p.get("photos_with_people", 0))
+    if level == "high" and p.get("photo_season") == "summer":
+        return "medium"  # photos from another season say less about tonight
+    return level
 
 
 def fact_lines(facts: dict, req_city: str = "") -> list[str]:
@@ -151,7 +154,7 @@ def fact_lines(facts: dict, req_city: str = "") -> list[str]:
         lines.append("Too few guests in the venue photos: the crowd style is general knowledge for this kind of "
                      "place, so confidence is low.")
     if profile.get("photo_season") == "summer":
-        lines.append("The venue photos look like summer: used for style and formality only, not for warmth.")
+        lines.append("The venue photos look like summer: used for style and formality only, not for warmth, so confidence is lower.")
     guide = facts.get("score_guide")
     if guide:
         lines.append(f"Formality: your outfit {guide['outfit_formality']}/5, this crowd {guide['crowd_formality']}/5.")

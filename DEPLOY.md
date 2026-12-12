@@ -5,7 +5,7 @@
 Nothing was created or changed on BoxLite. These are the things I could not confirm from the docs:
 
 1. **Proxy hops.** How many proxies add an `X-Forwarded-For` entry in front of the box? The app trusts
-   `TRUSTED_PROXY_HOPS` (default 1, which is right for one reverse proxy). If it is wrong, all visitors may
+   `TRUSTED_PROXY_HOPS` (the Docker image sets 1, which is right for one reverse proxy). If it is wrong, all visitors may
    share one daily limit. Ask BoxLite support or check their serve-http docs.
 2. **Long SSE streams and idle-stop.** Does an open Server-Sent Events stream count as traffic for
    "Stop when idle"? A live check takes 10–30 s, so with the default 15 minutes this should be safe.
@@ -128,7 +128,7 @@ The flags `--name`, `--auto-stop`, `--inbound`, `-e`, `-v`, `start`, `network tu
 - Without a volume, the file lives on the box disk. It survives stop and wake (the disk is retained) but is lost if the box is deleted or recreated.
 - For safety, mount a managed volume at `/data` (the image sets `DB_PATH=/data/dressme.sqlite3`). Console: **Volumes > New Volume**, then mount it when creating the box. CLI: `boxlite volume create --name dressme-data`, then `-v dressme-data:/data` in `boxlite create`. Mounting only happens when the box is created. Volumes outlive boxes.
 - The container runs as non-root (uid 10001). If the volume is root-owned, the app may fail to write the DB. If you see "unable to open database file" in logs, tell me and I will change the user. (check in the BoxLite dashboard)
-- If storage is lost, it is not a disaster: the cache simply rebuilds. The wardrobe data in `data/wardrobe.json` and `data/wardrobe_photos` is baked into the image.
+- If storage is lost, it is not a disaster: the cache simply rebuilds. The demo wardrobes in `data/wardrobes/` are baked into the image.
 
 ## 6. Check that it works
 

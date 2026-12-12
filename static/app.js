@@ -284,7 +284,7 @@ function handleError(text, code) {
   if (code === "quota" || code === "limit") {
     showNotice({
       title: code === "quota" ? "Live checks are paused for now" : "That was today's last live check",
-      text: `${text} Recorded runs show exactly what the agent does, step by step, with its real timing.`,
+      text: `${text} Recorded runs show exactly what the agent does, step by step, with its recorded timing.`,
       actions: replayList.length ? [replayButton()] : [],
     });
   } else if (code === "demo") {
@@ -431,7 +431,7 @@ function replayTag(data) {
     { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   return el("p", { class: "replay-tag" },
     el("strong", { text: "Demo replay" }),
-    el("span", { text: `A recorded real run${when ? ` from ${when}` : ""}, played back with its real step timing. No live AI call.` }),
+    el("span", { text: `A recorded real run${when ? ` from ${when}` : ""}, played back with its recorded steps (long waits shortened). No live AI call.` }),
   );
 }
 

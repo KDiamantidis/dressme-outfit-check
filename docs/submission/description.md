@@ -39,25 +39,26 @@ evidence it used and an honest confidence level. You can ask follow-ups: *"What 
 - **The score follows the evidence.** Code sets a score band from the formality gap between your outfit
   and this crowd; the model cannot score above it.
 - **Honest confidence.** Few guests in the photos, summer pictures, or a place found in another city: it
-  says so and confidence drops. With too few photos it falls back to general knowledge, marked low confidence.
+  says so and confidence drops (high becomes medium). With too few photos it falls back to general knowledge, marked low confidence.
 - **One change, really one.** Guardrails split "wear the coat and swap the shoes" and keep alternatives
   different from the main change.
-- **Tested.** 180+ unit tests and an evaluation of 8 scenarios (casual vs dressy venue, flat-lay photo,
-  −14 °C night, rain, summer photos, no guests in photos) that checks properties of every answer.
+- **Tested.** [TESTS] automated tests (including contract tests on recorded Google Places and Open-Meteo
+  responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
+  flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
 ### Technology
 
-Google Gemini (two models: a fast one for vision, a main one for reasoning with function calling and a
+Google Gemini (two models: a fast one for vision, a main one for reasoning, with tools it can call for extra searches and a
 structured answer schema, each with a fallback chain), Google Places API (New), Open-Meteo, FastAPI with
 Server-Sent Events for the live research steps, SQLite cache (a venue's crowd profile is cached for 7 days,
-so a cached check needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in one small Docker image (306 MB,
-5.5 s cold start). A **demo replay** mode plays recorded real runs with their real timing and no AI calls.
+so a cached check usually needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in one small Docker image (306 MB,
+5.5 s cold start). A **demo replay** mode plays recorded real runs with their recorded step timing (long waits shortened) and no AI calls.
 
 ### Business value
 
 **Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
-scrolling a venue's photos by hand. dressme does that research in about 15 seconds.
+scrolling a venue's photos by hand. dressme does that research in [SECONDS] seconds.
 
 **How it makes money (next steps, not built yet):**
 1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly
@@ -74,8 +75,8 @@ Daily caps per visitor and in total keep the cost bounded.
 
 ### Privacy
 
-The agent looks only at clothing, never at faces, bodies, age or gender. Google photos and reviews are
-never stored, only our own short text profile. Your outfit photo stays in memory during the check and is
+The agent is instructed to look only at clothing, never to judge faces, bodies, age or gender. Google photos and reviews are
+never stored, only our own short text profile. Your outfit photo stays in memory during the research step and is
 then dropped.
 
 ### Links

@@ -25,10 +25,10 @@ Same outfit, two venues:
 Shown live, step by step.
 
 ## 5. Built to be trusted
-- Architecture: research tools in parallel → one Gemini reasoning call with tools and a strict answer schema → guardrails in code
+- Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence
-- 8-scenario evaluation + 180+ tests; recorded demo replay with no AI calls
-- Privacy: clothing only, no faces; Google data never stored
+- 8-scenario evaluation + [TESTS] tests; recorded demo replay with no AI calls
+- Privacy: instructed to look at clothing only; Google data never written to disk
 *Diagram: the mermaid chart from the README.*
 
 ## 6. Business value

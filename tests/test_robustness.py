@@ -30,9 +30,11 @@ def test_unreadable_outfit_photo_stops_with_a_clear_message(monkeypatch):
     monkeypatch.setattr(outfit_mod, "analyze_outfit", lambda img, txt: OutfitAnalysis(
         photo_kind="unclear", garments=[], overall_formality=0, colors=[], vibe="", fit_notes="", missing=[]))
     seen = scripted_llm(monkeypatch, [])
+    session = photo_session()
     with pytest.raises(UserFacingError, match="could not see the clothes"):
-        agent.run_check(photo_session(), lambda e: None)
+        agent.run_check(session, lambda e: None)
     assert seen == []  # no main-model call wasted
+    assert session.request.image_jpeg is None  # the photo is dropped even when the check stops
 
 
 def test_outfit_quota_is_reported_as_quota(monkeypatch):
