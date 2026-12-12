@@ -130,7 +130,7 @@ def test_wardrobe_endpoint_sets():
 def test_ui_has_wardrobe_switch_and_pixabay_credit():
     html = client.get("/").text
     assert 'name="wardrobe" value="men" form="check-form"' in html and 'value="women"' in html
-    assert "Photos from" in html and "pixabay.com" in html
+    assert "Sample photos: Pixabay" in html
 
 
 def test_check_passes_the_chosen_wardrobe(monkeypatch):
@@ -152,9 +152,30 @@ def test_ui_has_demo_buttons_hero_and_credits():
     assert "Does your outfit fit the place you are going" in html
     assert 'data-demo="work-work"' in html and "Work-Work, Trondheim" in html
     assert 'data-demo="vog-club"' in html and "VOG CLUB, Thessaloniki" in html
-    assert "Venue data from Google Maps" in html and "Photos from Pixabay" in html
-    assert 'id="demo-banner"' in html and "Demo replay" in html
+    assert html.count("Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay") == 1
     assert 'id="compare"' in html  # "Same outfit, two rooms", filled by app.js
+    assert 'href="/about"' in html
+
+
+def test_main_page_is_decluttered():
+    """Only what helps decide what to wear: stats, how-it-works, long credits and helper notes live elsewhere."""
+    html = client.get("/").text
+    js = client.get("/static/app.js").text
+    for gone in ("Under the hood", "How the agent works", "Service is up", "Built during Agent Stack 48",
+                 "Pieces without a photo", "demo-banner", "Past midnight is fine", "Photo: "):
+        assert gone not in html and gone not in js, gone
+    assert 'text: "Demo"' in js  # the only demo marker: a small badge next to the result
+    for name in ("function underTheHood(", "function scoreBreakdown(", "function doorPolicy(", "function replayTag(",
+                 "evidence-list", "conf-${", "photos show guests"):
+        assert name not in js, name
+
+
+def test_about_page_has_how_it_works_and_stats():
+    r = client.get("/about")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    assert "How it" in r.text and "Under the hood" in r.text and "Built during Agent Stack 48" in r.text
+    assert "pixabay.com" in r.text
+    assert client.get("/static/about.js").status_code == 200
 
 
 def test_self_hosted_fonts_are_served():
@@ -250,7 +271,7 @@ def test_installable_as_an_app():
 
 def test_result_extras_are_in_the_page_script():
     js = client.get("/static/app.js").text
-    for name in ("scoreBreakdown", "doorPolicy", "bringBlock", "underTheHood", "drawShareCard"):
+    for name in ("basedOn", "bringBlock", "saveStats", "drawShareCard"):
         assert f"function {name}(" in js
 
 

@@ -16,27 +16,19 @@
 <body>
   <a class="skip" href="#check">Skip to the outfit check</a>
 
-  <div id="demo-banner" class="demo-banner" role="status" hidden>
-    <p><strong>Demo replay.</strong> You are watching recorded real runs: no live AI calls are made.
-      <a id="demo-exit" href="/">Switch to live checks</a></p>
-  </div>
-
   <header class="topbar">
     <a class="wordmark" href="/" aria-label="dressme Outfit Check, home">dressme <span class="wordmark-sub">— Outfit Check</span></a>
     <nav class="topnav" aria-label="Page">
-      <a href="#how">How it works</a>
-      <a href="#wardrobe-title">Wardrobe</a>
+      <a href="/about">How it works</a>
     </nav>
   </header>
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">Does your outfit fit the place you are going <em>tonight?</em></h1>
-      <p class="hero-lede">Not a rating app. dressme studies the real venue — what its guests wear in their
-        Google Maps photos and reviews — the weather for every hour you are out, and your own wardrobe.
-        Then it tells you the one change that matters, and how sure it is.</p>
+      <p class="hero-lede">We look at the real venue, tonight's weather and your wardrobe.<br>
+        You get one clear change.</p>
       <div class="hero-try" role="group" aria-label="Try a demo">
-        <p class="try-label">Same outfit, two very different rooms:</p>
         <div class="try-buttons">
           <button type="button" class="try" data-demo="work-work">
             <span class="try-kicker">Try</span> Work-Work, Trondheim
@@ -58,11 +50,6 @@
       <div class="still still-c">
         <img src="/wardrobes/photos/px-2202191.jpg" alt="Brown leather Chelsea boots" width="600" height="439">
       </div>
-      <figcaption>
-        <span>Leather jacket for a rock bar at −6°.</span>
-        <span>A beaded dress for bouzoukia.</span>
-        <span>Boots for icy streets.</span>
-      </figcaption>
     </figure>
   </section>
 
@@ -101,7 +88,6 @@
                 <input type="time" name="end" value="03:00" required>
               </label>
             </div>
-            <p class="hint">Past midnight is fine: 23:00 until 03:00 means the next morning.</p>
             <div class="occasion" role="radiogroup" aria-labelledby="occasion-label">
               <span class="field-label" id="occasion-label">Occasion <span class="optional">(optional)</span></span>
               <div class="occasion-chips">
@@ -112,7 +98,6 @@
                 <label><input type="radio" name="occasion" value="club"><span>Club night</span></label>
                 <label><input type="radio" name="occasion" value="dinner"><span>Dinner</span></label>
               </div>
-              <p class="hint" id="occasion-demo-note" hidden>Recorded runs use a normal night out. Switch to live checks to pick an occasion.</p>
             </div>
           </fieldset>
 
@@ -124,7 +109,7 @@
                 <img id="photo-preview" class="photo-preview" alt="Your outfit photo" hidden>
                 <span class="drop-text" id="drop-text">
                   <span class="drop-title">Add a photo</span>
-                  <span class="drop-sub">You wearing it, or the clothes laid out flat. JPG or PNG, under 8 MB.</span>
+                  <span class="drop-sub">Worn, or laid out flat.</span>
                 </span>
               </label>
               <button type="button" id="photo-clear" class="link-button" hidden>Remove photo</button>
@@ -160,32 +145,6 @@
 
       <section id="compare" class="compare" aria-labelledby="compare-title" hidden></section>
 
-      <section id="how" class="how" aria-labelledby="how-title">
-        <h2 id="how-title" class="section-title">How the agent works</h2>
-        <ol class="how-list">
-          <li>
-            <h3>The venue</h3>
-            <p>Finds the place on Google Maps and looks at up to ten of its photos. Only photos that show
-              guests count. It notes formality, shoes, colours, and what reviews say about the door.</p>
-          </li>
-          <li>
-            <h3>The night</h3>
-            <p>Hourly forecast for exactly the hours you are out, so it plans for the coldest one — usually
-              the walk home.</p>
-          </li>
-          <li>
-            <h3>Your outfit and wardrobe</h3>
-            <p>Reads your photo or words, compares them with this crowd, then picks the single change with
-              the biggest effect from clothes you already own.</p>
-          </li>
-          <li>
-            <h3>Honest about evidence</h3>
-            <p>Few guests in the photos, summer pictures, or a place in another city: it says so, and its
-              confidence drops.</p>
-          </li>
-        </ol>
-      </section>
-
       <section id="chat" class="chat" aria-labelledby="chat-title" hidden>
         <h2 id="chat-title" class="section-title">Ask a follow-up</h2>
         <div id="chat-log" class="chat-log" aria-live="polite"></div>
@@ -209,15 +168,11 @@
         <label><input type="radio" name="wardrobe" value="women" form="check-form"><span>Women</span></label>
       </fieldset>
       <div id="wardrobe-list" tabindex="0" role="region" aria-label="Wardrobe pieces" class="rail"></div>
-      <p class="credit muted small">Demo wardrobe photos from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>.
-        Pieces without a photo show their colour.</p>
     </aside>
   </main>
 
   <footer class="footer">
-    <p class="footer-mark">dressme</p>
-    <p>Venue data from Google Maps · Weather from Open-Meteo · Photos from Pixabay</p>
-    <p>Built during Agent Stack 48 · <span id="status">Checking the service…</span></p>
+    <p>Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay</p>
   </footer>
 
   <script src="/static/app.js"></script>

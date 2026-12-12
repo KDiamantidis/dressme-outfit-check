@@ -353,6 +353,12 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/about", include_in_schema=False)
+def about() -> FileResponse:
+    """How it works, the numbers of your last check, and the sources."""
+    return FileResponse(STATIC_DIR / "about.html")
+
+
 @app.get("/sw.js", include_in_schema=False)
 def service_worker() -> FileResponse:
     """Served from the root so it may control the whole page (install as an app)."""

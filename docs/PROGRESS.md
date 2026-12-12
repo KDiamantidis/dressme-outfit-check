@@ -169,3 +169,11 @@ Google Places for master prompt 2: about 32 requests in total. The cap was 10; t
 - Body stays Jost 400, 16 px and up; contrast unchanged.
 - Preload, service worker cache (v4) and `static/fonts/LICENSE.md` updated; Playfair files removed.
 - Share card uses its own copy of the font with lining figures. Cover, slides (HTML, PNG, PDF) rendered again with `scripts/render_docs.mjs`.
+
+### Declutter (Sat 12 Dec): only what helps you decide what to wear
+- Main page: no "Under the hood", no "How it works", no service status, no "Built during…", no long credit lines, no helper notes. A small header link "How it works" opens the new `/about` page (how it works, the numbers of your last check, sources, photos privacy).
+- Hero: headline plus two short lines and the two Try buttons.
+- Demo replay: the banner is gone; a small "Demo" badge sits next to the score.
+- Result card: score, one-line verdict, the one change (with photo), alternatives, the hourly weather strip with "Bring tonight". The confidence and photo-count chips, crowd quote, score breakdown, door box, fit notes and evidence list are gone.
+- "What this is based on" is one line ("Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast") with a "Why?" toggle: at most 3 plain reasons (a door note from reviews first, then the model's reasons without numbers or jargon).
+- Footer: one line, "Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay". Open-Meteo stays because its licence (CC BY 4.0) asks for credit.

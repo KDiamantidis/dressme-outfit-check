@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How it works — dressme Outfit Check</title>
+  <meta name="description" content="How dressme checks your outfit against the real venue, the weather for every hour you are out, and your wardrobe.">
+  <meta name="theme-color" content="#F3EEE6">
+  <link rel="preload" href="/static/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141210'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-style='italic' font-size='22' text-anchor='middle' fill='%23F3EEE6'%3Ed%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/" aria-label="dressme Outfit Check, home">dressme <span class="wordmark-sub">— Outfit Check</span></a>
+    <nav class="topnav" aria-label="Page">
+      <a href="/">Check an outfit</a>
+    </nav>
+  </header>
+
+  <main class="about" id="main">
+    <h1 class="about-title">How it <em>works</em></h1>
+
+    <ol class="how-list">
+      <li>
+        <h2>The venue</h2>
+        <p>Finds the place on Google Maps and looks at up to ten of its photos. Only photos that show
+          guests count. It notes how dressed up people are, their shoes and colours, and what reviews say about the door.</p>
+      </li>
+      <li>
+        <h2>The night</h2>
+        <p>An hourly forecast for exactly the hours you are out, so it plans for the coldest one — usually
+          the walk home.</p>
+      </li>
+      <li>
+        <h2>Your outfit and wardrobe</h2>
+        <p>Reads your photo or words, compares them with this crowd, then picks the single change with
+          the biggest effect from clothes you own: your own wardrobe, or a sample one.</p>
+      </li>
+      <li>
+        <h2>Honest about evidence</h2>
+        <p>Few guests in the photos, summer pictures, or a place in another city: it says so, and gives
+          more general advice.</p>
+      </li>
+    </ol>
+
+    <section class="about-block" aria-labelledby="hood-title">
+      <h2 id="hood-title" class="section-title">Under the hood</h2>
+      <p id="hood-intro" class="about-text">Run a check to see its numbers here.</p>
+      <dl id="hood" class="hood-grid" hidden></dl>
+      <p class="about-text">Venue research is kept for 7 days. After that, a check usually needs one AI call to read
+        your outfit and one to reason. Results that break the rules (a made-up wardrobe piece, a score that does not
+        match the evidence) are fixed in code before you see them.</p>
+    </section>
+
+    <section class="about-block" aria-labelledby="privacy-title">
+      <h2 id="privacy-title" class="section-title">Your photos</h2>
+      <p class="about-text">Outfit and wardrobe photos are read once and not stored on the server. Your own wardrobe
+        stays in this browser.</p>
+    </section>
+
+    <section class="about-block" aria-labelledby="credits-title">
+      <h2 id="credits-title" class="section-title">Sources</h2>
+      <p class="about-text">Venue photos and reviews from Google Maps. Weather from Open-Meteo. Sample wardrobe photos
+        from <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a>. AI by Gemini. Fonts: Cormorant
+        Garamond and Jost (SIL Open Font License). Built during Agent Stack 48.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Venue info: Google Maps · Weather: Open-Meteo · Sample photos: Pixabay</p>
+  </footer>
+
+  <script src="/static/about.js"></script>
+</body>
+</html>

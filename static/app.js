@@ -78,13 +78,12 @@ function piece(item, { meta = false, used = false } = {}) {
   const visual = item.image
     ? el("img", { src: item.image, alt: item.name, loading: "lazy", decoding: "async", width: "300", height: "375" })
     : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, role: "img",
-        "aria-label": `${item.name} (no photo, shown by its colour)` });
+        "aria-label": item.name });
   return el("figure", { class: `piece-photo${used ? " used" : ""}` },
     el("div", { class: "frame" }, visual),
     el("figcaption", {},
       item.name,
       meta ? el("span", { class: "piece-meta", text: `${FORMALITY[item.formality] || ""} · ${WARMTH[item.warmth] || ""}` }) : null,
-      !meta && item.credit ? el("span", { class: "credit-line", text: `Photo: ${item.credit}` }) : null,
     ),
   );
 }
@@ -136,7 +135,6 @@ async function errorOf(res) {
 // ---------- demo mode ----------
 function setDemoMode(on) {
   demoMode = on;
-  $("#demo-banner").hidden = !on;
   const url = new URL(location.href);
   if (on) url.searchParams.set("demo", "1"); else url.searchParams.delete("demo");
   history.replaceState(null, "", url);
@@ -146,8 +144,6 @@ function setDemoMode(on) {
   if (occ) {
     occ.querySelectorAll("input").forEach((i) => { i.disabled = on; });
     occ.classList.toggle("is-off", on);
-    const note = document.getElementById("occasion-demo-note");
-    if (note) note.hidden = !on;
   }
 }
 
@@ -176,11 +172,7 @@ function setWardrobe(name) {
 
 function updateWardrobeHint() {
   const w = selectedWardrobe();
-  $("#wardrobe-hint").replaceChildren(
-    demoMode ? "Demo replay: plays a recorded real run. " : "Using the ",
-    demoMode ? "" : el("strong", { text: w === "women" ? "women's" : "men's" }),
-    demoMode ? "" : " demo wardrobe.",
-  );
+  $("#wardrobe-hint").replaceChildren("Using the ", el("strong", { text: w === "women" ? "women's" : "men's" }), " sample wardrobe.");
 }
 
 function fillForm(d) {
@@ -262,12 +254,7 @@ function finishSteps() {
 
 function timingLine(data) {
   const t = data.timing || {};
-  const c = data.llm_calls || {};
-  const parts = [];
-  if (typeof t.total_ms === "number") parts.push(`${data.replay ? "The recorded run took" : "Done in"} ${secs(t.total_ms)}`);
-  if (typeof data.tool_calls === "number") parts.push(`${data.tool_calls} research steps`);
-  if (c.main !== undefined) parts.push(`${c.main} reasoning + ${c.fast} vision calls to Gemini`);
-  return parts.join(" · ");
+  return typeof t.total_ms === "number" ? `Done in ${secs(t.total_ms)}` : "";
 }
 
 // ---------- notices: error, quota, limit, demo ----------
@@ -436,71 +423,42 @@ function countUp(node, target) {
 }
 
 const OCCASION_TEXT = { date: "Date", birthday: "Birthday", "after-work": "After work", club: "Club night", dinner: "Dinner" };
-const CONF_TEXT = { high: "High confidence", medium: "Medium confidence", low: "Low confidence" };
-
-function replayTag(data) {
-  if (!data.replay) return null;
-  const id = (data.session_id || "").replace(/^demo:/, "");
-  const r = replayList.find((x) => x.id === id);
-  const when = r && r.recorded_at ? new Date(r.recorded_at).toLocaleString("en-GB",
-    { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-  return el("p", { class: "replay-tag" },
-    el("strong", { text: "Demo replay" }),
-    el("span", { text: `A recorded real run${when ? ` from ${when}` : ""}, played back with its recorded steps (long waits shortened). No live AI call.` }),
-  );
-}
-
-// ---------- extras built from facts the check already returned (no extra AI calls) ----------
 const hhmm = (t) => (t || "").slice(11, 16);
 
-function scoreBreakdown(data) {
-  const g = data.score_guide;
-  const o = data.outfit || {};
-  const crowd = isObj((data.profile || {}).crowd) ? data.profile.crowd : {};
+// One short line: what the advice is based on, with up to 3 plain reasons behind a "Why?" toggle.
+const JARGON = /\d\s*\/\s*5|\bformality\b|\b\d+ of \d+\b|\bscore\b|\bAPI\b|Gemini|Open-Meteo|Google|Places|\bconfidence\b/i;
+function basedOn(data) {
+  const p = data.profile || {};
+  const req = lastRequest || {};
+  const name = data.venue ? data.venue.name : req.venue || "this venue";
+  const guests = Number.isInteger(p.photos_with_people) ? p.photos_with_people : 0;
+  const crowd = p.crowd && !data.baseline_used && guests > 0
+    ? `${guests} photo${guests === 1 ? "" : "s"} of guests at ${name}`
+    : `what people usually wear at places like ${name}`;
   const w = data.weather;
-  const rows = [];
-  if (g && g.outfit_formality && g.crowd_formality) {
-    const diff = g.outfit_formality - g.crowd_formality;
-    const word = diff === 0 ? "Same level as the crowd" : diff === 1 ? "One step dressier: fine"
-      : diff > 1 ? `${diff} steps dressier than the crowd` : diff === -1 ? "One step more casual than the crowd"
-      : `${-diff} steps more casual than the crowd`;
-    const scale = el("div", { class: "fscale", role: "img",
-      "aria-label": `Formality: your outfit ${g.outfit_formality} of 5, the crowd ${g.crowd_formality} of 5` },
-      [1, 2, 3, 4, 5].map((n) => el("span", { class: `fs-step${n === g.crowd_formality ? " crowd" : ""}${n === g.outfit_formality ? " you" : ""}` },
-        el("span", { class: "fs-label", text: FORMALITY[n] || "" }))));
-    rows.push(el("div", { class: `bd-row ${Math.abs(diff) <= 1 && diff >= 0 ? "ok" : Math.abs(diff) === 1 ? "mid" : "off"}` },
-      el("dt", { text: "Formality" }),
-      el("dd", {}, scale, el("p", { class: "bd-text" },
-        el("span", { class: "key you" }, "You"), " ", el("span", { class: "key crowd" }, "Crowd"), ` · ${word}`))));
-  }
-  if (str(o.vibe) && str(crowd.vibe)) {
-    rows.push(el("div", { class: "bd-row" }, el("dt", { text: "Style" }),
-      el("dd", {}, el("p", { class: "bd-text", text: `You: ${str(o.vibe)}. The crowd: ${str(crowd.vibe)}.` }))));
-  }
-  if (w && w.available && typeof w.min_feels_like_c === "number") {
-    const t = Math.round(w.min_feels_like_c);
-    const outer = (Array.isArray(o.garments) ? o.garments : []).filter((x) => isObj(x) && x.type === "outerwear").map((x) => str(x.name)).filter(Boolean);
-    const need = t < 12;
-    const text = !need ? `Feels like ${t}° at its coldest: no extra layer needed.`
-      : outer.length ? `Feels like ${t}° at ${hhmm(w.coldest_time)}. You have ${outer.join(", ")}: check it is warm enough.`
-      : `Feels like ${t}° at ${hhmm(w.coldest_time)}, and your outfit has no outer layer.`;
-    rows.push(el("div", { class: `bd-row ${!need || outer.length ? "ok" : "off"}` }, el("dt", { text: "Weather" }),
-      el("dd", {}, el("p", { class: "bd-text", text })))); 
-  }
-  return rows.length ? el("dl", { class: "breakdown" }, rows) : null;
+  const forecast = w && w.available ? ` and ${req.date === todayISO() ? "tonight's" : "the"} forecast` : "";
+  const why = [];
+  const door = (p.dress_code_notes || []).find((n) => !JARGON.test(n));
+  if (door && !data.venue_mismatch) why.push(`Reviews say: ${door.replace(/\.$/, "")}.`);
+  for (const r of data.answer.reasons) if (!JARGON.test(r) && why.length < 3) why.push(r);
+  const line = el("p", { class: "based-line", text: `Based on ${crowd}${forecast}.` });
+  if (!why.length) return el("div", { class: "based" }, line);
+  return el("details", { class: "based" },
+    el("summary", {}, line, el("span", { class: "why-toggle", text: "Why?" })),
+    el("ul", { class: "why-list" }, why.slice(0, 3).map((r) => el("li", { text: r }))));
 }
 
-function doorPolicy(data) {
+// Numbers of the last check, shown on the /about page. Kept in this browser only.
+function saveStats(data) {
   const p = data.profile || {};
-  const notes = (p.dress_code_notes || []).filter((n) => typeof n === "string" && n.trim()).slice(0, 4);
-  if (!notes.length || data.venue_mismatch) return null; // notes of a different place would mislead
-  return el("aside", { class: "door", "aria-label": "Door policy and dress code from reviews" },
-    el("p", { class: "door-kicker", text: "At the door" }),
-    el("ul", {}, notes.map((n) => el("li", { text: n }))),
-    el("p", { class: "door-source", text: (p.reviews_mentioning_dress_code > 0 && p.reviews_checked > 0
-      ? `From ${p.reviews_mentioning_dress_code} of ${p.reviews_checked} Google reviews we read.`
-      : "From the venue's Google reviews.") + " Rules change: check with the venue." }),
-  );
+  const c = data.llm_calls || {};
+  const t = data.timing || {};
+  const stats = {
+    venue: data.venue ? data.venue.name : (lastRequest || {}).venue || "", replay: !!data.replay,
+    total_ms: t.total_ms, tool_calls: data.tool_calls, photos_used: p.photos_used, photos_with_people: p.photos_with_people,
+    reviews_checked: p.reviews_checked, fast: c.fast, main: c.main, from_cache: !!p.from_cache, place: !!p.place_id,
+  };
+  try { localStorage.setItem("dressme-last-stats", JSON.stringify(stats)); } catch { /* private mode */ }
 }
 
 function bringList(w) {
@@ -531,25 +489,6 @@ function bringBlock(w, fallback) {
     el("ul", {}, items.map((it, i) => el("li", {},
       el("input", { type: "checkbox", id: `bring-${i}` }),
       el("label", { for: `bring-${i}` }, el("span", { class: "bring-what", text: it.what }), el("span", { class: "bring-when", text: it.when }))))),
-  );
-}
-
-function underTheHood(data) {
-  const p = data.profile || {};
-  const c = data.llm_calls || {};
-  const t = data.timing || {};
-  const cells = [];
-  if (typeof t.total_ms === "number") cells.push([secs(t.total_ms), data.replay ? "recorded run time" : "total time"]);
-  if (typeof data.tool_calls === "number") cells.push([String(data.tool_calls), "research steps"]);
-  if (p.photos_used) cells.push([String(p.photos_used), "venue photos looked at"]);
-  if (p.reviews_checked) cells.push([String(p.reviews_checked), "reviews read"]);
-  if (c.main !== undefined) cells.push([`${(c.fast || 0) + (c.main || 0)}`, `Gemini calls (${c.fast || 0} vision, ${c.main || 0} reasoning)`]);
-  if (p.place_id) cells.push([p.from_cache ? "Cached" : "Fresh", data.replay ? (p.from_cache ? "crowd profile, at recording time" : "crowd profile, researched at recording time")
-    : p.from_cache ? "crowd profile (kept 7 days)" : "crowd profile, researched now"]);
-  if (!cells.length) return null;
-  return el("section", { class: "block hood" },
-    el("h3", { class: "block-title", text: "Under the hood" }),
-    el("dl", { class: "hood-grid" }, cells.map(([v, k]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })))),
   );
 }
 
@@ -628,7 +567,7 @@ async function drawShareCard(data, items) {
   ctx.fillStyle = "#141210"; ctx.fillRect(M, top - 24, W - 2 * M, 1);
   ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#4d4841"; ctx.fillText("THE ONE CHANGE", M, top + 14);
   let textX = M;
-  const bw = 224, bh = 280;
+  const bw = 200, bh = 250;
   if (item) {
     ctx.fillStyle = "#ffffff"; ctx.fillRect(M, top + 40, bw, bh);
     if (img) {
@@ -658,8 +597,7 @@ async function drawShareCard(data, items) {
 
   ctx.fillStyle = "#141210"; ctx.fillRect(M, H - M - 40, W - 2 * M, 1);
   ctx.font = `20px ${sans}`; ctx.fillStyle = "#4d4841";
-  const conf = CONF_TEXT[a.confidence] || "";
-  ctx.fillText([conf, data.replay ? "Demo replay" : ""].filter(Boolean).join("  ·  "), M, H - M);
+  if (data.replay) ctx.fillText("Demo", M, H - M);
   const credit = [data.places_used ? "Venue data: Google Maps" : "", data.weather && data.weather.available ? "Weather: Open-Meteo" : ""].filter(Boolean).join(" · ");
   ctx.textAlign = "right"; ctx.fillText(credit, W - M, H - M); ctx.textAlign = "left";
   return new Promise((resolve) => { try { cv.toBlob(resolve, "image/png"); } catch { resolve(null); } });
@@ -749,16 +687,12 @@ function renderResult(data) {
   const scoreNum = el("span", { class: "score-num", text: "0" });
   const gaugeFill = el("span");
   gaugeFill.style.setProperty("--fit", Math.max(0, Math.min(100, a.fit_score)) / 100);
-  const score = el("div", { class: "score", role: "img", "aria-label": `Venue fit ${a.fit_score} out of 100` },
-    scoreNum, el("span", { class: "score-of", text: "out of 100 · venue fit" }), el("div", { class: "gauge" }, gaugeFill));
+  const score = el("div", { class: "score" },
+    el("div", { role: "img", "aria-label": `Venue fit ${a.fit_score} out of 100` }, scoreNum,
+      el("span", { class: "score-of", text: "out of 100 · venue fit" })),
+    el("div", { class: "gauge" }, gaugeFill),
+    data.replay ? el("span", { class: "badge demo", text: "Demo" }) : null);
 
-  const evidenceBadge = profile.photos_used
-    ? el("span", { class: "badge plain", text: `${profile.photos_with_people ?? 0} of ${profile.photos_used} photos show guests` })
-    : data.baseline_used ? el("span", { class: "badge plain", text: "General knowledge" }) : null;
-
-  const metaBits = [venue ? venue.name : `${req.venue || ""} (not found on Google Maps)`];
-  if (req.date) metaBits.push(`${prettyDate(req.date)}, ${req.start}–${req.end}`);
-  if (OCCASION_TEXT[data.occasion]) metaBits.push(OCCASION_TEXT[data.occasion]);
   const warnings = [];
   if (data.venue_mismatch) {
     warnings.push(`The place found is about ${Math.round(data.venue_mismatch.km)} km from ${data.venue_mismatch.city}. If it is not the right one, check the venue name.`);
@@ -769,20 +703,9 @@ function renderResult(data) {
     score,
     el("div", {},
       el("h2", { class: "verdict-title", id: "verdict-title", text: a.verdict }),
-      el("p", { class: "verdict-meta", text: metaBits.join(" · ") }),
-      el("div", { class: "badges" },
-        el("span", { class: `badge conf-${a.confidence}`, text: CONF_TEXT[a.confidence] || a.confidence }),
-        evidenceBadge),
       warnings.map((w) => el("p", { class: "warn-line", text: w })),
     ),
   );
-
-  const crowdText = profile.crowd ? profile.crowd.summary
-    : data.baseline_used ? "Too few guests in the venue photos, so this is based on general knowledge of places like this." : null;
-  const crowd = crowdText ? el("figure", { class: "crowd-quote" },
-    el("blockquote", { text: crowdText }),
-    el("figcaption", { text: profile.crowd ? `The crowd at ${venue ? venue.name : "this venue"}, from its photos` : "Typical style (general knowledge)" }),
-  ) : null;
 
   const mainItem = items[a.main_change.wardrobe_item_id];
   const main = el("section", { class: "block" },
@@ -791,7 +714,7 @@ function renderResult(data) {
       mainItem ? piece(mainItem) : null,
       el("div", { class: "look-text" },
         el("p", { class: "change", text: a.main_change.change }),
-        el("p", { class: "why", text: a.main_change.why }),
+        a.main_change.why ? el("p", { class: "why", text: a.main_change.why }) : null,
       ),
     ),
   );
@@ -802,7 +725,7 @@ function renderResult(data) {
     el("ol", { class: "alts", tabindex: "0", "aria-label": "Other options from your wardrobe" }, a.alternatives.map((alt) => el("li", { class: "alt" },
       alt.wardrobe_item_ids.length ? el("div", { class: "alt-pieces" }, alt.wardrobe_item_ids.map((id) => piece(items[id]))) : null,
       el("p", { class: "alt-title", text: alt.title }),
-      el("p", { class: "alt-why", text: alt.why }),
+      alt.why ? el("p", { class: "alt-why", text: alt.why }) : null,
     ))),
   ) : null;
 
@@ -822,40 +745,18 @@ function renderResult(data) {
   }
   const weather = el("section", { class: "block weather-block" },
     el("h3", { class: "block-title", text: "Tonight's weather" }),
-    el("p", { class: "weather-summary", text: a.weather.summary }),
-    hours,
-    hours ? el("p", { class: "hours-legend", text: "Feels-like temperature for each hour you are out; the darkest one is the coldest." }) : null,
+    hours || (a.weather.summary ? el("p", { class: "weather-summary", text: a.weather.summary }) : null),
     bringBlock(w, a.weather.bring),
   );
 
-  const reasons = el("section", { class: "block" },
-    el("h3", { class: "block-title", text: "Why this score" }),
-    scoreBreakdown(data),
-    el("ul", { class: "reasons" }, a.reasons.map((r) => el("li", { text: r }))),
-  );
-
-  const fit = a.fit_notes ? el("section", { class: "block" },
-    el("h3", { class: "block-title", text: "Fit" }), el("p", { class: "fit-notes", text: a.fit_notes })) : null;
-
-  const evidence = el("section", { class: "block" },
-    el("h3", { class: "block-title", text: "What this is based on" }),
-    el("ul", { class: "evidence-list" }, a.evidence.map((e) => el("li", { text: e }))),
-  );
-
-  const anyPhoto = Object.values(items).some((i) => i && i.image);
-  const credits = [data.places_used ? "Venue data from Google Maps" : null, w && w.available ? "Weather from Open-Meteo" : null,
-    anyPhoto ? "Wardrobe photos from Pixabay" : null].filter(Boolean).join(" · ");
-  const colophon = el("footer", { class: "colophon" },
-    el("span", { text: credits }), el("span", { class: "timing", text: timingLine(data) }));
-
-  resultEl.replaceChildren(...[replayTag(data), head, doorPolicy(data), crowd, main, alts, weather, reasons, fit, evidence,
-    underTheHood(data), shareRow(data, items), colophon].filter(Boolean));
+  resultEl.replaceChildren(...[head, main, alts, weather, basedOn(data), shareRow(data, items)].filter(Boolean));
   resultEl.hidden = false;
   void resultEl.offsetWidth; // restart the entrance
   resultEl.classList.add("reveal");
   countUp(scoreNum, a.fit_score);
   markUsed(data);
   remember(data, items);
+  saveStats(data);
   const next = nextDemo(req.venue);
   if (next) resultEl.append(next);
   renderCompare();
@@ -910,11 +811,7 @@ function renderCompare() {
     el("p", { class: "cmp-score" }, el("span", { class: "cmp-num", text: String(h.score) }), el("span", { class: "cmp-of", text: "/ 100" })),
     el("div", { class: "gauge" }, (() => { const s = el("span"); s.style.setProperty("--fit", h.score / 100); return s; })()),
     el("p", { class: "cmp-verdict", text: h.verdict }),
-    el("dl", { class: "cmp-facts" },
-      h.crowd ? [el("dt", { text: "Crowd" }), el("dd", { text: `${FORMALITY[h.crowd] || h.crowd} (${h.crowd}/5)` })] : null,
-      h.cold ? [el("dt", { text: "Coldest" }), el("dd", { text: `feels like ${h.cold}` })] : null,
-      [el("dt", { text: "Confidence" }), el("dd", { text: h.confidence })],
-    ),
+    h.cold ? el("p", { class: "cmp-cold", text: `Coldest: feels like ${h.cold}` }) : null,
     el("div", { class: "cmp-change" },
       h.item ? piece(h.item) : null,
       el("p", {}, el("span", { class: "cmp-label", text: "The one change" }), h.change)),
@@ -986,7 +883,6 @@ chatForm.addEventListener("submit", async (event) => {
           d.updated_fit_score !== null && d.updated_fit_score !== undefined
             ? el("span", { class: "new-score", text: `New venue fit: ${d.updated_fit_score} / 100` }) : null,
           its.length ? el("span", { class: "alt-pieces" }, its.map((it) => piece(it))) : null,
-          d.timing ? el("span", { class: "reply-meta", text: `${d.replay ? "Recorded answer, took" : "Answered in"} ${secs(d.timing.total_ms)}` }) : null,
         );
       } else if (ev.type === "error") {
         thinking.textContent = ev.text;
@@ -1022,7 +918,6 @@ async function loadWardrobe() {
         el("h3", { text: label }),
         el("ul", {}, group.map((item) => {
           const li = el("li", { "data-id": item.id }, piece(item, { meta: true }));
-          if (item.credit) li.title = `Photo: ${item.credit}`;
           return li;
         })))];
     }));
@@ -1084,19 +979,8 @@ document.querySelectorAll(".try").forEach((b) => b.addEventListener("click", () 
   submitBtn.focus({ preventScroll: true });
 }));
 
-$("#demo-exit").addEventListener("click", (e) => { e.preventDefault(); setDemoMode(false); });
 
 // ---------- start ----------
-async function checkHealth() {
-  const status = $("#status");
-  try {
-    const data = await (await fetch("/api/health")).json();
-    status.textContent = data.status === "ok" ? "Service is up" : "Service has a problem";
-  } catch {
-    status.textContent = "Service is not reachable";
-  }
-}
-
 try {
   const saved = localStorage.getItem("dressme-wardrobe");
   const radio = saved && document.querySelector(`input[name="wardrobe"][value="${saved}"]`);
@@ -1109,7 +993,6 @@ form.elements.date.max = todayISO(365);
 setDemoMode(demoMode);
 loadWardrobe();
 loadReplays();
-checkHealth();
 
 // Install as an app (PWA). Network first, so it never serves an old version when online.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
