@@ -105,3 +105,13 @@ def test_replay_looks_carry_combinations_and_their_items():
             for o in lk["others"]:
                 assert MIN <= o["score"] < lk["score"]
         assert outfit_plan.look_item_ids(data["looks"]) <= set(data["items"])
+
+
+def test_a_wardrobe_piece_equal_to_what_you_wear_is_not_an_alternative():
+    kept = {"slot": "bottom", "name": "black jeans", "color": "black"}
+    assert outfit_plan.same_piece(kept, {"name": "Black jeans", "color": "black"})
+    assert outfit_plan.same_piece(kept, {"name": "Black skinny jeans", "color": "black"})
+    assert not outfit_plan.same_piece(kept, {"name": "Faded charcoal jeans", "color": "charcoal"})
+    assert not outfit_plan.same_piece(kept, {"name": "Black tailored trousers", "color": "black"})
+    # "white sneakers" said in words could be this pair: never offered as a change to themselves
+    assert outfit_plan.same_piece({"name": "white sneakers", "color": "white"}, {"name": "White canvas sneakers with red trim", "color": "white"})

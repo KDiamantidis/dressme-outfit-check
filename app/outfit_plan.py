@@ -683,6 +683,17 @@ def why_pick(p_item: dict, q_item: dict, nt: dict, facts: dict, p_pts: float, q_
     return ""
 
 
+def same_piece(p: dict, it: dict) -> bool:
+    """A wardrobe piece that is what you already have in this slot ('black jeans' vs 'Black jeans')."""
+    a, b = _words(str(p.get("name") or "")), _words(str(it.get("name") or ""))
+    nouns = lambda ws: ws - COLOR_WORDS - PLAIN_WORDS | (ws & {"jeans", "shirt", "dress", "boots", "jacket", "coat", "trousers", "skirt"})
+    if a == b:
+        return True
+    same_colour = color_family(str(p.get("color") or "")) == color_family(str(it.get("color") or ""))
+    words = re.findall(r"[a-z][a-z-]*", str(p.get("name") or "").lower())
+    return bool(same_colour and words and words[-1] in b and len(nouns(a) - nouns(b)) == 0)
+
+
 def _sig(pieces: list[dict]) -> frozenset:
     return frozenset((p["slot"], p.get("item_id") or f"keep:{str(p.get('name', '')).lower()}")
                      for p in pieces if p["slot"] in SWAP_SLOTS)
@@ -707,7 +718,7 @@ def enrich_looks(looks: list[dict], facts: dict, items: dict[str, dict]) -> None
                 p.setdefault("also", [])
                 p.setdefault("why_pick", "")
                 continue
-            ranked = [r for r in table.get(slot, []) if r["item"]["id"] not in in_look]
+            ranked = [r for r in table.get(slot, []) if r["item"]["id"] not in in_look and not same_piece(p, r["item"])]
             alts[slot] = [(r["item"], swap_pct(S, [pts[slot] - r["score"]]), r["score"]) for r in ranked[:6]]
             p["why_pick"] = ""
             p["also"] = []
