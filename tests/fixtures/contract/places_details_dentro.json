@@ -1,0 +1,144 @@
+{
+ "id": "ChIJRZZxbeI4qBQRySoVj6XxJVw",
+ "types": [
+  "bar",
+  "point_of_interest",
+  "establishment"
+ ],
+ "formattedAddress": "Leof. Vasileos Georgiou 25, Thessaloniki 546 40, Greece",
+ "location": {
+  "latitude": 40.6195726,
+  "longitude": 22.954464599999998
+ },
+ "rating": 4.5,
+ "priceLevel": "PRICE_LEVEL_MODERATE",
+ "displayName": {
+  "text": "Dentro sto Bar",
+  "languageCode": "en"
+ },
+ "primaryType": "bar",
+ "reviews": [
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/reviews/Ci9DQUlRQUNvZENodHljRjlvT2tKdldVVlljVE4wUmpGV056TlNkSGRtY0RORGMwRRAB",
+   "relativePublishTimeDescription": "a month ago",
+   "rating": 5,
+   "text": {
+    "text": "[review 1] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "originalText": {
+    "text": "[review 1] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "publishTime": "2026-10-20T15:54:18.580265917Z"
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/reviews/Ci9DQUlRQUNvZENodHljRjlvT2paRWNqUnNTV3B4WkdWbVdXZFNNVEpxVUVwM1gwRRAB",
+   "relativePublishTimeDescription": "9 months ago",
+   "rating": 5,
+   "text": {
+    "text": "[review 2] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "originalText": {
+    "text": "[review 2] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "publishTime": "2026-03-11T13:55:29.348651633Z"
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/reviews/Ci9DQUlRQUNvZENodHljRjlvT2tGcU1YRkliVnBVVVc1alZtWjNTV2huYm1SeVowRRAB",
+   "relativePublishTimeDescription": "a year ago",
+   "rating": 4,
+   "text": {
+    "text": "[review 3] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "originalText": {
+    "text": "[review 3] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "publishTime": "2025-09-14T14:47:25.734409632Z"
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/reviews/ChZDSUhNMG9nS0VJQ0FnSUMxMHNDOUZBEAE",
+   "relativePublishTimeDescription": "2 years ago",
+   "rating": 5,
+   "text": {
+    "text": "[review 4] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "originalText": {
+    "text": "[review 4] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "publishTime": "2023-12-26T17:24:08.083939Z"
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/reviews/ChZDSUhNMG9nS0VJQ0FnTURvcXFLV0NnEAE",
+   "relativePublishTimeDescription": "a year ago",
+   "rating": 5,
+   "text": {
+    "text": "[review 5] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "originalText": {
+    "text": "[review 5] Nice place, smart casual crowd.",
+    "languageCode": "en"
+   },
+   "publishTime": "2025-04-23T19:05:46.837987Z"
+  }
+ ],
+ "photos": [
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIplQq5-hwDxI0w1k1gO429l22TYEUyVOwkVTdRzpcXQw-O-XuHP4iMFU6dbrAhORxXsn0Tln7UFT80GFxWuG_iXNyTjgCnGtys4mXtGiCsT_YCDbkG_S-RDtXTAEalI-nUwv_7yaX3S5GM0Bw6BlfvS3bMna7EFuRjOMSyLRvO5QZbolbWJHhdUMZbqN0Zf03W81vQUqFQl1XLumZAiTg49clHQ4gKXgrZ1KM8fWabmPQFwO96vu32XhaC3nV-LUvG9gBDTGY5vM4bX_rfpLs9WcqI5uXasDgqsXxENvTgcOsPdc8GuKEYbB3e6Kh0OQK9_cl-em4irsAgaaH5Xu-40zguJkQFhb3DoWdJfmKeBsuN-IVhI53GCA5dANhWOE7ZV4437jUuY-KAVRUOePaiZ2usCOkU",
+   "widthPx": 1656,
+   "heightPx": 630
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIrXS8TfgF-2V9WvVV4EUUaqt0Zbn-OKtcjmVbaQRvCSZeAzXAzHfhyHFL-5LOjRoSlWGlKvPfNuLF0pGCAAqwbfLdKpE-ICYYTlURGNewyrxuqMI25ayDCA9-VO8K_qoUmarLtFGWLvD09Pk6IRwGh6Llt3atnin9wnwTEpWdskM_7yNfPGaUROiLYgx1vOKNiL9fI6FV_vt03aV2SlFfV8Wu4Oe0XQ29lcDNTYqSPky7h_3OxfZHE263tcT5CRGTYsD6f_UsX1aGSH3zRM_XbjB50Mjq8U9C3gFQGS6EfJ3Y7g7hrIcrtVYAdUxkfxFETLmVGdGC-5m1doQ6Bk7XADdJQjd52sPIrP5irAWdiBVJCeRtKnYs6RhXV3ftoFo__k3TZqJMyXFBt00XyNkSonzy0njkOeA9jeO7_4kfynqw",
+   "widthPx": 1000,
+   "heightPx": 667
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIqHrBv0dv7FqBWBLzNFTVvdH1pePglwPWszX83Im4wlMtztMSe7pYoh3MQBUI2FiPYhjo8V_8UsUhpP3D_0tdZ54056A9JrG-V15sZ3hyAyAmfsPZeDmRDUCTr6MWgfkCmnYMDsopN3oPVjnz3m6uAq2I5fFeu7Bwp5Xu75Amj-n7sdjKiiVxUhkOfox6qPxXw_iohVyH4xHyNKspNNGVMRW8BOYbyAXXqqU9MhcuODramynqkgDAHRutwKg-rLGOCAMzRdSEoY8et_cP13JMMwhYimIJ3OJJGLq51CqKum23PL08LDZymBFem-z-9ztKJyIE-t0A8opG_WT6accbi1T2yLogBHdFZjLxk7odw_hegnmSSPkqYePZPgnMAdncNow9iBg-HGUvn-z_3K2YoTthvr_5dF_7T3ooDeS_yOUg",
+   "widthPx": 3472,
+   "heightPx": 4624
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIr7IRrlyq7Nnn7BwSC3c5t5viDuARJfbTd-soOSKBs4bX2DDf9CZlDl5LPjVR_aM5g6-deukjG-HS1fXMJr1TQTkCU1eNzN7zHpWm9_Ey9XcvMqB06khAzehzBtaXltcsUOJQdKf-LliO2Y3jySBiGpzYZ0Mo6SkYLIk_FybUhrbAl9743Y4UiH8mHDJn7yL8kk1dOVfrpE8Rs79QCo9YaGaOEowjFjLOrQto930yU3to0cOwKaCGbqw6s-pGX1Zwlk70WymFR-lQpiOOWuaFeJsAATJQt0CmhGA9ShqSlF5AGr8WYEujmr5kJnb-vWdtLbXJb62X56m7AWGPd4sL77plfRkN2w2cEH02YtRrnevIfMk-2C8MKLx7VTewfyp4S30xKHwDCwDxk38C2vtuGDq2MyiERoGXaHAaDVwfYE2A",
+   "widthPx": 4800,
+   "heightPx": 3600
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIp943cSDayjGbm8i-UI_Q7hP4XJuoidK5hzwv8yvv-2tFwCXMofkn59x2guh10jspAjmQbjLZooUYfgi-K3f_4O3BETu-r9nAHtXmweNHvCeXlc3Pv-UCPE7MGiplyFj-8ItSMKRWahKnibafFhACwGIRhyBzp48-NgxPl5JB5jISqaRPjP8oaHZY-Hu3uCd2MdfCjP1V5tfCIv19Xjq41RMBBiD7IC_lT9yNaGqgWE14COXWpjyvSO4n8eXwSMxUJyIoCX8F36Fr3B0qQEzyFzdp3KXfGeffrCdg87kZsnndOtqM6uNnD7sozpSoFL-GbtSH2bkHKh5wkBhglVDaG8EcsbwsAHIWrL4UfA_TQHOtexGAA22b-Po0LNKa17s-qmLAtId6MdFhebrAMx-sG-ZVUyIc4",
+   "widthPx": 4800,
+   "heightPx": 3600
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIoLCmRLQD3Zkf5S7sJ9XAP2Vz20Nc3tXcg7xPaLgC9b1c7KpMBhE3fcBjVK5CIpYVFBf6Tg_J2LT4mrNctNK66TPERbOS7gTifHoOz3TvtmYvc8wXlNr3cvyJegKWju2zaOotinLFCiZBZD7pX5sbr2wIjTpab9gTeQ_eCRSsoXBz3pdz48cYETGtqaJ2D5ZdWbY0uwBgNj-Xw5B2u5IQnZq4UZQgHktRNNaqAokuI3yb6FwvI8jN8dpf0wpp3Fiwg1zAn2EauaM4Fq15RyQCDWBF15X8tH-PazzR-dkwlSHYGuSGpmIaSw_V9hGviVFYzB6In6RXSPRMXrP6UJqdnsuHemnBnJNMCDFXQ-ikADOuEybaMdSNuc4r9-dpKl4RDuZqxeSGpO3HD7VuWFOXPnfvg0Uc0JPkCWRkVhlr28RQ",
+   "widthPx": 1024,
+   "heightPx": 682
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIrTTEfJZwf2CgA8q2LZtOAfKXBwi4gVXjTmamflNKf_xV5RaysNWo8wfGNoEe6OCLnaCiWibrzlX1qXPUeenhOy-a1y19hqAQLUcso1DERJdjhcrDZ228kjhyvE5ymHXDeuoI9O8STcPylGCxh-JLBFaRJbgXn_qN5s7xecykQ4VCBfcIA2i7JZMh16wcaibiWg3TKQgrXMbuIYAPC8ULVsiE9YS5wl-_AoG9AMA9Uzd_5SAbGBJdmEQO8P41Xm9hYhu1fcPmZPlsaEiIYPt9R4pZG2exBgQVQ06DtHx7FkRTecDgwd74o7L6HaBh6aaVB-lueV9pMDsfSMDi9VzXGQuIQpnksv_5ftzndlBSMIqZ8qTd6fDRLhIv1tXdD3DhAO1bncmq8GTBWrhgnhyQ2VROI",
+   "widthPx": 3000,
+   "heightPx": 3067
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIot5w1U5nzInWSrZXhmuPoEVFE8CFVt4ZgepDFHfSW8NRqTSbk9_2OkqaPWmV1abmZVLrdfzxnRuv2d16JsTu27r6Bs4fU_2rTgPmKdty4wduYHC8sbYD_1zffNeDa4U3iYDC9KGUE3s6nqitFnoSfh0iUEeN3oLbzyBIlJxCsYfgxIvTVw55ypB37eGVvEMJ7z4dcgyszP-J7k-dk0ppa8z-4UsKQeVFfCwlPb5c74nIkiZzuRCue5nL7YrG3oATu7SnDY--AxdLHH5P7h0ZPK5wIuHCvTY0QKaeKQn1MUCiNQqV0JxyusZ4FaPNcvIV4MJO39YXNfOVcX1kwDyLfkrYNEYTRXe4NaaOVZqjqf7XQd7fRAyZjP1xj5jQJFr_d3SiiBOVLVNO31IbxsJJY9VXKshWOr0RBISZCc0WipOA",
+   "widthPx": 3072,
+   "heightPx": 4096
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIpIYC01yY8LoelVipjrF6JMtcwcSm8hij3d0ptkusJ6G_291QVdc9aR21eRmUgtSpoNadWgi072WzA1xgCrz-I3HyZchplBMfXMx8SYsecxyCWGZxIvNzvV2SpHaSyeLhS2tnGUJBgRj0ea93EIrWW_Tp-SvFlx_KcfMjxBU-TMRZJ_OQQZfar25pz3vQsUy3-EeOtvUJVVF986EJNWRXkCdDD6fpiF9fEVlSUWcONSWBQjoRf9Vci1Zep949PlPpHdclQaVXVu8WlnqyOnnKKoeJiJVJRwb_kW8Hbriz1QbLNQVbDtAFxfeLQ2l9J5Rm6gcuDbmP41LGka3xEf7Wbl_drWBJS8NR1zP9-xNwOKERX255biwDwZT1BqKvx2Oc9NxzvENbfNh0ZAD_mJ_xebIVyd3x0pyKTEaRiGrFje",
+   "widthPx": 3024,
+   "heightPx": 4032
+  },
+  {
+   "name": "places/ChIJRZZxbeI4qBQRySoVj6XxJVw/photos/Af18TIq6xcohqhjFEOqDycIAIf5f1qTj7TpIELD0anh4NjT1EPKRooPreCZjwk9od6fG3Fq6UIgoQT6Bh-6qHVBZrxBVc9Du8RZAQAT6_JSZuM8zlGAz83-mC3TUTKh-rGQdxQ-jgEEpta_1_o46nDhio2y89AX9OvfhouWmOXwwKQDhqYCh-4I0sgHL7bQLMaR3tSPac1M17Cw9fU6C-x_BUugZRAMk6E5vpkfclzOymfrKsu4jCXaD2o38_-Sk4iPJj4migvp-Y7ug5ZOkib5YX19atvEp_QwL1XGu5SOQPJ1txhDDlnFEOdLw8sXCUCWBLXAYleKB6II9KeTL-uk7rKNCaQJA4fYuvs7GUZWYcPNgzuEvHL54rwoN7rWRT8GJKjR8jbQRX_qFFTFjE4yXL2CPhOFkAcdIoglKt5nOv5pR",
+   "widthPx": 3056,
+   "heightPx": 3056
+  }
+ ]
+}

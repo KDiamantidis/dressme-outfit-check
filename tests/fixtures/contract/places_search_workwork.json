@@ -1,0 +1,152 @@
+{
+ "places": [
+  {
+   "id": "ChIJQ10xXZsxbUYRfU9OX7DetVU",
+   "types": [
+    "bar",
+    "coworking_space",
+    "video_arcade",
+    "event_venue",
+    "point_of_interest",
+    "service",
+    "establishment"
+   ],
+   "formattedAddress": "Munkegata 58, 7011 Trondheim, Norway",
+   "location": {
+    "latitude": 63.43286200000001,
+    "longitude": 10.3932231
+   },
+   "rating": 4.6,
+   "priceLevel": "PRICE_LEVEL_MODERATE",
+   "displayName": {
+    "text": "Work-Work",
+    "languageCode": "en"
+   },
+   "primaryType": "bar",
+   "reviews": [
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/reviews/Ci9DQUlRQUNvZENodHljRjlvT2pCUExWOUpSbWRCYm1GRWVHSmlPWHB0WkRNdFNFRRAB",
+     "relativePublishTimeDescription": "7 months ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 1] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 1] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2026-05-11T17:48:19.486532155Z"
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/reviews/Ci9DQUlRQUNvZENodHljRjlvT2xwRE9TMVBZazVNWWtnNWJ6TldaRVZIUms1bmFHYxAB",
+     "relativePublishTimeDescription": "3 months ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 2] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 2] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2026-09-09T15:28:10.724547582Z"
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/reviews/ChdDSUhNMG9nS0VJQ0FnSURPNjZUZGhRRRAB",
+     "relativePublishTimeDescription": "4 years ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 3] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 3] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2022-07-14T13:29:45.608101Z"
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/reviews/ChdDSUhNMG9nS0VJQ0FnSUNRb2RtXzBBRRAB",
+     "relativePublishTimeDescription": "5 years ago",
+     "rating": 2,
+     "text": {
+      "text": "[review 4] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 4] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2021-10-04T16:16:41.813352Z"
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/reviews/ChZDSUhNMG9nS0VJQ0FnSUMtcHIzWUxnEAE",
+     "relativePublishTimeDescription": "4 years ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 5] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 5] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2022-11-02T20:03:12.449665Z"
+    }
+   ],
+   "photos": [
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIqwj2KuRC0Grjq78w8Gf1ef3si0QabkK-2q0BMlHwPXU0rA4ijy-ifsxfHd95PODPNsYnF3FB-hqlBV5JqoGQkLh3orUrEjQbUBD-3JeVJ8H10hK9bWb5cdmrtdIT57kI-HEV1qjUsa5rnl2W8Jbo-z0BZ9erwhESAQaNTqSda0L1tRBskXeMNiJ-PRw4veiWLVn_izRHcblD_8dm03iXCV364C3mApm4fSrVnA6FcsPZR2m4_NEGD7kLN63Z6DtIgJ4XNjxWQ6BwzgCDzSe2NKa1Ss1cABUCaNwelmG9fpz94-uKzNkKYanXg6tUxTGm_VECIpnCyt1kddFXhHeJped-G_Thf0THUvaPXS1w2ttweXRfZhIcyIDVIxNBBJQolfY6Is-QwFF1u34dbFnHnXVJDpWn4",
+     "widthPx": 1440,
+     "heightPx": 809
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIpGorJaIdjDjuzSnshpgZV_7fP8tSzlCaYu5OcrxsoWYAgZzldoH_TbyUvkegWXZRkA9TTjWMlb1XkbH63ZzR6CGhf-pjdKmJYoNEweMZrIXO5uDQFUieeaidOBRNe21TRR-4k54uYd1eeaviuSMROs398QNCbUx9vPH4nwK-8CmOGzzmAxVDo1ojA5n2Dmk93E0wVVyZGN9dhlIqALmLZoaSYV-us2y-xOifH5lMnwVIy-TjtPtQnaZTBq8laGud7RoWPoBnBkrvWQrzU0MDFDESRRJTrvElu8yspH_mgzylBwyJZCBl1fFOdw_Hl1U--9iSRB1NKbZs_5hNU1hRUVRcBHNjJXT3CMObuJIbdCQFrXgVH0ZhITf3NDfImWk1B44LHLKomcZGOh1MeldA",
+     "widthPx": 3024,
+     "heightPx": 4032
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIovsZr8FnNpjlqVhs_IU_ceg9543MDR93PvoDmWnfjg2IJs0H6PMqKzrHHLFP4mjysX6v_YC0PVTbpldcE_tElRRC6gB6fMo9oUiRqjuHhT9GRXWD1VAui5ywhmq8ayd2D-rCVImxgvOG_8MjuonAahwDjS1xhjiKU0POoxPDQ3cE1S1y2PqHUPRg2UM5pkGypQwNyWP5N0gI6eKsjGQzLd05tecpmvx7Yjl5cWMJx-fUEsZ0Zs1-Q3MlFz4FVDfzP50MnR41koxKXsMuanazdHVUzmf_8v9BPuPrbxu2aqzcQ7OfhIEIaHX8oWEXx2me0dacUmSOIHuDs2nNgogHigKNNZGK-zjIiLNhPPBl3-uPmrydzUrODLnmcEjwdHcMUPsRGxkPdpjSFBtydAdxQySKRYQqklqRLvyMhmCiaB8A",
+     "widthPx": 4800,
+     "heightPx": 3600
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIo_e3ujY1XAS5P7DZ49jNORiO_NAJ9CVdnQalhTNRQpZ0HOoNZ41-pjhp3FQMpQ7rC4-c5Z7lCVJYedd8FGSMtv3Sofgtjol_Ut-H6r14HBuhULpOlPIC6-nEeIOYEP38Qfih7Fv9D1dNxskXlrahR7EKQkLjqrVe7v0maKOxXZ8CmW7BWzpD0af0OcDlSy9tG5djGS-gJFMNrCnjNsfNBpDwpnptbr071sTzY62Ly-sHfJzhxhRoewhTt1WWXMzMKhOhUxUQMwHvaHU6wBO52jxlM36gUxV6xPHZTSy6Pp1Rr_JZzKZw3smuboUv2EE_Ch1l44XpIo7OL2Ka4ffVhrsefHu3zia-EpJNiwlTu7Mxwd3lD1PnAuEolCsWigSPHnqesXwFCgUMMjkaOEa24_yJlUJsAcgykkhEMe1IJ0",
+     "widthPx": 4000,
+     "heightPx": 2252
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIromJOy_mdz--21dO9eXv0ecHIXAqS9KdgrCmwK-dyQAaun6JzGyylwo7kW2Soe_cTUzJWMAyIwhWimHqktKohF25WahDHd1Fbv7vs6lRdxC8CJwIU6CuEup0ahfVyNl7dNGqtcMjvAc3mdX2AVYoZAp0bRg6J1aevt8H1Ns5f1f3HqYgX-jIeeN-_WQDZA1333JgiLaH1iLsd6dIDnaRjvYY5CbhTD1GaCtXGeiXfPVT5xsofrb6Qolk5zc0J-jx5mOCtpe5q24zU8qNRRgjbVFEHCJd1Oh7kgjcRzhgQch0UB9HdYseAjVYlBvFfXdaAuqNN7s5coKGDBv2aB1ArHtgEwXx8_QlH0q-CT40BENR5q9mxO4YiBZVlblQz-1cnkhGJ62ukrT5lT7OIoR0mvdaZH",
+     "widthPx": 4080,
+     "heightPx": 3072
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIpni4MoYFKWl298yjXSDmEmrh7nXbcVX1KYzY4-V0s-ZpdVQT8wEZ5wpQGInrXI1H_eI6sajQXwcCirIx0nYke3bjpsCK-fhyl2VUooqmcpA7nRackN7kGiVFHLkEg-TmgY8OTWIbVNs2yhbVXg2Jnd-6gedVX4hzrZ-6VtRBPAPkSk-KaQzaX9llyUOFBI8n9uTkEk4hgiK__XgaDAZFUxRP_8a__NRFFoEu26gE0qXYdfG-FttWcSj9srMGncm6YXtE3X9jMVofV1XnEpIixnkHPAzwBs8RSe9EZCzGGPx832RMS4XfYczIZmHQd6qubtxr6WOgDGsC6esK5Mvat22NnhpZ9MfzLWoCo98wYuM8a7RTtsOdcT6j8GgwDMFmHKGDvRZ60GV2ZtQ7941n_SiWVgtvwqVbkztBB13uZbtg",
+     "widthPx": 4096,
+     "heightPx": 3072
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIoy_0u8HdSHm3MtQc9zC7wGPZXGq-acztjuSkwgdTH-y5I3zf6jlFLgjhBcioWXvdw8QP7iTtF0dh9TzlCh6Ckb28DfY7CQOwdrK3nuKGqkty3hwm-o5jl2gfO5Hz73QQlrN-2JZBs69NKRSIV1EDvwUbOKUfE1Er6C4IB_y7v9-8swFy_x8FnhyAwD2k1J7ub4gJlf1DC73PEnvdE6wqetqP4C0nyOQdFtT5POQfvYs1bKeuZZsD7lCyce7VhmVN9rEFn8ID55VRw_KnLOC4dBFXpkRfLy3Q395MKADfABD9YWuMuVndlUTGYdrgdfsuUhuNn-7TRSa3jHUm0fCzRJff5tNWjtLWJF783mZxbcVAWPhXhvjAXE8DHHBqbupQAZWHX9f2kZ7TcOq42TfQIDY2dO",
+     "widthPx": 3024,
+     "heightPx": 4032
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIpXATxfGWTqquNuoOGDxP6d2JxC5PsujJG_iSG6B-z6TQuQ5wqx11W180WtGhnteGwAZ8TvEFBlJ-lz5TuYKpkpn01ESsrA1X3ip8VUUZHFnbUGLiOcS5E5ya_PDlpLVMwExJzhwIqWl2LPxW02lFGNoMfm5t8-fhNkhLvY74QQsEP29XDySIPfXqIS-e5EyJUWpejz1hSD9zHpGGjnDcUUr3cq6_3cEiRFXFSYkrYWpTzm-Hgj_mKAM9OjN3zGEyvS7gbiF_HwtI2IzqaN3efMEh9pus34JZlF1hllk1N2aTk2Fr2LjhcwMF3o8fwS3P8EmHibRNTZSSZMo6ZT-7p4WcksznS-WDUY93vv5YCcfF-_GbCjXj9FLeNnG8SYnJzh6txS6TTf61B9B0aL6PnWJej5n0vrbjRm9UML1uksJQ",
+     "widthPx": 4096,
+     "heightPx": 3072
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIqydoklGt0LIyhSrZDROLQ-ghC0tGQ3ytJyifP7ditmo9WxWt41DfFsk3LCiNQkMtiSEBt6u1yg29kUy6rpx49jEbakQzXXkL0NKl2IFih8CMeCxxEsj_JlGi5YX2bXjBqbzDjbI4U5_mwcvitJ9fgy-LLfKASppnzdeOmTb9i5TvEJpsZN6ZfZ3sF6Agxt9_hQ1t7_4KK25FM-JEd3L6yCXP0I5BfmT1-bjsP8dMpsDW5qj-zo3qODw_4anWJh48-hIJpHHmBmDGz1U992weD48aX8bAc7DnC4uEVRZmgjcNUdiTssYg2wnDYqTjDonDDBVD3aTQ7mnfiPv1ItvbsmECzgnETIrqV8JIcDXLN8jYRq_tbzu7AHrZPNQ0ZZMie1k1y2ZQM-o0nzwXiTZWNTQuSnW84dPtvFKbHCstyxDg",
+     "widthPx": 4000,
+     "heightPx": 2252
+    },
+    {
+     "name": "places/ChIJQ10xXZsxbUYRfU9OX7DetVU/photos/Af18TIrZiTE-1mWbxYh1jaFvxx4HbSV-jn76iIitZXe_oE764cxsFQ47bbXLDh8XUxIlmlaMF6MvI04pvr8_gINxhQxBmTrUlM4FEju36Vb1EjG3YR-9JIXdZerYoGwbhBSN8HFTd0CLk_pM8fyr_aCnByrP7TdBAfv_YqMHoP55VAYHC5CuOtTAWUqrqLiUHxPe5lNwbjOXeRONGEGk0d9dNxH2TZbWTgsJsBsGKVKaEBGfG6aEitgr35D408wefobqNjIXByLU-ldR1hhq3xVkvUrSsWXqWoliOso6JkRBAxCakEHGb-XbrK_zBc9T4ep52c_KzERmNV5RhWlvK4PKoS0SXTuAlFpBNifgHZEHCErM6L_Ym4Ry0LluqhMwuv_j-W0_F_SLZ1e1o9GDcenZnnbXR1M",
+     "widthPx": 3072,
+     "heightPx": 4080
+    }
+   ]
+  }
+ ]
+}

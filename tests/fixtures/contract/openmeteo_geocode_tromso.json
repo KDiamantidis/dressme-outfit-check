@@ -1,0 +1,22 @@
+{
+ "results": [
+  {
+   "id": 3133895,
+   "name": "Tromsø",
+   "latitude": 69.6489,
+   "longitude": 18.95508,
+   "elevation": -9999.0,
+   "feature_code": "PPLA",
+   "country_code": "NO",
+   "admin1_id": 3133897,
+   "admin2_id": 6453316,
+   "timezone": "Europe/Oslo",
+   "population": 41915,
+   "country_id": 3144096,
+   "country": "Norway",
+   "admin1": "Troms",
+   "admin2": "Tromsø"
+  }
+ ],
+ "generationtime_ms": 0.16868114
+}

@@ -1,0 +1,150 @@
+{
+ "places": [
+  {
+   "id": "ChIJqWznDN84qBQR63yUn_CA0Lo",
+   "types": [
+    "night_club",
+    "live_music_venue",
+    "event_venue",
+    "point_of_interest",
+    "establishment"
+   ],
+   "formattedAddress": "26is Oktovriou 23, Thessaloniki 564 27, Greece",
+   "location": {
+    "latitude": 40.6422879,
+    "longitude": 22.9113486
+   },
+   "rating": 3.9,
+   "priceLevel": "PRICE_LEVEL_VERY_EXPENSIVE",
+   "displayName": {
+    "text": "VOG CLUB Thessaloniki",
+    "languageCode": "en"
+   },
+   "primaryType": "night_club",
+   "reviews": [
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/reviews/ChZDSUhNMG9nS0VJQ0FnSUNOM0llQVdREAE",
+     "relativePublishTimeDescription": "2 years ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 1] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 1] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2024-01-12T21:33:52.180264Z"
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/reviews/ChdDSUhNMG9nS0VJQ0FnSURQNGJIVTZ3RRAB",
+     "relativePublishTimeDescription": "2 years ago",
+     "rating": 3,
+     "text": {
+      "text": "[review 2] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 2] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2024-12-03T04:42:52.459100Z"
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/reviews/ChdDSUhNMG9nS0VJQ0FnSUN4enRmOWxRRRAB",
+     "relativePublishTimeDescription": "3 years ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 3] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 3] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2023-05-17T19:03:07.729637Z"
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/reviews/ChdDSUhNMG9nS0VJQ0FnSUMxdXY2dnpBRRAB",
+     "relativePublishTimeDescription": "2 years ago",
+     "rating": 3,
+     "text": {
+      "text": "[review 4] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 4] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2023-12-28T08:36:53.019050Z"
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/reviews/ChdDSUhNMG9nS0VJQ0FnSUMtbTlYc21RRRAB",
+     "relativePublishTimeDescription": "4 years ago",
+     "rating": 5,
+     "text": {
+      "text": "[review 5] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "originalText": {
+      "text": "[review 5] Nice place, smart casual crowd.",
+      "languageCode": "en"
+     },
+     "publishTime": "2022-11-14T10:03:12.779081Z"
+    }
+   ],
+   "photos": [
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIqXXvpeWI05lOzrqiPH8lbPSVeaq6ECpvV3l-mV-C02iVqjdQtBGzjt-s_6Dmc75ithUY8iUH8rZlAxaH5iwKPPIhCAVlMwe2edBUMJcV_8Aw6FdJdvPcYhmFE8kmne0M3vqbcOvNiVHYwc-v0NF7dAtk0FA3g2k6NcNNU4L2ETfthk_IjAqyA8uYmUB0EF13OywDZtSDHmJC15bMR0izqynKJS0jyUPV4IVGQDUgnRfGa5hLDvRbiYXq1BipqMMcFgHU5Jh9BISoFNPsU1_7cOXN3QdwP-bALXjnBTMnSm-uLA21s2G8qW5bWhb6EDTTERCdVZFJGOtjjgmcvy4gju0-Wr9PJYlXgcSJmhbtbQ_gSwaYVAHJTaZ-ty4DF-NqhwC81CfeXvP9MEFaMD9-blnGw",
+     "widthPx": 3024,
+     "heightPx": 4032
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIrTXi3E5KS820Z7JOmAdqaubsD_ENFA-9SAjSUo9Ae_fzNGkDzftDBWvr5HF2AuAejurcaDg2DwpenCkuixwVDVl903e0QYPKaciNGQgBpd7CZxoPh30C1m06Uylc1878_F7FWVKXbdaK4-xtwZrB1UosAYwHhNvYL5McHQEP8oQskX431cmlcJq0u7NnjJFNC02klVSm6fpTaR_cFiu0GURZvxG5LuaFtL667nSDSf524hTb6JiPe5XpeMIj9AmDXST_elJQ0DjiDSVraWSXQ842Li7AFO4aLRnrqiiQiiqyjMVj937yit5aBa8mAP3fe23-urhxd4Ey7ifPpB2Y8YsBrKoisO2fctCH9s55qh1uAkncRpujiIfqpxkvUGgIgOvUmGE36ThcvVf1yZsMwdx6s",
+     "widthPx": 4032,
+     "heightPx": 3024
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIpsx4m4zq6mdN67kgbrwR9xrvlWL3nzv598nLZp0sk2xGJaa6vCWnyL3Tm31YbYjac0-8yFLi5J1EyXyD-gXaQ5BRh1Gd7AfwtNCigjg_p3Cd9N0BZvk0BmTk5HD2NZ79qKmQ6i_F-Nn1kNT1vGFdAp_poJ2aJz6JLJGOFyCBPjNt9em0yIcpm2L41Cyf2gQIPEIL24EtsuVnJLICuAhHOX2_TOn-BWzXy-i70v_6CNsvERtPbtFuf3VYvsHU3lVdMcrxQ-9hZGfMrgh0ZXOolZhjF8GMqJ3Vibhts8seeuVofMqPZS-jzzB68VQAET7PZnhEbF9qOZhvQEsNHXkbEuQ97NzQCL0fc1TV7vR64MRmU2wThwkUmfBYcpyZK5m4OwLCI2HFfNjWbCE801Tpju9zhPs3U",
+     "widthPx": 3072,
+     "heightPx": 4080
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIrWKcbQI63z5lLmDUSWXzHdRNKTQKn-PmITFxsV7letzLzbWPLrtAdVMomFhSbl1GTlaEvsIRMgmLNiYghwHKU9dnojliQSrbhlOysnVKIqhPEMLTLbb_YY_C7wEi0WUhJlwWswJszNan3qMB_Rb6id_ewIIpqL39hD3_a3S2LR_KCYntrqLqbEIIm3eleFwkeK8K-h6ywjfMb7fzloKiaSOW1t-Z9dZFOJFH8tj0Sbb0ao28sEo6s4sSvSQxKDQN56au1oNm_wz4i1S1Q3TBfdnzTe8lf0LGasTptRUYglnqAPMe92kCv5bfKflAqzgFHTcjOB9yStEWFK858tY8aAw7fY0II3bHCJYolucUnbRur3rTdFOfUuJQJAacyjrMpXVdJ0Lpdc8KdM_Z8jR-aprnZL-lE",
+     "widthPx": 1000,
+     "heightPx": 667
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIp-Jf59d6HMvRia8AhRyokpNIorn4fffAq69qFjShjHIx6CfdxmmrRL84cmaKrX4VeC33RgvNsSJGX8I34hFzV2jIMzWsNiVYzzlnBOQJ33I8-l5gkpAm5Gw82CLvyeG4lzV8q-fQ9lSiUGjaRJ7gUVtLrvHCAKw13qzsvCVmDojsK9UBx3nDCAjVi2QjN3SUx8ckzRx4yMa8HtSlEdjn2jKkezqInMSdcZAGMT7XjKVAEGGdxslU0KVDVkIox3kcioia-6NE6SgUKQ6A1MOI1fT6nyOnEogtNerO8-8pVvbj_5nPYi6mRgChlrG3FNWAR53bWRMj7amYFFHT9AT-7Al0X-YPi65h0CprdHAG8-FF_7ea41RWc0AdNQlRKkWI4yYX1aC3NpBTUf6JnSJqZxrI8OrhSCJVfMDFwAEyZ93Q",
+     "widthPx": 3600,
+     "heightPx": 4800
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIoXN8-PoVjnbmWJ7U54bzqKpIrNieptUa7v1z6O37Bc2fcitfTirBBWAYyxBxPkHMOhw7QixPGijQn8CR9HgdgLEtkeLAd_6fwE6QaO5jvImZ8Q_Vrfl2kc_jxlzbJonUyDbYPrO-CTms4DODitlm-DlFx_ssrH5oyOrEc8_-smQlIQIApOwi4kQM6okhKqdExaXAV2iSI7KlvA3otp-8qOAN7_kee2potS7WzRBRKHvt3rFos1ffltySQmUay0lfNq5yr6GA1hJXwGtT4rZHaMhI_YGKne9uDHvhTQhYw4idXM7eQBcawjWxUbvcWINUFC1jEg1_p4DWsxMBR2g8NFxv9xZSDFn-wIcNbR4AiyEKDkGFJNmeCv8jIzOgJNg6n79o8C43Cu1Jq6zWPhILib_akfxzo",
+     "widthPx": 4160,
+     "heightPx": 3120
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIqyAVVneGVGHZkIDlnkh5eXP08vdbNKWc1i3YrZLMv66KQE2-BGhiJBr8_wtXvv9zEU1KijqOp5MvESisSRQ_rbqxq53EfW4TUgPVFTrwgeMucF8upeu6qHQ3kJOZZmU_CJIgxuO0ib50nnvDLJHfsxiC4Bdyv-VBoMn2IzcMoCfNFnJ3ErfeDpNv-6MoU6OgVKDqwku5oN8Kfc9fIDKGGuEnI4df3QHwHJtUwBBTb0121tpdJ8aekG1t1Jlz-EFYDb7uX3Sq18TGgXLrhyKXVlUGkHxTyE2pvsiIQ6nh9pE7uPDeevSUk0KPJOn4kAIXSGE5rTci1dslnO1yxx948tWi7CbKdC_PSBIiUPVfXX6Zd1iTKjglGamHDDYvDhEr1lOXI5KAiJ4uRKN3ug5xMG_dU2VNJiDKsfIIvT90IdwQ",
+     "widthPx": 3600,
+     "heightPx": 4800
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIrPjXq5CHhX_12gUNSOyJTCwxUZRkoB3ppsePs60EXe0Ez7y95PLGF7rHzq6cC7L0cpAd9xkZ0wgEZLr2tX5pvPDScxMnsW_bsQGRFVPpFdFs13INchY9BnaVGXWcXXKbmXXekhuLLbS4wXljBrPemjy731eQsFEzrTA-3I7SB4X68Ld9Nrzolg4chZL6NWOcgkbI1sssWXnrgfIBK098_Ua6sIElUCuXN5_cSpzRIX5kcQSf5SfDlD1fz0MKOkDR1E5XkR_cdoTPYuYXoaj2rakNdG4OLQRlTweX8a2Nqb9fpyJ2W9xGFp8Sz_-XGveyOepX0qP1ps77-GlU5V5mN-9aH_zfBkkMisEQMefsBh6rXQsorDUfRl6i7A39-tMtCg0WLnF8s6i2OT6jTYX0T3QQ",
+     "widthPx": 4032,
+     "heightPx": 3024
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIpZf0wgm77-wOu9PQZv06tZeS3UR3rdIv8y6e1kFg3w2iKlCRO5a2865KW46rZdZhBMB9ZESy9Q4odrIbuFHyj7bziv5bxCcXXHPx7T3l1XrRKwztAfXAjd83ve23nZGYum_I3CP8CneedeuIV_eOlNp_9258cPD5MNC46-p375o3IWZmzvqGLHpcBGZPRPab7ok2LZOLVTmdy84kEO-Tnuui3m8JIF_7S3azahdFK3gZLEeP3vkOukkWdcrUrOELgX5gvpO9_ndrZ9KNDjz1Pf-P6pyTTy3WXc2P1yc4zGcRI8hmaJX2fL_B-uPfLmV7FIJUo8fV8k6MxlkW3ft7vMW8B_ep2X-QpoTAPUcu-TSUCgWxB8-T9aXU38ndTLwuScWU71X5VtHEMlrKBm9kxNeDC9",
+     "widthPx": 4032,
+     "heightPx": 3024
+    },
+    {
+     "name": "places/ChIJqWznDN84qBQR63yUn_CA0Lo/photos/Af18TIr5D4gfmDIrTpwGuLYWt591H0elX1WxJ2iKIb1R8aY37ZugrOUHzoXOnAdZIXzSdUCXd6-wmEVqc9Yfl7OOIaoWaYngO7v2mApAesHP7J9tUVp67hHweefdzZC-7cTLf295xMhLl4nzmLoNhYJktQP_fvKSMqmO69hW9-9IDpr0qExsh4w7gAR81rouFSBktPJ9Yp3aGgk_X9qF8MXn0B_HQaDkivOGhHvp5cfYwRk_oFz7Gw7EexbSRUrGmHhlE9wnZTcovubeGRVWTAfylo7ZocRpMPDy2dLnB2WdSL-hzmPpjA9ROtJpyc0Oa5PdT-8ncwEdRpA7k0SbLEVXtmsCDxVIjMfTS-feJ8mb0mrfc8Agcsg-mTqaI6vVn7aIFQgmLQjVQI9_pYGkexTum18IXmOJcbNgHG6N2GfrMXbV",
+     "widthPx": 3600,
+     "heightPx": 4800
+    }
+   ]
+  }
+ ]
+}
