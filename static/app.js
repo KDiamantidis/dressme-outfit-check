@@ -972,15 +972,20 @@ function thumb(it) {
 // in look 1, and "Also works" with thumbnails there.
 function looksBlock(data, items) {
   const a = data.answer;
+  const keyOf = (p) => p.item_id || `keep:${p.name.toLowerCase()}`;
+  const inFirst = new Set((data.looks[0] ? data.looks[0].pieces : []).map(keyOf));
   const cards = data.looks.map((look, n) => {
-    const pieces = look.pieces.map((p) => {
+    const pieces = look.pieces.map((p0) => {
+      // Looks 2-3: a piece already in look 1 says so in three words instead of repeating its reasons.
+      const same = n > 0 && inFirst.has(keyOf(p0));
+      const p = same ? { ...p0, why: "Same as in look 1.", why_pick: "", also: [], also_works: [] } : p0;
       const known = p.item_id && items[p.item_id];
       const item = known ? { ...known, name: p.name } : { name: p.name, color: p.color };
       const tag = p.main ? "The one change" : p.keep ? "Keep" : "New";
       // "Also works": other pieces of the same type, each with its own fit % (older payloads: ids only).
       const also = (p.also.length ? p.also : (n === 0 ? p.also_works.map((id) => ({ id, score: null })) : []))
         .map((x) => ({ ...x, it: items[x.id] })).filter((x) => x.it);
-      return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}${item.image ? " has-photo" : ""}` },
+      return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}${same ? " is-same" : ""}${item.image ? " has-photo" : ""}` },
         piece(item),
         el("p", { class: "op-tag", text: tag }),
         p.why ? el("p", { class: "op-why", text: p.why }) : null,

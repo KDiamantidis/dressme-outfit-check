@@ -163,6 +163,13 @@ textarea { resize: vertical; min-height: 64px; }
 
 .submit-row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 36px; }
 .submit-row .hint { margin: 0; }
+/* Phones: the main button stays in reach while you fill the form (inside the form only). */
+@media (max-width: 640px) {
+  form#check-form > .submit-row { position: sticky; bottom: 0; z-index: 5; margin-left: -20px; margin-right: -20px;
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--ivory); border-top: 1px solid var(--line); gap: 12px; }
+  form#check-form > .submit-row .primary { width: 100%; min-height: 52px; }
+  form#check-form > .submit-row .hint { font-size: 13px; line-height: 1.35; }
+}
 .form-error { margin-top: 16px; color: var(--rust); font-size: 16px; font-weight: 500; }
 
 button {
@@ -253,6 +260,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .op-thumb { width: 48px; aspect-ratio: 4 / 5; background: var(--paper); display: grid; place-items: center; overflow: hidden; }
 .op-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .op-thumb .swatch { width: 60%; aspect-ratio: 1; border-radius: 50%; }
+.op.is-same .op-why { color: var(--muted); font-style: italic; }
 .op-pick { font-size: 14px; line-height: 1.4; color: var(--ink); padding-left: 10px; border-left: 2px solid var(--ink); }
 .op-alt { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
 .op-pct { font-size: 12px; font-weight: 500; font-variant-numeric: lining-nums tabular-nums; color: var(--ink-soft);
@@ -460,6 +468,8 @@ button:disabled { opacity: 0.55; cursor: progress; }
 /* ---------- wardrobe rail ---------- */
 .wardrobe { border-left: 1px solid var(--line); padding-left: 32px; }
 .wardrobe-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wardrobe-head .section-title { white-space: nowrap; }
+#wardrobe-count { white-space: nowrap; font-variant-numeric: lining-nums; }
 .switch { display: flex; margin: 16px 0 6px; padding: 0; border: 1px solid var(--ink); }
 .switch label { position: relative; flex: 1; margin: 0; cursor: pointer; display: flex; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }

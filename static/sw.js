@@ -1,6 +1,6 @@
 // dressme service worker: makes the page installable and opens the last copy when offline.
 // Network first, so a new version is always used when online. API calls are never cached.
-const CACHE = "dressme-shell-v8";
+const CACHE = "dressme-shell-v9";
 const SHELL = ["/", "/about", "/static/about.js", "/static/style.css", "/static/conflict.js", "/static/app.js", "/static/fonts/cormorant-garamond.woff2", "/static/fonts/cormorant-garamond-italic.woff2", "/static/fonts/jost.woff2"];
 
 self.addEventListener("install", (e) => {
