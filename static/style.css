@@ -327,6 +327,55 @@ button:disabled { opacity: 0.55; cursor: progress; }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: var(--muted); }
 .timing { font-variant-numeric: tabular-nums; }
 
+/* ---------- why this score: breakdown ---------- */
+.breakdown { margin: 0 0 24px; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.bd-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.bd-row dt { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; padding-top: 3px; }
+.bd-row.off dt { color: var(--rust); }
+.bd-row dd { margin: 0; }
+.bd-text { font-size: 16px; max-width: 40em; }
+.fscale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; max-width: 520px; }
+.fs-step { position: relative; height: 34px; border-top: 2px solid var(--line); padding-top: 8px; }
+.fs-label { font-size: 11px; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.fs-step.crowd { border-top-color: var(--muted); }
+.fs-step.crowd::before, .fs-step.you::after { content: ""; position: absolute; top: -7px; width: 12px; height: 12px; border-radius: 50%; }
+.fs-step.crowd::before { left: calc(50% - 14px); border: 2px solid var(--ink); background: var(--ivory); }
+.fs-step.you::after { left: calc(50% + 2px); background: var(--ink); }
+.fs-step.crowd.you::before { left: calc(50% - 14px); }
+.fs-step.you .fs-label, .fs-step.crowd .fs-label { color: var(--ink); }
+.key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; letter-spacing: 0.06em; }
+.key::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+.key.you::before { background: var(--ink); }
+.key.crowd::before { border: 2px solid var(--ink); width: 6px; height: 6px; }
+
+/* ---------- at the door ---------- */
+.door { margin-top: 36px; padding: 18px 22px; border: 1px solid var(--ink); border-left-width: 4px; max-width: 46em; }
+.door-kicker { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px; }
+.door ul { margin: 0; padding-left: 1.1em; font-family: var(--serif); font-size: 20px; line-height: 1.35; }
+.door-source { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+/* ---------- bring tonight ---------- */
+.bring-list { margin-top: 22px; }
+.bring-kicker { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 6px; }
+.bring-list ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.bring-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.bring-list input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
+.bring-list label { display: flex; flex-wrap: wrap; gap: 4px 14px; cursor: pointer; }
+.bring-what { font-size: 17px; }
+.bring-when { font-size: 14px; color: var(--muted); }
+.bring-list input:checked + label .bring-what { text-decoration: line-through; color: var(--muted); }
+
+/* ---------- under the hood ---------- */
+.hood-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 0;
+  border-top: 1px solid var(--line); }
+.hood-grid > div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column-reverse; gap: 4px; }
+.hood-grid dt { font-size: 13px; color: var(--muted); }
+.hood-grid dd { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- share ---------- */
+.share-row { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.share-status { font-size: 14px; color: var(--muted); }
+
 /* the verdict's one authored entrance: blocks rise in sequence */
 .verdict.reveal > * { animation: step-in 620ms var(--ease-out) both; }
 .verdict.reveal > *:nth-child(2) { animation-delay: 70ms; }
@@ -424,6 +473,8 @@ button:disabled { opacity: 0.55; cursor: progress; }
   .alts { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 }
 @media (max-width: 640px) {
+  .bd-row { grid-template-columns: 1fr; gap: 8px; }
+  .door ul { font-size: 18px; }
   body { font-size: 16px; }
   .topbar { padding-top: 16px; padding-bottom: 16px; }
   .wordmark { font-size: 24px; }

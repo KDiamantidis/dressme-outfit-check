@@ -17,6 +17,24 @@ Phase 3 real runs after 09:00).
 | 2.4 | README + deploy readiness | done | README: demo replay, evals, new env vars, credits, "All rights reserved". DEPLOY.md: open BoxLite questions at the top, local measurements (306 MB image, **5.5 s** cold start, 62 MB RAM). Start command no longer trusts faked proxy headers | BoxLite itself: your step |
 | 2.5 | Independent reviewer, round 2 | done | Fixed: replay stream is async (cannot block server threads) + max 30 demo streams; follow-up questions count against the daily caps (per IP and global); a check that fails on our side (Gemini/Google/network) is refunded; `TRUSTED_PROXY_HOPS` default 0 in code, 1 in the Docker image; page never goes blank on a partial answer; notice gets focus; demo replay shows the recorded date/venue. Optional Gemini call audit + hard budget (`GEMINI_CALL_LOG`, `GEMINI_CALL_BUDGET`) for Phase 3 | Main finding left: record Work-Work and VOG CLUB replays (Phase 3, needs Gemini) |
 | 2.6 | "Same outfit, two rooms" + cover | done | After two checks, the page shows both side by side (score, verdict, crowd formality, coldest hour, confidence, the one change with its photo). After a demo venue, a **Next: Same outfit at …** button runs the other one. No extra AI calls. Cover image `docs/submission/cover.png` (1600×900, from `cover.html`). Checked with Playwright on desktop and mobile | Slide 3 / video: use the comparison after the real runs |
+| 3.A | Verification (master prompt 2, part A) | in progress | Contract tests on recorded Places/Open-Meteo responses (5 of 10 Places calls), 20 parallel visitors, DST/UTC/midnight tests, claims audit by a fresh reviewer (fixed: summer photos now lower confidence, photo dropped even when a check fails, docs corrected). See `docs/VERIFICATION.md` | Browser E2E, Docker, security, accessibility |
+| 3.B | Market competition research | done | `docs/COMPETITION.md`: raters, occasion tools, wardrobe apps, try-on; reviews, gaps, ideas, weak spots | — |
+| 3.C | Features that can help us win | in progress | Ranking below. All front end only, from data a check already returns: **0 extra Gemini calls**, no backend change, so recorded replays show them too | Freeze 14:00 |
+
+## Feature ranking (3.C)
+
+Ranked by judge impact divided by (time + risk). Rule: no extra Gemini call, cached check stays under 15 s, optional.
+
+| # | Feature | Impact | Cost / risk | Decision |
+|---|---|---|---|---|
+| 1 | "Why this score" breakdown: formality scale (you vs crowd), style, weather readiness, from facts | High (honesty, explains the score) | Low / low | Build |
+| 2 | "At the door": dress-code / door-policy lines from reviews (already in the profile) | High (venue-specific, original) | Low / low (label "from reviews, check with the venue") | Build |
+| 3 | What-to-bring checklist from the hourly weather, with times | Medium-high | Low / low | Build |
+| 4 | Shareable result card (PNG, canvas, Download / Share) | High (video, slides, sharing story) | Medium / low | Build |
+| 5 | "Under the hood" stats for judges (steps, photos, reviews, Gemini calls, time, cache) | Medium (technology score) | Low / low | Build |
+| 6 | Install as an app (PWA: manifest, icons, network-first service worker) | Medium (mobile app story) | Low / low (network-first so no stale code) | Build |
+| 7 | Occasion presets (date, birthday, club night, after-work) | Medium | Medium: needs a prompt change and new recordings | Later |
+| 8 | Answer in the user's language | Medium | Medium: guardrails and evidence lines are English; risky before freeze | Later |
 
 ## Robustness (1.1)
 

@@ -343,6 +343,12 @@ def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/sw.js", include_in_schema=False)
+def service_worker() -> FileResponse:
+    """Served from the root so it may control the whole page (install as an app)."""
+    return FileResponse(STATIC_DIR / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 app.mount("/wardrobes/photos", StaticFiles(directory=DATA_DIR / "wardrobes" / "photos"), name="demo-wardrobe-photos")
 app.mount("/wardrobe-photos", StaticFiles(directory=WARDROBE_PHOTOS), name="wardrobe-photos")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

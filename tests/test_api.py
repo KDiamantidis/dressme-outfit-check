@@ -225,3 +225,25 @@ def test_proxy_hops_default_to_zero_so_a_faked_header_is_ignored(monkeypatch):
         assert client_ip(req) == "10.0.0.9"
     finally:
         config.get_settings.cache_clear()
+
+
+def test_installable_as_an_app():
+    page = client.get("/").text
+    assert 'rel="manifest"' in page and "apple-touch-icon" in page
+    m = client.get("/static/manifest.webmanifest")
+    assert m.status_code == 200
+    manifest = m.json()
+    assert manifest["display"] == "standalone" and manifest["start_url"] == "/"
+    for icon in manifest["icons"]:
+        r = client.get(icon["src"])
+        assert r.status_code == 200 and r.content[:8] == b"\x89PNG\r\n\x1a\n"
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and "javascript" in sw.headers["content-type"]
+    assert sw.headers["cache-control"] == "no-cache"
+    assert '"/api/"' in sw.text  # API calls are never cached
+
+
+def test_result_extras_are_in_the_page_script():
+    js = client.get("/static/app.js").text
+    for name in ("scoreBreakdown", "doorPolicy", "bringBlock", "underTheHood", "drawShareCard"):
+        assert f"function {name}(" in js

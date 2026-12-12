@@ -47,6 +47,10 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const str = (v) => (typeof v === "string" ? v.trim() : typeof v === "number" ? String(v) : "");
+const strs = (v) => (Array.isArray(v) ? v : typeof v === "string" ? [v] : []).map(str).filter(Boolean);
+
 function svg(markup) {
   const t = document.createElement("template");
   t.innerHTML = markup.trim(); // static markup only, never model text
@@ -435,22 +439,271 @@ function replayTag(data) {
   );
 }
 
+// ---------- extras built from facts the check already returned (no extra AI calls) ----------
+const hhmm = (t) => (t || "").slice(11, 16);
+
+function scoreBreakdown(data) {
+  const g = data.score_guide;
+  const o = data.outfit || {};
+  const crowd = isObj((data.profile || {}).crowd) ? data.profile.crowd : {};
+  const w = data.weather;
+  const rows = [];
+  if (g && g.outfit_formality && g.crowd_formality) {
+    const diff = g.outfit_formality - g.crowd_formality;
+    const word = diff === 0 ? "Same level as the crowd" : diff === 1 ? "One step dressier: fine"
+      : diff > 1 ? `${diff} steps dressier than the crowd` : diff === -1 ? "One step more casual than the crowd"
+      : `${-diff} steps more casual than the crowd`;
+    const scale = el("div", { class: "fscale", role: "img",
+      "aria-label": `Formality: your outfit ${g.outfit_formality} of 5, the crowd ${g.crowd_formality} of 5` },
+      [1, 2, 3, 4, 5].map((n) => el("span", { class: `fs-step${n === g.crowd_formality ? " crowd" : ""}${n === g.outfit_formality ? " you" : ""}` },
+        el("span", { class: "fs-label", text: FORMALITY[n] || "" }))));
+    rows.push(el("div", { class: `bd-row ${Math.abs(diff) <= 1 && diff >= 0 ? "ok" : Math.abs(diff) === 1 ? "mid" : "off"}` },
+      el("dt", { text: "Formality" }),
+      el("dd", {}, scale, el("p", { class: "bd-text" },
+        el("span", { class: "key you" }, "You"), " ", el("span", { class: "key crowd" }, "Crowd"), ` · ${word}`))));
+  }
+  if (str(o.vibe) && str(crowd.vibe)) {
+    rows.push(el("div", { class: "bd-row" }, el("dt", { text: "Style" }),
+      el("dd", {}, el("p", { class: "bd-text", text: `You: ${str(o.vibe)}. The crowd: ${str(crowd.vibe)}.` }))));
+  }
+  if (w && w.available && typeof w.min_feels_like_c === "number") {
+    const t = Math.round(w.min_feels_like_c);
+    const outer = (o.garments || []).filter((x) => x.type === "outerwear").map((x) => x.name);
+    const need = t < 12;
+    const text = !need ? `Feels like ${t}° at its coldest: no extra layer needed.`
+      : outer.length ? `Feels like ${t}° at ${hhmm(w.coldest_time)}. You have ${outer.join(", ")}: check it is warm enough.`
+      : `Feels like ${t}° at ${hhmm(w.coldest_time)}, and your outfit has no outer layer.`;
+    rows.push(el("div", { class: `bd-row ${!need || outer.length ? "ok" : "off"}` }, el("dt", { text: "Weather" }),
+      el("dd", {}, el("p", { class: "bd-text", text })))); 
+  }
+  return rows.length ? el("dl", { class: "breakdown" }, rows) : null;
+}
+
+function doorPolicy(data) {
+  const p = data.profile || {};
+  const notes = (p.dress_code_notes || []).filter((n) => typeof n === "string" && n.trim()).slice(0, 4);
+  if (!notes.length) return null;
+  return el("aside", { class: "door", "aria-label": "Door policy and dress code from reviews" },
+    el("p", { class: "door-kicker", text: "At the door" }),
+    el("ul", {}, notes.map((n) => el("li", { text: n }))),
+    el("p", { class: "door-source", text: `From ${p.reviews_mentioning_dress_code || notes.length} of ${p.reviews_checked || "the"} Google reviews we read. Rules change: check with the venue.` }),
+  );
+}
+
+function bringList(w) {
+  if (!w || !w.available || !(w.hours || []).length) return [];
+  const hours = w.hours;
+  const first = (test) => { const h = hours.find(test); return h ? hhmm(h.time) : ""; };
+  const items = [];
+  const m = w.min_feels_like_c;
+  if (typeof m === "number") {
+    if (m < -5) {
+      items.push({ what: "A warm winter coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
+      items.push({ what: "Hat and gloves", when: `from ${first((h) => h.feels_like_c < -5)}` });
+    } else if (m < 5) items.push({ what: "A warm coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
+    else if (m < 12) items.push({ what: "A jacket or warm layer", when: `from ${first((h) => h.feels_like_c < 12)}` });
+  }
+  const rainy = (w.max_rain_probability || 0) >= 50 || (w.total_precipitation_mm || 0) >= 1;
+  if (rainy) items.push({ what: "An umbrella or a water-resistant jacket", when: w.wettest_time ? `rain most likely at ${hhmm(w.wettest_time)} (${w.max_rain_probability}%)` : `${w.total_precipitation_mm} mm expected` });
+  if (rainy && typeof m === "number" && m < 3) items.push({ what: "Shoes with grip", when: "wet and near freezing" });
+  if ((w.max_wind_kmh || 0) >= 30) items.push({ what: "A windproof outer layer", when: `wind up to ${Math.round(w.max_wind_kmh)} km/h` });
+  return items;
+}
+
+function bringBlock(w, fallback) {
+  const items = bringList(w);
+  if (!items.length) return fallback ? el("p", { class: "bring" }, el("strong", { text: "Bring: " }), fallback) : null;
+  return el("div", { class: "bring-list" },
+    el("p", { class: "bring-kicker", text: "Bring tonight" }),
+    el("ul", {}, items.map((it, i) => el("li", {},
+      el("input", { type: "checkbox", id: `bring-${i}` }),
+      el("label", { for: `bring-${i}` }, el("span", { class: "bring-what", text: it.what }), el("span", { class: "bring-when", text: it.when }))))),
+  );
+}
+
+function underTheHood(data) {
+  const p = data.profile || {};
+  const c = data.llm_calls || {};
+  const t = data.timing || {};
+  const cells = [];
+  if (typeof t.total_ms === "number") cells.push([secs(t.total_ms), data.replay ? "recorded run time" : "total time"]);
+  if (typeof data.tool_calls === "number") cells.push([String(data.tool_calls), "research steps"]);
+  if (p.photos_used) cells.push([String(p.photos_used), "venue photos looked at"]);
+  if (p.reviews_checked) cells.push([String(p.reviews_checked), "reviews read"]);
+  if (c.main !== undefined) cells.push([`${(c.fast || 0) + (c.main || 0)}`, `Gemini calls (${c.fast || 0} vision, ${c.main || 0} reasoning)`]);
+  if (p.place_id) cells.push([p.from_cache ? "Cached" : "Fresh", p.from_cache ? "crowd profile (kept 7 days)" : "crowd profile, researched now"]);
+  if (!cells.length) return null;
+  return el("section", { class: "block hood" },
+    el("h3", { class: "block-title", text: "Under the hood" }),
+    el("dl", { class: "hood-grid" }, cells.map(([v, k]) => el("div", {}, el("dt", { text: k }), el("dd", { text: v })))),
+  );
+}
+
+// ---------- share card (drawn in the browser, nothing uploaded) ----------
+function loadImg(src) {
+  return new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function wrapText(ctx, text, x, y, maxW, lineH, maxLines) {
+  const words = String(text || "").split(/\s+/);
+  let line = "";
+  let lines = 0;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      if (lines === maxLines - 1) { ctx.fillText(`${line}…`, x, y); return y + lineH; }
+      ctx.fillText(line, x, y); y += lineH; lines++; line = words[i];
+    } else line = test;
+  }
+  if (line) { ctx.fillText(line, x, y); y += lineH; }
+  return y;
+}
+
+async function drawShareCard(data, items) {
+  const a = data.answer;
+  const req = lastRequest || {};
+  const W = 1080, H = 1350, M = 84;
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  try { await document.fonts.ready; } catch { /* system fonts are fine */ }
+  const serif = '"Bodoni Moda", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
+  ctx.fillStyle = "#F3EEE6"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#141210";
+  ctx.font = `italic 40px ${serif}`; ctx.fillText("dressme", M, M + 26);
+  ctx.font = `500 20px ${sans}`; ctx.textAlign = "right";
+  ctx.fillText("OUTFIT CHECK", W - M, M + 22); ctx.textAlign = "left";
+  ctx.fillRect(M, M + 56, W - 2 * M, 2);
+
+  const venue = data.venue ? data.venue.name : req.venue || "";
+  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#625c53";
+  ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
+  ctx.fillStyle = "#141210"; ctx.font = `64px ${serif}`;
+  let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 74, 2);
+
+  ctx.font = `180px ${serif}`; ctx.fillText(String(a.fit_score), M - 6, y + 165);
+  const sw = ctx.measureText(String(a.fit_score)).width;
+  ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#625c53";
+  ctx.fillText("/ 100  VENUE FIT", M + sw + 18, y + 165);
+  ctx.fillStyle = "#d3cabc"; ctx.fillRect(M, y + 194, W - 2 * M, 4);
+  ctx.fillStyle = "#141210"; ctx.fillRect(M, y + 194, (W - 2 * M) * Math.max(0, Math.min(100, a.fit_score)) / 100, 4);
+  ctx.font = `italic 46px ${serif}`;
+  y = wrapText(ctx, a.verdict, M, y + 266, W - 2 * M, 56, 2);
+
+  const item = items[a.main_change.wardrobe_item_id];
+  const img = await loadImg(item && item.image);
+  const top = y + 50;
+  ctx.fillStyle = "#141210"; ctx.fillRect(M, top - 24, W - 2 * M, 1);
+  ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#625c53"; ctx.fillText("THE ONE CHANGE", M, top + 14);
+  let textX = M;
+  const bw = 224, bh = 280;
+  if (item) {
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(M, top + 40, bw, bh);
+    if (img) {
+      const s = Math.min(bw / img.width, bh / img.height);
+      ctx.drawImage(img, M + (bw - img.width * s) / 2, top + 40 + (bh - img.height * s) / 2, img.width * s, img.height * s);
+    } else {
+      ctx.fillStyle = swatch(item.color);
+      ctx.beginPath(); ctx.arc(M + bw / 2, top + 40 + bh / 2, bw * 0.29, 0, Math.PI * 2); ctx.fill();
+    }
+    textX = M + bw + 40;
+  }
+  ctx.fillStyle = "#141210"; ctx.font = `38px ${serif}`;
+  let ty = wrapText(ctx, a.main_change.change, textX, top + 86, W - M - textX, 48, 4);
+  if (item && str(item.name)) { ctx.font = `20px ${sans}`; ctx.fillStyle = "#625c53"; ty = wrapText(ctx, item.name, textX, ty + 10, W - M - textX, 28, 2); }
+  const wx = data.weather;
+  if (wx && wx.available && typeof wx.min_feels_like_c === "number") {
+    const wy = Math.max(top + 40 + (item ? bh : 0), ty) + 64;
+    if (wy + 40 <= H - M - 70) {
+    ctx.fillStyle = "#141210"; ctx.fillRect(M, wy - 44, W - 2 * M, 1);
+    ctx.font = `500 20px ${sans}`; ctx.fillStyle = "#625c53"; ctx.fillText("TONIGHT", M, wy - 6);
+    ctx.font = `italic 34px ${serif}`; ctx.fillStyle = "#141210";
+    const bring = bringList(wx).map((b) => b.what.replace(/^An? /, "").toLowerCase()).slice(0, 2).join(", ");
+    ctx.font = `italic 30px ${serif}`;
+    wrapText(ctx, `Feels like ${Math.round(wx.min_feels_like_c)}° at ${hhmm(wx.coldest_time)}${bring ? ` · bring ${bring}` : ""}`, M, wy + 38, W - 2 * M, 40, 1);
+    }
+  }
+
+  ctx.fillStyle = "#141210"; ctx.fillRect(M, H - M - 40, W - 2 * M, 1);
+  ctx.font = `20px ${sans}`; ctx.fillStyle = "#625c53";
+  const conf = CONF_TEXT[a.confidence] || "";
+  ctx.fillText([conf, data.replay ? "Demo replay" : ""].filter(Boolean).join("  ·  "), M, H - M);
+  ctx.textAlign = "right"; ctx.fillText("Venue data: Google Maps · Weather: Open-Meteo", W - M, H - M); ctx.textAlign = "left";
+  return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+}
+
+function shareRow(data, items) {
+  const fileName = () => `dressme-${(data.venue ? data.venue.name : "check").toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "")}.png`;
+  const status = el("span", { class: "share-status", role: "status" });
+  const save = el("button", { type: "button", class: "ghost" }, "Save as image");
+  save.addEventListener("click", async () => {
+    status.textContent = "Drawing the card…";
+    const blob = await drawShareCard(data, items);
+    if (!blob) { status.textContent = "Could not draw the image in this browser."; return; }
+    const url = URL.createObjectURL(blob);
+    const link = el("a", { href: url, download: fileName() });
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    status.textContent = "Saved. The card has no photo of you.";
+  });
+  const buttons = [save];
+  if (navigator.canShare && navigator.share) {
+    const share = el("button", { type: "button", class: "ghost" }, "Share");
+    share.addEventListener("click", async () => {
+      const blob = await drawShareCard(data, items);
+      const file = blob && new File([blob], fileName(), { type: "image/png" });
+      try {
+        if (file && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "dressme Outfit Check" });
+        else status.textContent = "Sharing images is not supported here; use Save as image.";
+      } catch { /* the user closed the share sheet */ }
+    });
+    buttons.push(share);
+  }
+  return el("div", { class: "share-row" }, buttons, status);
+}
+
 function renderResult(data) {
-  const raw = data.answer || {};
+  // The answer comes from a model: keep only well-formed parts, never show raw values.
+  const raw = isObj(data.answer) ? data.answer : {};
+  const mc = isObj(raw.main_change) ? raw.main_change : {};
+  const wb = isObj(raw.weather) ? raw.weather : {};
   const a = {
-    ...raw,
-    fit_score: Number.isFinite(raw.fit_score) ? raw.fit_score : 0,
-    main_change: raw.main_change || { change: "", why: "" },
-    alternatives: (raw.alternatives || []).map((x) => ({ ...x, wardrobe_item_ids: x.wardrobe_item_ids || [] })),
-    weather: raw.weather || { summary: "", bring: "" },
-    reasons: raw.reasons || [],
-    evidence: raw.evidence || [],
+    verdict: str(raw.verdict) || "Here is what we found",
+    fit_score: Number.isFinite(raw.fit_score) ? Math.max(0, Math.min(100, Math.round(raw.fit_score))) : 0,
+    confidence: ["high", "medium", "low"].includes(raw.confidence) ? raw.confidence : "low",
+    main_change: { change: str(mc.change), why: str(mc.why), wardrobe_item_id: str(mc.wardrobe_item_id) },
+    alternatives: (Array.isArray(raw.alternatives) ? raw.alternatives : []).filter(isObj)
+      .map((x) => ({ title: str(x.title), why: str(x.why), wardrobe_item_ids: strs(x.wardrobe_item_ids) }))
+      .filter((x) => x.title || x.wardrobe_item_ids.length),
+    weather: { summary: str(wb.summary), bring: str(wb.bring) },
+    reasons: strs(raw.reasons),
+    evidence: strs(raw.evidence),
+    fit_notes: str(raw.fit_notes),
   };
-  data = { ...data, answer: a };
+  const wIn = isObj(data.weather) ? data.weather : null;
+  data = {
+    ...data, answer: a,
+    items: isObj(data.items) ? data.items : {},
+    venue: isObj(data.venue) && str(data.venue.name) ? data.venue : null,
+    venue_mismatch: isObj(data.venue_mismatch) && Number.isFinite(data.venue_mismatch.km) ? data.venue_mismatch : null,
+    notes: strs(data.notes),
+    profile: isObj(data.profile) ? { ...data.profile, dress_code_notes: strs(data.profile.dress_code_notes) } : {},
+    outfit: isObj(data.outfit) ? data.outfit : {},
+    weather: wIn ? { ...wIn, hours: (Array.isArray(wIn.hours) ? wIn.hours : []).filter((h) => isObj(h) && str(h.time)) } : null,
+    score_guide: isObj(data.score_guide) && [data.score_guide.outfit_formality, data.score_guide.crowd_formality]
+      .every((n) => Number.isInteger(n) && n >= 1 && n <= 5) ? data.score_guide : null,
+  };
   const items = { ...wardrobe, ...(data.items || {}) };
   const req = lastRequest || {};
   const venue = data.venue;
   const profile = data.profile || {};
+  if (!isObj(profile.crowd) || !str(profile.crowd.summary)) profile.crowd = null;
 
   const scoreNum = el("span", { class: "score-num", text: "0" });
   const gaugeFill = el("span");
@@ -520,7 +773,7 @@ function renderResult(data) {
       return el("li", { class: coldest ? "coldest" : "" },
         el("span", { class: "h-time", text: (h.time || "").slice(11, 16) }),
         el("span", { class: "h-temp", text: temp }),
-        el("span", { class: "h-rain", text: h.rain_probability ? `${Math.round(h.rain_probability)}% rain` : "dry" }),
+        el("span", { class: "h-rain", text: Number.isFinite(h.rain_probability) && h.rain_probability > 0 ? `${Math.round(h.rain_probability)}% rain` : "dry" }),
         el("span", { class: "h-note", text: coldest ? "coldest" : "" }),
       );
     }));
@@ -530,11 +783,12 @@ function renderResult(data) {
     el("p", { class: "weather-summary", text: a.weather.summary }),
     hours,
     hours ? el("p", { class: "hours-legend", text: "Feels-like temperature for each hour you are out; the darkest one is the coldest." }) : null,
-    a.weather.bring ? el("p", { class: "bring" }, el("strong", { text: "Bring: " }), a.weather.bring) : null,
+    bringBlock(w, a.weather.bring),
   );
 
   const reasons = el("section", { class: "block" },
     el("h3", { class: "block-title", text: "Why this score" }),
+    scoreBreakdown(data),
     el("ul", { class: "reasons" }, a.reasons.map((r) => el("li", { text: r }))),
   );
 
@@ -552,7 +806,8 @@ function renderResult(data) {
   const colophon = el("footer", { class: "colophon" },
     el("span", { text: credits }), el("span", { class: "timing", text: timingLine(data) }));
 
-  resultEl.replaceChildren(...[replayTag(data), head, crowd, main, alts, weather, reasons, fit, evidence, colophon].filter(Boolean));
+  resultEl.replaceChildren(...[replayTag(data), head, doorPolicy(data), crowd, main, alts, weather, reasons, fit, evidence,
+    underTheHood(data), shareRow(data, items), colophon].filter(Boolean));
   resultEl.hidden = false;
   void resultEl.offsetWidth; // restart the entrance
   resultEl.classList.add("reveal");
@@ -647,9 +902,10 @@ async function setupChat(data) {
     questions = r ? r.questions : [];
   } else {
     const items = { ...wardrobe, ...(data.items || {}) };
-    const alt = ((data.answer || {}).alternatives || []).find((x) => (x.wardrobe_item_ids || []).length);
+    const alts = isObj(data.answer) && Array.isArray(data.answer.alternatives) ? data.answer.alternatives : [];
+    const alt = alts.find((x) => isObj(x) && Array.isArray(x.wardrobe_item_ids) && x.wardrobe_item_ids.length);
     const altItem = alt && items[alt.wardrobe_item_ids[0]];
-    if (altItem) questions.push(`What if I wear the ${altItem.name.toLowerCase()} instead?`);
+    if (altItem && str(altItem.name)) questions.push(`What if I wear the ${altItem.name.toLowerCase()} instead?`);
     questions.push("Is it OK if I skip the change?");
   }
   box.replaceChildren(...questions.slice(0, 3).map((q) => {
@@ -812,3 +1068,8 @@ setDemoMode(demoMode);
 loadWardrobe();
 loadReplays();
 checkHealth();
+
+// Install as an app (PWA). Network first, so it never serves an old version when online.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
