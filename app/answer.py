@@ -45,6 +45,14 @@ class Alternative(BaseModel):
     why: str
 
 
+class OutfitPiece(BaseModel):
+    slot: Literal["top", "bottom", "dress", "shoes", "outerwear", "accessory"]
+    keep: bool = Field(description="true = a piece the user already wears stays; false = a wardrobe piece")
+    wardrobe_item_id: str = Field(description="For keep=false: the id from wardrobe_options; for keep=true: empty")
+    why_this_one: str = Field(description="For keep=false: ONE short line on why this piece and not the other "
+                              "options of its type; for keep=true: empty")
+
+
 class WeatherBlock(BaseModel):
     summary: str = Field(description="e.g. '-6°C, feels like -11°C at 03:00, dry'")
     bring: str = Field(description="What to bring for the weather; if travel is given, for the minutes outside")
@@ -56,6 +64,11 @@ class FinalAnswer(BaseModel):
                            "score_guide.expected_score_range; below it only for a clear non-formality reason")
     reasons: list[str] = Field(description="2-4 short reasons for the score")
     main_change: MainChange
+    suggested_outfit: list[OutfitPiece] = Field(
+        default_factory=list, description="The full outfit you suggest, one entry per slot: top and bottom (or a dress), shoes, "
+        "outerwear only if travel or the weather needs it, at most one accessory. Includes the main change")
+    suggested_score: int = Field(default=-1, description="Your estimate (0-100) of the fit score with the suggested outfit. "
+                                 "Never below fit_score")
     alternatives: list[Alternative] = Field(description="2-3 options using the user's wardrobe")
     weather: WeatherBlock
     fit_notes: str = Field(description="Fit/proportion notes if the photo shows the outfit worn; else empty")

@@ -105,14 +105,14 @@ td.them { color: var(--muted); }
     <div class="pair">
       <div>
         <p class="venue">Work-Work</p><p class="city">Trondheim · casual crowd</p>
-        <p class="score">{{ww.score}}<small>/ 100 venue fit</small></p>
+        <p class="score">{{ww.score}}<small>/ 100 your outfit</small></p>
         <p class="line"><i>{{ww.verdict}}</i></p>
         <p class="line">One change: {{ww.change}}</p>
         <p class="line" style="color:var(--muted)">{{ww.trip}}</p>
       </div>
       <div>
         <p class="venue">VOG CLUB</p><p class="city">Thessaloniki · dressier crowd</p>
-        <p class="score">{{vog.score}}<small>/ 100 venue fit</small></p>
+        <p class="score">{{vog.score}}<small>/ 100 your outfit</small></p>
         <p class="line"><i>{{vog.verdict}}</i></p>
         <p class="line">One change: {{vog.change}}</p>
         <p class="line" style="color:var(--muted)">{{vog.evidence}}</p>
@@ -132,7 +132,7 @@ td.them { color: var(--muted); }
         <li><b>1</b>Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)</li>
         <li><b>2</b>Weather for every hour you are out, and your minutes outside on the way there and home → the coat, or no coat</li>
         <li><b>3</b>Your outfit (photo or words) → the formality gap</li>
-        <li><b>4</b>Your wardrobe (your own photos, or a sample) → the one change, plus alternatives</li>
+        <li><b>4</b>Your wardrobe (your own photos, or a sample) → similar pieces ranked in code, top 3 per type → the full outfit, the one change highlighted</li>
       </ul>
     </div>
     <div class="shot fit" style="width:720px;justify-self:end">{{shot:docs/screenshots/03-live-steps.png}}</div>
@@ -148,13 +148,13 @@ td.them { color: var(--muted); }
     <div class="arch">
       <div><b>Research · in code</b><p>Places search, venue photos → vision, hourly forecast, outfit, minutes outside on the trip, wardrobe search. Run in parallel.</p></div>
       <div><b>Reason · Gemini</b><p>One call with a strict answer schema. It may call tools for extra searches.</p></div>
-      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, ids from this check's wardrobe only.</p></div>
-      <div><b>Show</b><p>Score, verdict, one change, the weather for your hours, one line on what it is based on.</p></div>
+      <div><b>Guardrails · in code</b><p>Score band from the formality gap, confidence capped by evidence, exactly one change, the suggested score never below yours, ids from this check's wardrobe only.</p></div>
+      <div><b>Show</b><p>Your score and the suggested outfit’s (estimated), the full outfit with the one change, the weather for your hours, one “Based on” line.</p></div>
     </div>
     <div class="facts">
       <div><strong>{{tests}}</strong><span>automated tests</span></div>
       <div><strong>8</strong><span>evaluation scenarios</span></div>
-      <div><strong>{{seconds}}</strong><span>per check, depending on how busy the AI is</span></div>
+      <div><strong>{{seconds}}</strong><span>usually, per check; up to about a minute when the AI is busy</span></div>
       <div><strong>10</strong><span>own pieces a day per visitor, one fast AI call each</span></div>
     </div>
     <p class="lede" style="margin-top:64px;font-size:27px;max-width:none">Also checked: our parsers on recorded real Google Places and Open-Meteo responses, 20 visitors at once, nights that cross midnight and clock changes, 300 broken model answers, and the Docker image run as in production.</p>

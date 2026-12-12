@@ -22,8 +22,8 @@ You give:
 
 The agent researches live on the page and answers with one short result card, only what helps you decide:
 
-1. **Venue fit:** a score from 0 to 100 and a one-line verdict. The score measures how well your outfit matches what people actually wear at *this* venue.
-2. **The one change,** with the photo of the piece from your wardrobe, plus up to 3 alternatives.
+1. **Two scores and a verdict:** *Your outfit: 40/100* (how well what you wear matches what people actually wear at *this* venue) and *Suggested outfit: ~65/100 (estimated)*, the agent's estimate for the outfit it suggests. Code checks it: never below your score, never above the band the new outfit's formality allows, and the same as your score when the only change is for the cold (a coat does not change the fit).
+2. **Your suggested outfit, piece by piece,** with photos: what you keep and what changes from the wardrobe (top and bottom or a dress, shoes, outerwear only when the trip or the weather needs it, at most one accessory). **The one change** stays highlighted with its reason. Each changed piece says in one short line why that one, and shows **Also works: N more** with thumbnails (the other top-ranked pieces of that type).
 3. **Tonight's weather:** feels-like temperature for every hour you are out (the coldest hour is marked, rain chance per hour) and a **Bring tonight** checklist ("A warm winter coat — feels like −12° at 03:00"). With a trip, one line for the time outside: *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A taxi door to door, or a venue round the corner, needs no coat, even on a cold night.
 4. **What it is based on,** in one line: *"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast."* A **Why?** toggle opens at most 3 plain reasons (a door note from the reviews first, if there is one).
 
@@ -72,6 +72,7 @@ place** → Thessaloniki → VOG CLUB plays the second recording side by side. I
 from the recordings, so nothing calls Google.
 It plays back **recorded real runs** (`data/replays/*.json`; the Work-Work one walks from Bakklandet, 0.7 km away) with their recorded step timing (long model waits are shortened to a few seconds), and makes
 **no** Gemini or Google calls. A small **Demo** badge next to the score says so.
+The recordings were made before the full suggested outfit existed, so for them the outfit is built in code (`app/replays.py` → `app/outfit_plan.py`) from the recorded answer and the sample wardrobe, and the suggested score is the code's estimate (the payload says `"suggested_by": "code"`): the outfit's place in its formality band moved to the band of the new outfit. A live check uses the agent's estimate.
 Record a new one with a real key: `python scripts/record_replay.py "Work-Work" Trondheim --id work-work-walk --title "Work-Work, Trondheim" --text "black jeans, white sneakers, grey hoodie" --travel walk --from Bakklandet --ask "What if I wear the boots?"` (`--from` takes an area name, never a home address).
 
 ## Where: city first, then the venue
@@ -124,6 +125,7 @@ Above the wardrobe you choose **My wardrobe** or **Sample wardrobe** (Men / Wome
   (`app/tools/garment.py`: name, type, colour, style, formality 1–5, warmth 1–5) and sends back the piece with a 320 px thumbnail.
 - Each piece shows as a card: change its name or type, or remove it.
 - **10 pieces per visitor per day** (the same rate limiter as the checks), plus a global daily cap. Files that are not images do not count; a failed AI call is given back.
+- **Name vs photo:** if you rename or retype a piece so it clearly disagrees with what the photo analysis saw (another kind of garment, or another main colour: a black hoodie called "White t-shirt"), the card says *"The photo looks like a black cotton hoodie. Keep your name?"* with **Keep** / **Undo**. Close ones never warn (top ↔ outerwear, navy ↔ blue, black ↔ charcoal). The rule is in `static/conflict.js`; what the photo showed is kept with the piece in your browser.
 - **Privacy:** your pieces and their photos are kept **only in your browser** (localStorage). A check sends the pieces *without* photos; they live in that check's in-memory session (1 hour). The server never writes the upload to disk: it is read in memory and dropped after the call.
 - If My wardrobe is empty, the check uses the sample wardrobe you picked and says so in one line.
 - The guardrails accept only ids from the wardrobe of that check, so the one change is always a piece you added.
@@ -211,9 +213,10 @@ How one check works:
 2. **Research, in parallel, in code** (asyncio). `find_venue` and `analyze_outfit` start together. As soon as the venue is known, `build_venue_style_profile` and `get_weather_window` run together. `baseline_style` runs only when the venue photos show fewer than 3 guests (or the venue is not found; then the weather uses the city's coordinates). Perception uses the **fast model** (`GEMINI_MODEL_FAST`).
 3. Every step is shown on the page as it happens, with its time (Server-Sent Events).
    If a trip was given, the **minutes outside** on the way there and home are worked out in code, with the feels-like temperature at those times (see *Getting there*).
-   When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, or, with a trip, if the time outside needs one; shoes and the top or bottom at the crowd's formality).
+   When those are done, the **wardrobe is searched in code** for the usual gaps (outer layer if the coldest hour is cold, or, with a trip, if the time outside needs one; shoes, the top or bottom at the crowd's formality, and accessories). Similar pieces are **ranked in code** (`app/outfit_plan.py`), in this order of weight: (a) formality closest to the crowd, (b) warmth against the night (trip minutes and coldest hour), (c) colour and style with the pieces you keep (neutrals go with anything, two strong colours clash, the crowd's colours count), (d) details (wool or long sleeves on a cold night, never shorts or sandals). Only the **top 3 per type** go to the model, each with its reason.
+   **Photo and words:** with both a photo and a description, the same fast-model call lists the garments as the photo shows them and compares them with the words. On a clear mismatch (checked again in code) the result says one line: *"Your photo looks like a black hoodie, not a white t-shirt. I used the photo."*
 4. **The agent** (`GEMINI_MODEL`) gets all findings in **one** message, plus the system prompt (`style_guide.md` included). Each request carries both the tools it may still use (`search_wardrobe`, `baseline_style`) **and** the final-answer JSON schema, so the model decides: answer now, or search for something else first. Normal case: **1 call**. Hard cap: 3 calls; the last one must answer.
-5. **Guardrails in code** (`app/answer.py`) check the answer against the facts: exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the one change's photo must be the piece its text names (else no photo), wardrobe ids never appear in the text, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows one "Based on …" line built from the same facts; `/about` shows the total time and how many Gemini calls were used.
+5. **Guardrails in code** (`app/answer.py`, `app/outfit_plan.py`) check the answer against the facts: the full outfit uses real ids of the right type, includes the one change, has outerwear only when needed, at most one accessory, a dress instead of top and bottom, and fills any slot the model left out with what you wear; the suggested score is never below your score; exactly one main change (a second one becomes an alternative), alternatives never repeat it, unknown wardrobe ids are removed, the one change's photo must be the piece its text names (else no photo), wardrobe ids never appear in the text, the score must sit in the band set by the formality gap (outfit vs crowd), confidence is capped by the real evidence, and the evidence list starts with lines built from the facts ("7 of 10 venue photos show guests' clothing"). The page shows one "Based on …" line built from the same facts; `/about` shows the total time and how many Gemini calls were used.
 6. Follow-up questions go to `POST /api/chat` in the same session (1–2 main-model calls each).
 
 ### Gemini calls per check
@@ -361,6 +364,7 @@ app/
   main.py          FastAPI app: page, /about, /api/check, /api/chat (SSE), /api/suggest/city, /api/suggest/venue, /api/wardrobe, /api/wardrobe/item, /api/health
   agent.py         agent loop, tool declarations, follow-ups
   answer.py        answer schema + guardrails (one change, score band, confidence cap, evidence)
+  outfit_plan.py   ranks similar wardrobe pieces (top 3 per type) and checks the full suggested outfit and its score
   prompts.py       system prompt and nudges
   sessions.py      in-memory check sessions
   validation.py    form checks (dates, times, text limits)
@@ -370,7 +374,7 @@ app/
   http.py          httpx client: timeouts, retries
   db.py            SQLite: profile cache, rate limits, request log
   images.py        upload checks and resizing
-static/            index.html, about.html, style.css, app.js, about.js (no build step)
+static/            index.html, about.html, style.css, app.js, conflict.js, about.js (no build step)
 data/              wardrobes/ (men, women + CREDITS.md), replays/, demo_venues.json
 evals/             8 scenarios, stub answers, results
 docs/              PROGRESS, VERIFICATION (what we tested), COMPETITION (market research), submission/

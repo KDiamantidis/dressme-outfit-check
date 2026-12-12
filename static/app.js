@@ -381,7 +381,7 @@ async function runCheck(opts = {}) {
 
   fd.set("wardrobe", usingMine() ? "mine" : selectedWardrobe());
   fd.set("sample", selectedWardrobe());
-  if (usingMine()) fd.set("my_items", JSON.stringify(myItems.map(({ image, ...rest }) => rest))); // photos stay here
+  if (usingMine()) fd.set("my_items", JSON.stringify(myItems.map(({ image, seen, prev, ok, ...rest }) => rest))); // photos stay here
   let body = fd;
   let url = "/api/check";
   if (demoMode) {
@@ -729,9 +729,16 @@ function normalize(data) {
     evidence: strs(raw.evidence),
     fit_notes: str(raw.fit_notes),
   };
+  // Suggested score: only shown when it is a real number at or above the current score.
+  a.suggested_score = Number.isFinite(raw.suggested_score) && raw.suggested_score >= a.fit_score
+    ? Math.min(100, Math.round(raw.suggested_score)) : null;
+  const SLOTS = ["outerwear", "dress", "top", "bottom", "shoes", "accessory"];
+  const plan = (Array.isArray(data.outfit_plan) ? data.outfit_plan : []).filter((p) => isObj(p) && SLOTS.includes(p.slot) && str(p.name))
+    .map((p) => ({ slot: p.slot, keep: p.keep === true, main: p.main === true, name: str(p.name), item_id: str(p.item_id),
+      color: str(p.color), why: str(p.why), also_works: strs(p.also_works).slice(0, 2) }));
   const wIn = isObj(data.weather) ? data.weather : null;
   data = {
-    ...data, answer: a,
+    ...data, answer: a, outfit_plan: plan,
     items: isObj(data.items) ? data.items : {},
     venue: isObj(data.venue) && str(data.venue.name) ? data.venue : null,
     venue_mismatch: isObj(data.venue_mismatch) && Number.isFinite(data.venue_mismatch.km) ? data.venue_mismatch : null,
@@ -758,10 +765,17 @@ function renderResult(input) {
   const scoreNum = el("span", { class: "score-num", text: "0" });
   const gaugeFill = el("span");
   gaugeFill.style.setProperty("--fit", Math.max(0, Math.min(100, a.fit_score)) / 100);
+  const next = a.suggested_score !== null && data.outfit_plan.length
+    ? el("p", { class: "score-next", "aria-label": `Suggested outfit: about ${a.suggested_score} out of 100, estimated` },
+      el("span", { class: "score-next-label", text: "Suggested outfit" }),
+      el("span", { class: "score-next-num", text: `~${a.suggested_score}/100` }),
+      el("span", { class: "score-next-est", text: "estimated" }))
+    : null;
   const score = el("div", { class: "score" },
-    el("div", { role: "img", "aria-label": `Venue fit ${a.fit_score} out of 100` }, scoreNum,
-      el("span", { class: "score-of", text: "out of 100 · venue fit" })),
+    el("div", { role: "img", "aria-label": `Your outfit: ${a.fit_score} out of 100 for this venue` }, scoreNum,
+      el("span", { class: "score-of", text: "out of 100 · your outfit" })),
     el("div", { class: "gauge" }, gaugeFill),
+    next,
     data.replay ? el("span", { class: "badge demo", text: "Demo" }) : null);
 
   const warnings = [];
@@ -779,7 +793,7 @@ function renderResult(input) {
   );
 
   const mainItem = items[a.main_change.wardrobe_item_id];
-  const main = el("section", { class: "block" },
+  const main = data.outfit_plan.length ? outfitBlock(data, items) : el("section", { class: "block" },
     el("h3", { class: "block-title", text: "The one change" }),
     el("div", { class: "look" },
       mainItem ? piece(mainItem) : null,
@@ -789,9 +803,10 @@ function renderResult(input) {
       ),
     ),
   );
-  if (!mainItem) main.querySelector(".look").style.gridTemplateColumns = "1fr";
+  if (!mainItem && main.querySelector(".look")) main.querySelector(".look").style.gridTemplateColumns = "1fr";
 
-  const alts = a.alternatives.length ? el("section", { class: "block" },
+  // With the full outfit, "Also works" under each piece replaces the separate "Or try" list.
+  const alts = a.alternatives.length && !data.outfit_plan.length ? el("section", { class: "block" },
     el("h3", { class: "block-title", text: "Or try" }),
     el("ol", { class: "alts", tabindex: "0", "aria-label": "Other options from your wardrobe" }, a.alternatives.map((alt) => el("li", { class: "alt" },
       alt.wardrobe_item_ids.length ? el("div", { class: "alt-pieces" }, alt.wardrobe_item_ids.map((id) => piece(items[id]))) : null,
@@ -832,6 +847,34 @@ function renderResult(input) {
   resultEl.append(compareButton());
   resultEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   resultEl.focus({ preventScroll: true });
+}
+
+// The full suggested outfit, piece by piece: what you keep, what changes (the ONE main change marked),
+// why that piece and not the other close options, and "Also works" with their thumbnails.
+function outfitBlock(data, items) {
+  const a = data.answer;
+  const pieces = data.outfit_plan.map((p) => {
+    const item = p.keep ? { name: p.name, color: p.color } : (items[p.item_id] || { name: p.name, color: p.color });
+    const tag = p.main ? "The one change" : p.keep ? "Keep" : "Change";
+    const also = p.also_works.map((id) => items[id]).filter(Boolean);
+    return el("li", { class: `op${p.main ? " is-main" : ""}${p.keep ? " is-keep" : ""}` },
+      piece({ ...item, name: p.name }),
+      el("p", { class: "op-tag", text: tag }),
+      !p.main && !p.keep && p.why ? el("p", { class: "op-why", text: p.why }) : null,
+      also.length ? el("div", { class: "op-also" },
+        el("p", { class: "op-also-label", text: `Also works: ${also.length} more` }),
+        el("div", { class: "op-also-row" }, also.map((it) => el("span", { class: "op-thumb", title: it.name },
+          it.image ? el("img", { src: it.image, alt: it.name, loading: "lazy", width: "60", height: "75" })
+            : el("span", { class: "swatch", style: `background:${swatch(it.color)}`, role: "img", "aria-label": it.name }))))) : null,
+    );
+  });
+  return el("section", { class: "block outfit-block" },
+    el("h3", { class: "block-title", text: "Your suggested outfit" }),
+    el("div", { class: "look-text" },
+      el("p", { class: "change", text: a.main_change.change }),
+      a.main_change.why ? el("p", { class: "why", text: a.main_change.why }) : null),
+    el("ol", { class: "outfit-pieces", "aria-label": "The suggested outfit, piece by piece" }, pieces),
+  );
 }
 
 // ---------- compare with another place (opt-in: one more check) ----------
@@ -1081,17 +1124,53 @@ function setStatus(text) {
   s.hidden = !text;
 }
 
+const withArticle = (t) => (/^(a|an|the|some)\s/i.test(t) || /(jeans|trousers|shorts|pants|boots|shoes|sneakers|heels|trainers|loafers|sandals)$/i.test(t)
+  ? t : `${/^[aeiou]/i.test(t) ? "an" : "a"} ${t}`);
+
+// A rename or retype that clearly disagrees with the photo (another kind of garment, another colour):
+// a small warning on the card with Keep / Undo. "seen" is what the analysis saw when the piece was added.
+function conflictOf(item) {
+  if (!isObj(item.seen) || !window.dressmeConflict) return "";
+  if (isObj(item.ok) && item.ok.name === item.name && item.ok.type === item.type) return ""; // kept on purpose
+  return window.dressmeConflict.photoConflict(item.seen, item.name, item.type);
+}
+function conflictWarning(item) {
+  const kind = conflictOf(item);
+  if (!kind) return null;
+  const seenName = str(item.seen.name).toLowerCase() || `${str(item.seen.color)} ${item.seen.type}`.trim();
+  const keep = el("button", { type: "button", class: "link-button", text: "Keep" });
+  const undo = el("button", { type: "button", class: "link-button", text: "Undo" });
+  keep.addEventListener("click", () => { item.ok = { name: item.name, type: item.type }; saveMyItems(); loadWardrobe(); });
+  undo.addEventListener("click", () => {
+    const back = isObj(item.prev) ? item.prev : item.seen;
+    item.name = str(back.name) || item.name;
+    item.type = TYPES.some(([v]) => v === back.type) ? back.type : item.type;
+    delete item.prev;
+    saveMyItems();
+    loadWardrobe();
+  });
+  return el("p", { class: "my-warn", role: "status" },
+    `The photo looks like ${withArticle(seenName)}. ${kind === "type" ? "Keep this type?" : "Keep your name?"} `, keep, " ", undo);
+}
+
 function myCard(item) {
   const name = el("input", { class: "my-name", value: item.name, maxlength: "60", "aria-label": "Name" });
   name.addEventListener("change", () => {
     const v = name.value.trim().slice(0, 60);
     if (!v) { name.value = item.name; return; }
+    if (v !== item.name) item.prev = { name: item.name, type: item.type };
     item.name = v;
     saveMyItems();
+    loadWardrobe();
   });
   const type = el("select", { class: "my-type", "aria-label": `Type of ${item.name}` },
     TYPES.map(([v, label]) => el("option", { value: v, selected: v === item.type ? "" : null, text: label })));
-  type.addEventListener("change", () => { item.type = type.value; saveMyItems(); loadWardrobe(); });
+  type.addEventListener("change", () => {
+    item.prev = { name: item.name, type: item.type };
+    item.type = type.value;
+    saveMyItems();
+    loadWardrobe();
+  });
   const remove = el("button", { type: "button", class: "link-button my-remove", text: "Remove", "aria-label": `Remove ${item.name}` });
   remove.addEventListener("click", () => {
     myItems = myItems.filter((i) => i.id !== item.id);
@@ -1102,7 +1181,7 @@ function myCard(item) {
     el("figure", { class: "piece-photo" }, el("div", { class: "frame" },
       item.image ? el("img", { src: item.image, alt: item.name, width: "300", height: "375" })
         : el("span", { class: "swatch", style: `background:${swatch(item.color)}`, role: "img", "aria-label": item.name }))),
-    name, type, remove);
+    name, type, remove, conflictWarning(item));
 }
 
 // Shrink a phone photo before upload (faster on mobile data); the server shrinks it again anyway.
@@ -1146,6 +1225,7 @@ async function addPhotos(files) {
       }
       const { item } = await res.json();
       if (!isObj(item) || !/^my-[a-z0-9]{6,16}$/.test(item.id)) continue;
+      item.seen = { name: item.name, type: item.type, color: item.color }; // what the photo showed, for later edits
       myItems.push(item);
       if (!saveMyItems()) { myItems.pop(); return; }
       added++;

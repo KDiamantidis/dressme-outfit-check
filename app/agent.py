@@ -23,7 +23,7 @@ from typing import Any, Callable
 from google.genai import types
 from pydantic import BaseModel
 
-from app import llm
+from app import llm, outfit_plan
 from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, score_guide, strip_ids
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
@@ -198,15 +198,21 @@ def _run_tool(session: Session, name: str, args: dict, step, req: CheckRequest) 
     if name == "analyze_outfit":
         step("Looking at your outfit…")
         o = outfit_mod.analyze_outfit(req.image_jpeg, req.outfit_text)
-        session.facts["outfit"] = o.model_dump()
+        conflict = outfit_mod.photo_words_line(o, req.outfit_text) if req.image_jpeg else ""
+        o.words_mismatch, o.photo_piece, o.words_piece = bool(conflict), "", ""
+        session.facts["outfit"] = o.model_dump(exclude={"words_mismatch", "photo_piece", "words_piece"})
         kind = {"worn": "worn photo", "flat_lay": "flat-lay photo", "text": "your description"}.get(o.photo_kind, "photo")
         step(f"Your outfit ({kind}): {o.vibe}, formality {o.overall_formality}/5", done=True)
-        return o.model_dump()
+        if conflict:
+            session.facts["photo_words"] = conflict
+            req.notes.append(conflict)  # shown on the result, and tells the main model the photo won
+            step(conflict, done=True, warn=True)
+        return session.facts["outfit"]
 
     if name == "search_wardrobe":
-        needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:3]
+        needs = [wardrobe_mod.Need.model_validate(n) for n in (args.get("needs") or [])][:6]
         step("Searching your wardrobe for " + (", ".join(n.slot for n in needs) or "options") + "…")
-        results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_items(session))
+        results = wardrobe_mod.search_wardrobe(needs, items=wardrobe_items(session), facts=session.facts)
         found = sum(len(r.matches) for r in results)
         step(f"Found {found} options in your wardrobe", done=True)
         items = session.facts.setdefault("wardrobe_hits", {})
@@ -311,6 +317,7 @@ async def _research(session: Session, emit: Emit) -> dict:
     if guide:
         facts["score_guide"] = out["score_guide"] = guide
     needs = wardrobe_mod.needs_for(crowd.get("formality"), facts.get("outfit"), facts.get("weather"), facts.get("travel"))
+    needs.append(wardrobe_mod.Need(slot="accessory", reason="at most one accessory, only if it helps"))
     out["wardrobe_options"] = await tool("search_wardrobe", {"needs": [n.model_dump(exclude_defaults=True) for n in needs]})
     return out
 
@@ -539,6 +546,9 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
     """The one message the main model gets: the request, the user's own words and all research."""
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
     own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
+    if own_words and req.image_jpeg is None and findings.get("outfit", {}).get("photo_kind") in ("worn", "flat_lay"):
+        own_words = (f"My outfit, in my words (there is also a photo: for garment types and colours the photo "
+                     f"wins): {req.outfit_text}\n")
     notes = "".join(f"Note: {n}\n" for n in req.notes)
     occasion = ""
     if req.occasion:
@@ -565,11 +575,19 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     all_items = {i.id: i.model_dump() for i in wardrobe_items(session)}
     adjustments = clean_answer(answer, facts, set(all_items), {i: v.get("name", "") for i, v in all_items.items()})
 
+    plan = outfit_plan.build_plan(answer.model_dump(), facts, all_items, outfit_plan.ranked_ids(facts))
+    answer.suggested_score = plan["suggested_score"]
+    adjustments += plan["notes"]
+    if plan["notes"]:
+        log.info("outfit adjusted: %s", "; ".join(plan["notes"]))
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
+    used_ids |= {p["item_id"] for p in plan["pieces"]} | {i for p in plan["pieces"] for i in p["also_works"]}
     used_ids.discard("")
     return {
         "session_id": session.id,
         "answer": answer.model_dump(),
+        "outfit_plan": plan["pieces"],
+        "suggested_by": plan["suggested_by"],
         "items": {i: all_items.get(i) or hits.get(i) for i in used_ids},
         "venue": facts.get("venue"),
         "profile": facts.get("profile"),

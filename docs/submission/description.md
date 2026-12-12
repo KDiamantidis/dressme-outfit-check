@@ -30,19 +30,24 @@ The agent then does the research a well-dressed local friend would do, live on t
    the walk home. If you say where you are coming from and how (walk, taxi or car, public transport), it
    counts your **minutes outside** on the way there and home, in code: a taxi door to door needs no coat even
    at −10 °C; 20 minutes walking home at 03:00 does.
-3. **Reads your outfit** from the photo (worn or laid flat) or your words.
-4. **Searches your wardrobe** and picks the **one change** with the biggest effect, plus alternatives,
-   all from clothes you own, with photos.
+3. **Reads your outfit** from the photo (worn or laid flat) or your words. With both, the photo wins for
+   type and colour, and a clear mismatch gets one line: *"Your photo looks like a black hoodie, not a white
+   t-shirt. I used the photo."*
+4. **Searches your wardrobe**: similar pieces are ranked in code (formality closest to the crowd, warmth
+   for the night, colour with what you keep, then details), and only the top 3 per type go to the AI. It
+   picks the **one change** with the biggest effect and the **full outfit**, all from clothes you own.
 
-The result card shows only what helps you decide: a venue-fit score and a one-line verdict, the one
-change with its photo, alternatives, the weather for every hour with a **Bring tonight** checklist, and one
+The result card shows only what helps you decide: two scores (*Your outfit: 40/100* and *Suggested outfit:
+~65/100, estimated*) and a one-line verdict, the suggested outfit piece by piece with photos (what you
+keep, what changes, the one change highlighted, one line on why that piece, and *Also works: 2 more*), the weather for every hour with a **Bring tonight** checklist, and one
 line on what it is based on (*"Based on 7 photos of guests at VOG CLUB Thessaloniki and tonight's forecast"*)
 with a **Why?** toggle for up to 3 plain reasons. You can ask follow-ups: *"What if I wear the boots?"*
 
 Also on the page:
 
 - **My wardrobe:** add your clothes by photo (several at once, or the phone camera). One fast AI call per photo
-  describes the piece; you can rename it, change its type or remove it. Up to 10 new pieces a day. Your pieces
+  describes the piece; you can rename it, change its type or remove it (a name that clearly disagrees with
+  the photo gets *"The photo looks like a black hoodie. Keep your name?"* with Keep / Undo). Up to 10 new pieces a day. Your pieces
   and their photos stay in your browser; nothing is stored on the server.
 - **Share card:** save the result as a clean image (venue, score, verdict, the one change, the coldest hour). It
   never contains a photo of you.
@@ -83,7 +88,10 @@ in any of them:
   *"Based on what people usually wear at places like …"*.
 - **One change, really one.** Guardrails split "wear the coat and swap the shoes", keep alternatives
   different from the main change, and accept only pieces from the wardrobe of that check.
-- **Tested.** 575 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **The suggested outfit is checked too.** Right types, the one change always in it, a coat only when the
+  trip or the weather needs one, at most one accessory; the suggested score is never below yours and a
+  coat alone never raises it.
+- **Tested.** 624 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
@@ -99,7 +107,7 @@ so a cached check usually needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in on
 
 **Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
-scrolling a venue's photos by hand. dressme does that research in about 5–30 seconds, depending on how busy the AI is.
+scrolling a venue's photos by hand. dressme does that research for you: usually 5–30 seconds, up to about a minute when the AI is busy.
 
 **How it makes money (next steps, not built yet):**
 1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly

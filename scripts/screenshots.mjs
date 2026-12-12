@@ -84,13 +84,13 @@ async function walkthrough(page) {
   await shot("12-about", { fullPage: true });
 
   // my wardrobe: two photos added (upload answer mocked with the real run's descriptions)
-  const mine = [["px-947395", "Black faux leather biker jacket", "outerwear", 2, 3],
-    ["px-4792212", "Black embellished dress", "dress", 4, 2], ["px-2202191", "Brown leather boots", "shoes", 2, 4]];
+  const mine = [["px-947395", "Black faux leather biker jacket", "outerwear", 2, 3, "black"],
+    ["px-4792212", "Black embellished dress", "dress", 4, 2, "black"], ["px-2202191", "Brown leather boots", "shoes", 2, 4, "brown"]];
   let n = 0;
   await page.route("**/api/wardrobe/item", async (r) => {
-    const [file, name, type, formality, warmth] = mine[n++ % mine.length];
+    const [file, name, type, formality, warmth, color] = mine[n++ % mine.length];
     const image = `data:image/jpeg;base64,${readFileSync(`data/wardrobes/photos/${file}.jpg`).toString("base64")}`;
-    await r.fulfill({ json: { item: { id: `my-shot${String(n).padStart(8, "0")}`, name, type, color: "black", style: "", formality, warmth, image } } });
+    await r.fulfill({ json: { item: { id: `my-shot${String(n).padStart(8, "0")}`, name, type, color, style: "", formality, warmth, image } } });
   });
   await page.goto(`${base}/`);
   await page.evaluate(() => localStorage.removeItem("dressme-my-wardrobe"));
@@ -100,6 +100,11 @@ async function walkthrough(page) {
   await page.waitForFunction(() => document.querySelectorAll(".my-piece").length === 3, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   await el(".wardrobe, aside", "17-my-wardrobe");
+  // a new name that clearly disagrees with the photo: the card asks Keep / Undo
+  await page.fill(".my-piece .my-name >> nth=0", "White t-shirt");
+  await page.locator(".my-piece .my-name").first().evaluate((x) => x.blur());
+  await page.waitForSelector(".my-warn");
+  await el(".my-piece:has(.my-warn)", "23-name-warning");
   await page.evaluate(() => { localStorage.removeItem("dressme-my-wardrobe"); localStorage.removeItem("dressme-wardrobe-source"); });
   await page.unroute("**/api/wardrobe/item");
 

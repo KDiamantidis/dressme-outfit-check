@@ -25,8 +25,11 @@ photos and reviews). If the profile is missing or has needs_baseline=true, use t
 and say that confidence is low.
 
 You get the research already done (venue, crowd profile, weather for the exact hours, the user's outfit).
-The wardrobe is already searched for the usual gaps (wardrobe_options: outer layer if cold, shoes and
-the top or bottom at the crowd's formality). Normally answer right away with the final JSON.
+The wardrobe is already searched for the usual gaps (wardrobe_options: outer layer if the trip or the cold
+needs one, shoes, the top or bottom at the crowd's formality, and accessories). For each type you get only
+the top 3, ranked in code (best first) by: formality closest to the crowd, warmth for the night (trip
+minutes and coldest hour), colour and style with the pieces the user keeps, then details (material,
+sleeves, length); each comes with its reason. Normally answer right away with the final JSON.
 Only call search_wardrobe if you need a different kind of item, and baseline_style only if it is missing
 and you really need it.
 
@@ -64,13 +67,22 @@ Rules:
 - main_change is exactly ONE change with ONE linked wardrobe item (the change with the biggest effect on
   fitting in: usually shoes, the top, or the outer layer on a cold night). Never combine two changes in it
   ("add a coat and swap the shoes" is two). Make it concrete: name the item to take off and the one to put on.
+- suggested_outfit is the FULL outfit you suggest, one entry per slot: top and bottom (or a dress), shoes,
+  outerwear only if travel or the weather needs it, at most one accessory (only if it helps). keep=true for
+  a piece the user already wears; keep=false with the wardrobe id for a change. It must include the main
+  change. Change only what helps; usually keep the rest. For each change, why_this_one is ONE short line on
+  why this piece and not the other options of its type (they are usually close).
+- suggested_score is your estimate of fit_score with the suggested outfit (same scale, same crowd). It is
+  never below fit_score; if the changes only help with the cold, it equals fit_score.
 - Alternatives are 2-3 OTHER options: each uses different wardrobe items than the main change and than
   each other. Never repeat the main change.
 - Start the reasons with how the outfit compares to what THIS venue's crowd wears.
 - Confidence: high only with 6+ venue photos with people; medium with 3-5; low otherwise, when using
   baseline_style, or when the venue was not found. Low confidence must be said plainly in the evidence.
 - Evidence: concrete numbers (photos, reviews, temperatures). If a research step failed, say what is missing.
-- If the user's outfit text and the outfit analysis disagree, trust the user's text.
+- If there is an outfit photo, the outfit analysis (from the photo) wins over the user's words for garment
+  types and colours; the words only add what a photo cannot show (fabric, a piece out of the frame).
+  Without a photo, the analysis comes from the user's words.
 
 Style guide (general taste rules):
 {style_guide}
@@ -78,6 +90,8 @@ Style guide (general taste rules):
 
 FINAL_NUDGE = (
     "Now give the final answer as JSON. Use only wardrobe ids from the search results. "
+    "suggested_outfit is the full outfit (keep or change per slot, including the main change) and "
+    "suggested_score is never below fit_score. "
     "main_change must be exactly ONE change with ONE linked wardrobe item; put every other idea in "
     "alternatives (2-3). Never put fit_score above score_guide.expected_score_range. Put concrete numbers in evidence."
 )

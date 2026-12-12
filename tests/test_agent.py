@@ -155,7 +155,12 @@ def test_research_in_parallel_then_one_main_call(monkeypatch):
     assert a["confidence"] == "high"
     assert a["alternatives"][0]["wardrobe_item_ids"] == ["shoes-black-boots"]  # unknown id dropped
     assert [x["title"] for x in a["alternatives"]] == ["Boots", "Scarf"]  # repeat of main change dropped
-    assert set(payload["items"]) == {"outer-black-wool-coat", "shoes-black-boots", "acc-grey-scarf"}
+    # used pieces + the full outfit's "Also works" thumbnails
+    assert set(payload["items"]) >= {"outer-black-wool-coat", "shoes-black-boots", "acc-grey-scarf"}
+    plan = payload["outfit_plan"]
+    assert [p["slot"] for p in plan] == ["outerwear", "top"] and plan[0]["main"] and plan[1]["keep"]
+    assert all(i in payload["items"] for p in plan for i in p["also_works"])
+    assert a["suggested_score"] == 74 and payload["suggested_by"] == "code"  # only a coat: same score
     assert payload["places_used"] and payload["venue"]["name"] == "BLÅ"
     assert payload["tool_calls"] == 5  # 4 research steps + wardrobe search, all in code
     assert payload["llm_calls"] == {"main": 1, "fast": 0, "models": {"test-main": 1}}  # fast tools mocked

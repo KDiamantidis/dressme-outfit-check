@@ -166,10 +166,27 @@ def score_item(item: WardrobeItem, need: Need) -> tuple[float, list[str]]:
     return score, why
 
 
-def search_wardrobe(needs: list[Need], limit: int = 3, items: list[WardrobeItem] | None = None) -> list[NeedResult]:
-    """For each need, the best items of that type from the wardrobe."""
+def search_wardrobe(needs: list[Need], limit: int = 3, items: list[WardrobeItem] | None = None,
+                    facts: dict | None = None) -> list[NeedResult]:
+    """For each need, the best items of that type from the wardrobe.
+
+    With the check's facts, pieces are ranked by app.outfit_plan (formality, warmth for the night,
+    colour/style with the kept pieces, details); without them, by the plain need score below.
+    """
     items = items if items is not None else load_wardrobe()
     results = []
+    if facts is not None:
+        from app import outfit_plan
+
+        by_id = {i.id: i for i in items}
+        changing = {n.slot for n in needs}
+        for need in needs:
+            ranked = outfit_plan.rank_items([i.model_dump() for i in items], need.slot, facts,
+                                            need.model_dump(exclude_defaults=True), changing=changing)
+            outfit_plan.remember(facts, need.slot, ranked)
+            results.append(NeedResult(need=need, matches=[
+                Match(item=by_id[r["item"]["id"]], score=r["score"], why=r["why"]) for r in ranked[:limit]]))
+        return results
     for need in needs:
         scored = []
         for item in items:

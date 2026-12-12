@@ -125,9 +125,29 @@ def check_events(r: dict) -> list[dict]:
         if ev.get("type") in ("start", "done"):
             continue  # the server adds its own
         if ev.get("type") == "result":
-            ev = {**ev, "data": {**ev["data"], "session_id": SESSION_PREFIX + r["id"]}}
+            ev = {**ev, "data": with_outfit_plan({**ev["data"], "session_id": SESSION_PREFIX + r["id"]},
+                                                 r.get("request", {}).get("wardrobe"))}
         events.append({"t": item.get("t", 0), "event": ev})
     return events
+
+
+def with_outfit_plan(data: dict, wardrobe: str | None) -> dict:
+    """Recordings made before the full outfit existed: build it in code from the recorded answer and the
+    sample wardrobe (no AI). The suggested score is then the code's estimate ("suggested_by": "code")."""
+    if data.get("outfit_plan") or not isinstance(data.get("answer"), dict):
+        return data
+    from app import outfit_plan
+    from app.tools.wardrobe import load_wardrobe
+
+    items = [i.model_dump() for i in load_wardrobe(wardrobe=wardrobe or "men")]
+    plan = outfit_plan.plan_for_replay(data, items)
+    by_id = {i["id"]: i for i in items}
+    ids = {p["item_id"] for p in plan["pieces"]} | {i for p in plan["pieces"] for i in p["also_works"]}
+    data = json.loads(json.dumps(data))
+    data["items"] = {**{i: by_id[i] for i in ids if i in by_id}, **(data.get("items") or {})}
+    data["answer"]["suggested_score"] = plan["suggested_score"]
+    data["outfit_plan"], data["suggested_by"] = plan["pieces"], plan["suggested_by"]
+    return data
 
 
 def chat_events(r: dict, question: str) -> list[dict] | None:

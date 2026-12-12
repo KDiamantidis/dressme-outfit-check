@@ -7,6 +7,7 @@ for (b) we say that fit cannot be judged. We never describe the person, only clo
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -36,6 +37,12 @@ class OutfitAnalysis(BaseModel):
         "For 'flat_lay': say fit cannot be judged from a flat-lay photo. For text: empty."
     )
     missing: list[str] = Field(description="Parts we could not see, e.g. 'shoes not visible'")
+    words_mismatch: bool = Field(default=False, description="Only with a photo AND words: true when the words "
+                                 "name a clearly different garment type or main colour than the photo shows")
+    photo_piece: str = Field(default="", description="If words_mismatch: the piece as the photo shows it, "
+                             "colour + garment, e.g. 'black hoodie'. Else empty")
+    words_piece: str = Field(default="", description="If words_mismatch: the same piece as the words say, "
+                             "e.g. 'white t-shirt'. Else empty")
 
 
 SYSTEM = """You are a fashion stylist looking at one outfit.
@@ -62,7 +69,46 @@ def analyze_outfit(image_jpeg: bytes | None = None, text: str | None = None) -> 
         parts.append(llm.image_part(image_jpeg))
     if text:
         parts.append(f"The user describes the outfit: {text[:1000]}")
+    if image_jpeg and text:
+        parts.append(BOTH)
     result = llm.generate_structured(parts, OutfitAnalysis, system=SYSTEM, temperature=0.2, model="fast")
     if not image_jpeg:
         result.photo_kind = "text"
+    if not (image_jpeg and text):
+        result.words_mismatch, result.photo_piece, result.words_piece = False, "", ""
     return result
+
+
+BOTH = ("There is a photo AND words. The photo is the truth for garment types and colours: list the garments "
+        "as the photo shows them; the words may only add what a photo cannot show (fabric, a piece out of the "
+        "frame). Then compare: if the words name a clearly different garment type or main colour than the "
+        "photo shows (e.g. the photo shows a black hoodie, the words say a white t-shirt), set "
+        "words_mismatch=true with photo_piece and words_piece. Small differences (navy vs dark blue, "
+        "sweater vs jumper) are not a mismatch.")
+
+
+def _tokens(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z][a-z-]+", (text or "").lower()) if len(w) >= 3}
+
+
+def photo_words_line(result: OutfitAnalysis, text: str | None) -> str:
+    """One short line when the photo and the words clearly disagree (checked in code, else ''):
+    both pieces given, different, and the words piece really is in the user's words."""
+    photo, words = " ".join(result.photo_piece.split())[:60], " ".join(result.words_piece.split())[:60]
+    if not (result.words_mismatch and photo and words and text):
+        return ""
+    if photo.casefold() == words.casefold() or not (_tokens(words) & _tokens(text)):
+        return ""
+    return f"Your photo looks like {_article(photo)}, not {_article(words)}. I used the photo."
+
+
+PLURALS = {"jeans", "trousers", "shorts", "pants", "leggings", "chinos", "sneakers", "trainers", "boots", "shoes",
+           "heels", "loafers", "sandals", "flats", "pumps", "clothes", "joggers", "tights"}
+
+
+def _article(piece: str) -> str:
+    p = piece.strip()
+    last = p.lower().split()[-1] if p.split() else ""
+    if re.match(r"(?i)^(a|an|the|some|my|your)\b", p) or last in PLURALS:
+        return p
+    return ("an " if p[:1].lower() in "aeiou" else "a ") + p
