@@ -20,6 +20,7 @@ let sessionId = null;
 let wardrobe = {};
 let replayList = [];
 let lastRequest = null;
+const pastChecks = []; // results seen on this page, newest first, one per venue
 let running = false;
 
 // One-click demos: the same outfit at two very different venues.
@@ -557,8 +558,76 @@ function renderResult(data) {
   resultEl.classList.add("reveal");
   countUp(scoreNum, a.fit_score);
   markUsed(data);
+  remember(data, items);
+  const next = nextDemo(req.venue);
+  if (next) resultEl.append(next);
+  renderCompare();
   resultEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   resultEl.focus({ preventScroll: true });
+}
+
+// ---------- same outfit, two rooms ----------
+function outfitOf(req) {
+  return (form.elements.outfit_text.value || "").trim().toLowerCase() || (req && req.outfit_text) || "";
+}
+
+function remember(data, items) {
+  const a = data.answer;
+  const req = lastRequest || {};
+  const w = data.weather;
+  const coldest = w && w.available && (w.hours || []).find((h) => h.time === w.coldest_time);
+  const entry = {
+    venue: data.venue ? data.venue.name : req.venue, city: req.city, score: a.fit_score, verdict: a.verdict,
+    change: a.main_change.change, item: items[a.main_change.wardrobe_item_id] || null, confidence: a.confidence,
+    crowd: data.profile && data.profile.crowd ? data.profile.crowd.formality : null,
+    cold: coldest && typeof coldest.feels_like_c === "number" ? `${Math.round(coldest.feels_like_c)}° at ${(coldest.time || "").slice(11, 16)}` : null,
+    outfit: outfitOf(req), replay: !!data.replay,
+  };
+  const i = pastChecks.findIndex((h) => h.venue === entry.venue);
+  if (i >= 0) pastChecks.splice(i, 1);
+  pastChecks.unshift(entry);
+  pastChecks.length = Math.min(pastChecks.length, 2);
+}
+
+function nextDemo(venue) {
+  const v = (venue || "").toLowerCase();
+  const here = Object.entries(DEMOS).find(([, d]) => v && d.venue.toLowerCase().includes(v.split(" ")[0]));
+  if (!here || pastChecks.length > 1) return null;
+  const [, other] = Object.entries(DEMOS).find(([k]) => k !== here[0]);
+  const b = el("button", { type: "button", class: "next-demo" },
+    el("span", { class: "try-kicker", text: "Next" }), `Same outfit at ${other.venue.replace(" Thessaloniki", "")}, ${other.city}`);
+  b.addEventListener("click", () => {
+    const r = replayFor(other.venue, other.wardrobe);
+    fillForm(demoMode && r ? { ...other, ...r.request } : { ...other, outfit_text: form.elements.outfit_text.value || other.outfit_text });
+    runCheck();
+  });
+  return el("p", { class: "next-row" }, b);
+}
+
+function renderCompare() {
+  const box = $("#compare");
+  if (pastChecks.length < 2) { box.hidden = true; return; }
+  const sameOutfit = pastChecks[0].outfit && pastChecks[0].outfit === pastChecks[1].outfit;
+  const cols = [...pastChecks].reverse().map((h) => el("article", { class: "cmp" },
+    el("p", { class: "cmp-venue" }, el("span", { text: h.venue }), el("span", { class: "cmp-city", text: h.city || "" })),
+    el("p", { class: "cmp-score" }, el("span", { class: "cmp-num", text: String(h.score) }), el("span", { class: "cmp-of", text: "/ 100" })),
+    el("div", { class: "gauge" }, (() => { const s = el("span"); s.style.setProperty("--fit", h.score / 100); return s; })()),
+    el("p", { class: "cmp-verdict", text: h.verdict }),
+    el("dl", { class: "cmp-facts" },
+      h.crowd ? [el("dt", { text: "Crowd" }), el("dd", { text: `${FORMALITY[h.crowd] || h.crowd} (${h.crowd}/5)` })] : null,
+      h.cold ? [el("dt", { text: "Coldest" }), el("dd", { text: `feels like ${h.cold}` })] : null,
+      [el("dt", { text: "Confidence" }), el("dd", { text: h.confidence })],
+    ),
+    el("div", { class: "cmp-change" },
+      h.item ? piece(h.item) : null,
+      el("p", {}, el("span", { class: "cmp-label", text: "The one change" }), h.change)),
+  ));
+  box.replaceChildren(
+    el("h2", { class: "section-title", id: "compare-title", text: sameOutfit ? "Same outfit, two rooms" : "Your last two checks" }),
+    sameOutfit ? el("p", { class: "cmp-outfit", text: `“${pastChecks[0].outfit}”` }) : null,
+    el("div", { class: "cmp-grid" }, cols),
+  );
+  box.hidden = false;
 }
 
 function markUsed(data) {

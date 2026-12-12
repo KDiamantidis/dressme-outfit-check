@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>dressme cover</title>
+<!-- Render with the app running: open http://localhost:8000 assets; screenshot at 1600x900 -->
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("http://localhost:8000/static/fonts/bodoni-moda.woff2") format("woff2"); font-weight: 400 700; }
+@font-face { font-family: "Bodoni Moda"; src: url("http://localhost:8000/static/fonts/bodoni-moda-italic.woff2") format("woff2"); font-style: italic; font-weight: 400 700; }
+@font-face { font-family: "Jost"; src: url("http://localhost:8000/static/fonts/jost.woff2") format("woff2"); font-weight: 300 600; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1600px; height: 900px; background: #F3EEE6; color: #141210; font-family: "Jost", sans-serif; font-weight: 300; overflow: hidden; }
+.frame { position: absolute; inset: 48px; border-top: 1px solid #141210; border-bottom: 1px solid #141210; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: center; }
+.mark { position: absolute; top: -40px; left: 0; font-family: "Bodoni Moda", serif; font-style: italic; font-size: 30px; }
+.mark span { font-style: normal; font-size: 16px; letter-spacing: .04em; color: #625c53; margin-left: 6px; }
+.tag { position: absolute; top: -34px; right: 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #625c53; }
+h1 { font-family: "Bodoni Moda", serif; font-weight: 400; font-size: 104px; line-height: .98; letter-spacing: -.025em; }
+h1 em { font-style: italic; }
+.lede { margin-top: 36px; font-size: 26px; line-height: 1.45; max-width: 30em; color: #2b2824; }
+.pair { margin-top: 44px; display: flex; gap: 0; font-size: 19px; }
+.pair div { padding: 14px 26px; border: 1px solid #141210; }
+.pair div + div { border-left: 0; }
+.pair b { font-weight: 400; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #625c53; margin-right: 10px; }
+.still { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; position: relative; }
+.still div { background: #FAF7F1; overflow: hidden; }
+.still img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+.a, .b { aspect-ratio: 2/3; } .b { margin-top: 64px; }
+.c { grid-column: 1 / span 2; width: 58%; justify-self: center; aspect-ratio: 4/3; margin-top: -70px; box-shadow: 0 18px 40px -24px rgba(20,18,16,.35); }
+.foot { position: absolute; bottom: -34px; left: 0; right: 0; display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .06em; color: #625c53; }
+</style></head><body>
+<div class="frame">
+  <p class="mark">dressme <span>— Outfit Check</span></p>
+  <p class="tag">A venue-aware AI stylist agent</p>
+  <div>
+    <h1>Does your outfit fit the place you are going <em>tonight?</em></h1>
+    <p class="lede">Not "rate my outfit". It studies the real venue's crowd, the weather for every hour you are out, and your wardrobe — then gives you one change.</p>
+    <div class="pair"><div><b>Same outfit</b>Work-Work, Trondheim</div><div>VOG CLUB, Thessaloniki</div></div>
+  </div>
+  <div class="still">
+    <div class="a"><img src="http://localhost:8000/wardrobes/photos/px-947395.jpg" alt=""></div>
+    <div class="b"><img src="http://localhost:8000/wardrobes/photos/px-4792212.jpg" alt=""></div>
+    <div class="c"><img src="http://localhost:8000/wardrobes/photos/px-2202191.jpg" alt=""></div>
+  </div>
+  <p class="foot"><span>Gemini · Google Places · Open-Meteo</span><span>Built during Agent Stack 48</span><span>Photos: Pixabay</span></p>
+</div>
+</body></html>

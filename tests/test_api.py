@@ -153,6 +153,7 @@ def test_ui_has_demo_buttons_hero_and_credits():
     assert 'data-demo="vog-club"' in html and "VOG CLUB, Thessaloniki" in html
     assert "Venue data from Google Maps" in html and "Photos from Pixabay" in html
     assert 'id="demo-banner"' in html and "Demo replay" in html
+    assert 'id="compare"' in html  # "Same outfit, two rooms", filled by app.js
 
 
 def test_self_hosted_fonts_are_served():
