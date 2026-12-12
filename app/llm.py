@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextvars
 import logging
+import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -172,6 +173,45 @@ def last_model() -> str | None:
     return getattr(_last, "model", None)
 
 
+
+# ---- optional audit + hard budget (used for counted real runs) -----------------------------
+# GEMINI_CALL_LOG=path      append one line per real API attempt (time, kind, model, seconds, outcome)
+# GEMINI_CALL_BUDGET="fast=25,main=15"   refuse a call once the log already holds that many attempts
+
+_audit_lock = threading.Lock()
+
+
+def _budget() -> dict[str, int]:
+    out: dict[str, int] = {}
+    for part in os.environ.get("GEMINI_CALL_BUDGET", "").split(","):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            if v.strip().isdigit():
+                out[k.strip()] = int(v)
+    return out
+
+
+def _audit_count(kind: str) -> int:
+    path = os.environ.get("GEMINI_CALL_LOG")
+    if not path or not os.path.exists(path):
+        return 0
+    with open(path, encoding="utf-8") as f:
+        return sum(1 for line in f if f"\t{kind}\t" in line)
+
+
+def _audit_before(kind: str) -> None:
+    limit = _budget().get(kind)
+    if limit is not None and _audit_count(kind) >= limit:
+        raise QuotaError(f"Call budget reached for '{kind}' ({limit} calls, see GEMINI_CALL_LOG)")
+
+
+def _audit(kind: str, name: str, seconds: float, outcome: str) -> None:
+    path = os.environ.get("GEMINI_CALL_LOG")
+    if not path:
+        return
+    with _audit_lock, open(path, "a", encoding="utf-8") as f:
+        f.write(f"{datetime.now(timezone.utc).isoformat(timespec='seconds')}\t{kind}\t{name}\t{seconds:.1f}\t{outcome}\n")
+
 # ---- calls ----------------------------------------------------------------------------
 
 def _is_thinking_rejection(exc: Exception) -> bool:
@@ -208,10 +248,12 @@ def generate(
             log.warning("gemini %s: falling back to %s", model, name)
         attempt = 0
         while True:
+            _audit_before(model)
             t0 = time.perf_counter()
             try:
                 resp = get_client().models.generate_content(model=name, contents=contents, config=cfg)
                 took = time.perf_counter() - t0
+                _audit(model, name, took, "ok")
                 _count(model, took, name)
                 _last.model = name
                 usage = getattr(resp, "usage_metadata", None)
@@ -226,6 +268,7 @@ def generate(
             except errors.APIError as exc:
                 last = exc
                 code = getattr(exc, "code", None)
+                _audit(model, name, time.perf_counter() - t0, f"error {code}")
                 if code == 429:
                     mark_exhausted(name, _cooldown_until(exc))
                     break  # next model in the chain
@@ -242,6 +285,7 @@ def generate(
                     raise ExternalError(f"Gemini failed ({name}): {exc}") from exc
             except Exception as exc:  # network / timeout
                 last = exc
+                _audit(model, name, time.perf_counter() - t0, f"error {type(exc).__name__}")
                 if attempt >= retries:
                     if i + 1 < len(candidates):
                         break

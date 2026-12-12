@@ -202,3 +202,26 @@ def test_every_call_has_a_time_limit(monkeypatch):
     llm.generate(["hi"], types.GenerateContentConfig(), model="main")
     llm.generate(["hi"], types.GenerateContentConfig(), model="fast")
     assert [c["config"].http_options.timeout for c in models.calls] == [60_000, 45_000]
+
+
+def test_call_audit_logs_every_attempt_and_enforces_budget(monkeypatch, tmp_path):
+    log = tmp_path / "calls.log"
+    monkeypatch.setenv("GEMINI_CALL_LOG", str(log))
+    monkeypatch.setenv("GEMINI_CALL_BUDGET", "main=2,fast=5")
+    install(monkeypatch, ok_response)
+    llm.generate(["a"], types.GenerateContentConfig(), model="main")
+    llm.generate(["b"], types.GenerateContentConfig(), model="main")
+    lines = log.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2 and all("\tmain\t" in x and x.endswith("\tok") for x in lines)
+    with pytest.raises(QuotaError, match="budget"):
+        llm.generate(["c"], types.GenerateContentConfig(), model="main")
+    llm.generate_structured(["d"], Out)  # the fast budget is separate
+    assert sum("\tfast\t" in x for x in log.read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_call_audit_is_off_by_default(monkeypatch, tmp_path):
+    monkeypatch.delenv("GEMINI_CALL_LOG", raising=False)
+    monkeypatch.delenv("GEMINI_CALL_BUDGET", raising=False)
+    install(monkeypatch, ok_response)
+    llm.generate(["a"], types.GenerateContentConfig(), model="main")
+    assert not [p for p in tmp_path.iterdir() if p.suffix == ".log"]
