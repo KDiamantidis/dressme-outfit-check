@@ -11,6 +11,7 @@ import time
 from typing import AsyncIterator, Iterator
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -38,6 +39,13 @@ app = FastAPI(title="dressme — Outfit Check", description=app_description, ver
 
 WARDROBE_PHOTOS = DATA_DIR / "wardrobe_photos"
 WARDROBE_PHOTOS.mkdir(parents=True, exist_ok=True)
+
+
+@app.exception_handler(RequestValidationError)
+async def bad_input(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Malformed requests get a short message, never parser internals."""
+    return JSONResponse({"error": "Something in the request was missing or not valid. Please reload the page and try again.",
+                         "code": "input"}, status_code=422)
 
 
 @app.get("/api/health")

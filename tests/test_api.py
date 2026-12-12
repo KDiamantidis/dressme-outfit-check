@@ -247,3 +247,11 @@ def test_result_extras_are_in_the_page_script():
     js = client.get("/static/app.js").text
     for name in ("scoreBreakdown", "doorPolicy", "bringBlock", "underTheHood", "drawShareCard"):
         assert f"function {name}(" in js
+
+
+def test_malformed_requests_get_a_short_message_without_internals():
+    r = client.post("/api/chat", content=b"{bad", headers={"content-type": "application/json"})
+    assert r.status_code == 422 and r.json()["code"] == "input"
+    assert "JSON decode" not in r.text and "loc" not in r.json()
+    r = client.post("/api/check", data={"venue": "x"})  # missing fields
+    assert r.status_code == 422 and "missing or not valid" in r.json()["error"]
