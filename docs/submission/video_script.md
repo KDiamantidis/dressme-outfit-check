@@ -13,7 +13,7 @@ Voice: calm, warm, not salesy. Speak about 140 words per minute. Times are a gui
 | 6 | 1:25–1:35 | Click **Try: VOG CLUB, Thessaloniki**. | "Now the same outfit at VOG CLUB in Thessaloniki." |
 | 7 | 1:35–2:00 | Result: a lower score, the change (e.g. blouse or shoes), alternatives with photos, the crowd quote. | "A much lower score. Seven of ten photos show guests, and they wear smart shirts, blouses and dark tones. The one change: [change]. And two alternatives, all from my own clothes." |
 | 8 | 2:00–2:15 | Scroll to evidence and the confidence badge. | "It shows its evidence and how sure it is. If the photos show no guests, or look like summer, it says so, and the confidence drops." |
-| 9 | 2:15–2:28 | Follow-up chat: click the suggested question. | "And I can ask: what if I wear the heeled boots instead? It answers with a new score." |
+| 9 | 2:15–2:28 | Scroll to **Same outfit, two rooms** (side-by-side), then the follow-up chat. | "Same outfit, two rooms, side by side. And I can ask: what if I wear the heeled boots instead? It answers with a new score." |
 | 10 | 2:28–2:45 | Simple architecture slide (from slides.md, slide 5), then the hero again. | "Under the hood: Gemini for vision and reasoning, with function calling and guardrails in code; Google Places; Open-Meteo. dressme. Not 'rate my outfit'. Does it fit the place you are going tonight?" |
 
 Notes

@@ -15,7 +15,7 @@ Does your outfit fit the place you are going tonight?
 Same outfit, two venues:
 - **Work-Work, Trondheim** (casual crowd): [score] — style fits, bring a warm coat for [−X°] at [02:00].
 - **VOG CLUB, Thessaloniki** (dressier crowd): [score] — one change: [change].
-*Image: the two result cards side by side.*
+*Image: screenshot of the page's "Same outfit, two rooms" comparison (appears after both checks).*
 
 ## 4. How it decides
 1. Venue photos and reviews on Google Maps → how this crowd dresses (guests only, clothing only)
@@ -32,10 +32,10 @@ Shown live, step by step.
 *Diagram: the mermaid chart from the README.*
 
 ## 6. Business value
-- Travellers and nights out: less doubt, better first impressions
-- Retail: the "missing piece" is a high-intent moment for partner recommendations
-- Venues and city guides: a "what people wear here" layer
-- Cheap: a cached venue costs 2 Gemini calls per check
+- **Who:** travellers, people new to a city, first visits (clubs abroad, dates, work dinners)
+- **Missing piece:** when your wardrobe cannot close the gap, the agent knows exactly what is missing, where and when: a high-intent moment for a retail partner (after your own clothes, never instead)
+- **B2B:** "what people wear here" as an API for city guides, hotel concierge and ticketing apps
+- **Cheap to run:** venue research is cached 7 days; a check is then usually 1 vision + 1 reasoning call
 
 ## 7. Try it
 Live: [URL] · Recorded demo: [URL]/?demo=1 · Code: [GitHub URL]

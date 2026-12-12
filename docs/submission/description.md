@@ -55,11 +55,22 @@ so a cached check needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in one small 
 
 ### Business value
 
-- **For people:** less doubt before a night out, especially when travelling or going somewhere new.
-- **For fashion retail:** the missing item is a perfect, high-intent moment ("you need warm, dressier
-  shoes for VOG CLUB tonight"): a natural place for partner recommendations, next to the user's own clothes.
-- **For venues and city guides:** a "what people wear here" layer that no listing has today.
-- **Low cost per check:** cached venues need one vision call and one reasoning call.
+**Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
+abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
+scrolling a venue's photos by hand. dressme does that research in about 15 seconds.
+
+**How it makes money (next steps, not built yet):**
+1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly
+   what is missing ("dark, dressier shoes, for VOG CLUB, tonight, it is 7°"). That is a very high-intent
+   moment for a retail partner link, shown *after* your own clothes, never instead of them.
+2. **B2B "dress code" layer.** Venue crowd profiles (built from public photos, stored only as our own
+   short text) can be sold as an API to city guides, hotel concierge apps, event and ticketing platforms:
+   "what people wear here" is information no listing has today.
+3. **Premium for regulars:** your own full wardrobe, saved venues, trip packing for several nights.
+
+**Why it can be cheap.** The expensive part (studying a venue's photos) runs once and is cached for
+7 days. After that a check needs one fast vision call (your outfit) and usually one reasoning call.
+Daily caps per visitor and in total keep the cost bounded.
 
 ### Privacy
 
