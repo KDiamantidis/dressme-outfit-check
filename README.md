@@ -34,6 +34,7 @@ Around the answer, built only from the research above (**no extra AI calls**, al
 - **Under the hood:** research steps, venue photos looked at, reviews read, Gemini calls, time, cached or fresh.
 - **Share card:** "Save as image" draws a 1080×1350 card in the browser (venue, score, verdict, the one change). Nothing is uploaded and it never contains a photo of you.
 - **Same outfit, two rooms:** after two checks, both side by side.
+- **Occasion (optional):** night out, date, birthday, after work, club night or dinner. It adds one line to the brief the model already gets (for example "a dinner: the top half and the shoes matter most"); the score stays the fit with the crowd.
 - **Install as an app:** web app manifest + a network-first service worker (never serves old code when online; API calls are never cached).
 
 ## Screenshots

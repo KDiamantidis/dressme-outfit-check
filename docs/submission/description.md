@@ -43,6 +43,7 @@ Around the answer, built from the research it already did (no extra AI calls):
 - **Under the hood:** research steps, venue photos looked at, reviews read, Gemini calls, time, cache.
 - **Share card:** save the result as a clean image (venue, score, verdict, the one change). It never
   contains a photo of you.
+- **Occasion (optional):** date, birthday, after work, club night or dinner shapes the advice (not the score).
 - **Same outfit, two rooms:** two checks side by side. It can also be installed on a phone like an app.
 
 ### How we are different

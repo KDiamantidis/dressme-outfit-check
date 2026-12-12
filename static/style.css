@@ -327,6 +327,18 @@ button:disabled { opacity: 0.55; cursor: progress; }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 13px; color: var(--muted); }
 .timing { font-variant-numeric: tabular-nums; }
 
+/* ---------- occasion chips ---------- */
+.occasion { margin-top: 20px; }
+.occasion .optional { text-transform: none; letter-spacing: 0; color: var(--muted); }
+.occasion-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.occasion-chips label { position: relative; cursor: pointer; }
+.occasion-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.occasion-chips span { display: inline-block; font-size: 14px; padding: 8px 14px; border: 1px solid var(--line);
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+.occasion-chips input:checked + span { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.occasion-chips input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .occasion-chips label:hover span { border-color: var(--ink); } }
+
 /* ---------- why this score: breakdown ---------- */
 .breakdown { margin: 0 0 24px; display: grid; gap: 0; border-top: 1px solid var(--line); }
 .bd-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }

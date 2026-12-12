@@ -35,6 +35,7 @@ from app.tools import venue as venue_mod
 from app.tools import venue_style as style_mod
 from app.tools import wardrobe as wardrobe_mod
 from app.tools import weather as weather_mod
+from app.validation import OCCASIONS
 
 log = logging.getLogger(__name__)
 
@@ -456,9 +457,11 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
     start, end = weather_mod.make_window(req.date, req.start_time, req.end_time)
     own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
     notes = "".join(f"Note: {n}\n" for n in req.notes)
+    occ = OCCASIONS.get(req.occasion)
+    occasion = f"Occasion: {occ[0]} ({occ[1]}). It shapes the advice; the score is still the fit with this crowd.\n" if occ else ""
     return (
         f"Venue: {req.venue}\nCity: {req.city}\n"
-        f"Time (venue local time): start {start}, end {end}\n{own_words}{notes}\n"
+        f"Time (venue local time): start {start}, end {end}\n{occasion}{own_words}{notes}\n"
         "Research already done (JSON):\n"
         f"{json.dumps(_jsonable(findings), ensure_ascii=False)}\n\n"
         "Judge my outfit for this place and time. Search my wardrobe if a change would help, then answer."
@@ -486,6 +489,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
         "venue_mismatch": facts.get("venue_mismatch"),
         "score_guide": facts.get("score_guide"),
         "notes": session.request.notes,
+        "occasion": session.request.occasion,
         "adjustments": adjustments,
         "places_used": "venue" in facts,
         "tool_calls": session.tool_calls,

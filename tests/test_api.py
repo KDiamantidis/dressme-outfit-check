@@ -255,3 +255,26 @@ def test_malformed_requests_get_a_short_message_without_internals():
     assert "JSON decode" not in r.text and "loc" not in r.json()
     r = client.post("/api/check", data={"venue": "x"})  # missing fields
     assert r.status_code == 422 and "missing or not valid" in r.json()["error"]
+
+
+def test_occasion_reaches_the_brief_without_extra_calls(monkeypatch):
+    from app.agent import user_brief
+    from app.sessions import CheckRequest
+    seen = {}
+
+    def capture(session, emit):
+        seen["occasion"] = session.request.occasion
+        return fake_run_check(session, emit)
+
+    monkeypatch.setattr(agent, "run_check", capture)
+    client.post("/api/check", data={**FORM, "occasion": "date"})
+    assert seen["occasion"] == "date"
+    client.post("/api/check", data={**FORM, "occasion": "<script>"})
+    assert seen["occasion"] == ""  # unknown values are ignored
+    req = CheckRequest(venue="v", city="c", date="2026-12-12", start_time="23:00", end_time="03:00",
+                       outfit_text="x", occasion="dinner")
+    brief = user_brief(req, {})
+    assert "Occasion: A dinner" in brief and "the score is still the fit with this crowd" in brief
+    req.occasion = ""
+    assert "Occasion" not in user_brief(req, {})
+    assert 'name="occasion"' in client.get("/").text

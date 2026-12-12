@@ -24,7 +24,7 @@ from app.http import ExternalError, QuotaError
 from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
 from app.tools.wardrobe import DEFAULT_WARDROBE, WARDROBE_SETS, load_wardrobe
-from app.validation import MAX_CHAT_CHARS, InputError, clean_text, validate_check
+from app.validation import MAX_CHAT_CHARS, InputError, clean_occasion, clean_text, validate_check
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 # httpx logs every URL at INFO; Place Photo URLs carry the API key, so keep it quiet.
@@ -179,6 +179,7 @@ async def check(
     end: str = Form(...),
     outfit_text: str = Form(""),
     wardrobe: str = Form(DEFAULT_WARDROBE),
+    occasion: str = Form(""),
     photo: UploadFile | None = File(None),
 ):
     """Start an outfit check; streams research steps and the result (SSE)."""
@@ -224,6 +225,7 @@ async def check(
             outfit_text=form.outfit_text, image_jpeg=image_jpeg,
             wardrobe=wardrobe if wardrobe in WARDROBE_SETS else DEFAULT_WARDROBE,
             notes=list(form.notes),
+            occasion=clean_occasion(occasion),
         )
     )
     return StreamingResponse(

@@ -19,7 +19,7 @@ Phase 3 real runs after 09:00).
 | 2.6 | "Same outfit, two rooms" + cover | done | After two checks, the page shows both side by side (score, verdict, crowd formality, coldest hour, confidence, the one change with its photo). After a demo venue, a **Next: Same outfit at …** button runs the other one. No extra AI calls. Cover image `docs/submission/cover.png` (1600×900, from `cover.html`). Checked with Playwright on desktop and mobile | Slide 3 / video: use the comparison after the real runs |
 | 3.A | Verification (master prompt 2, part A) | done | `docs/VERIFICATION.md`. 536 tests (contract tests on recorded Places/Open-Meteo responses, 20 parallel visitors, DST/UTC, 300-case answer fuzz), 86/86 browser checks on desktop + phone (every flow and error state, 9 broken answers), axe 0 violations, Docker run with env only + TZ=UTC (3.6 s cold start, 71 MB), secret scan of all history, pip-audit clean. Fixed: 3 UI crashes on broken answers, keyboard access to scroll areas, 422 detail leak, summer confidence, photo kept after a failed check, 18 doc claims | Firefox/WebKit not installed (Chromium only) |
 | 3.B | Market competition research | done | `docs/COMPETITION.md`: raters, occasion tools, wardrobe apps, try-on; reviews, gaps, ideas, weak spots. "How we are different" added to description and slides (facts only) | — |
-| 3.C | Features that can help us win | done (1–6) | Built: why-this-score breakdown, at-the-door lines from reviews, bring-tonight checklist, under-the-hood stats, share card PNG (Save / Share), PWA install. All front end, 0 extra Gemini calls, so replays show them too. Tested in the browser (desktop + phone) and with axe. README, description, slides (new "How we are different" slide) and video script updated | 7–8 (occasion presets, answer language) left for later on purpose |
+| 3.C | Features that can help us win | done (1–6) | Built: why-this-score breakdown, at-the-door lines from reviews, bring-tonight checklist, under-the-hood stats, share card PNG (Save / Share), PWA install. All front end, 0 extra Gemini calls, so replays show them too. Tested in the browser (desktop + phone) and with axe. README, description, slides (new "How we are different" slide) and video script updated | Answer language left for later on purpose (guardrails and evidence lines are English) |
 
 ## Feature ranking (3.C)
 
@@ -33,7 +33,7 @@ Ranked by judge impact divided by (time + risk). Rule: no extra Gemini call, cac
 | 4 | Shareable result card (PNG, canvas, Download / Share) | High (video, slides, sharing story) | Medium / low | Build |
 | 5 | "Under the hood" stats for judges (steps, photos, reviews, Gemini calls, time, cache) | Medium (technology score) | Low / low | Build |
 | 6 | Install as an app (PWA: manifest, icons, network-first service worker) | Medium (mobile app story) | Low / low (network-first so no stale code) | Build |
-| 7 | Occasion presets (date, birthday, club night, after-work) | Medium | Medium: needs a prompt change and new recordings | Later |
+| 7 | Occasion presets (date, birthday, club night, after-work, dinner) | Medium | Low: one line in the brief, recorded after the change | **Built** (05:00, tested, browser + axe checked) |
 | 8 | Answer in the user's language | Medium | Medium: guardrails and evidence lines are English; risky before freeze | Later |
 
 ## Robustness (1.1)

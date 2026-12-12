@@ -33,6 +33,7 @@ class CheckRequest:
     image_jpeg: bytes | None = None  # dropped as soon as the research is done
     wardrobe: str = DEFAULT_WARDROBE  # "men", "women" or "mine"
     notes: list[str] = field(default_factory=list)  # input notes for the user, e.g. "no forecast this far ahead"
+    occasion: str = ""  # optional key from validation.OCCASIONS
 
 
 @dataclass

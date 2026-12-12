@@ -183,6 +183,8 @@ function fillForm(d) {
   form.elements.end.value = d.end || "03:00";
   form.elements.outfit_text.value = d.outfit_text || "";
   clearPhoto();
+  const occ = form.querySelector(`input[name="occasion"][value="${d.occasion || ""}"]`);
+  if (occ) occ.checked = true;
   if (document.querySelector(`input[name="wardrobe"][value="${d.wardrobe}"]`)) setWardrobe(d.wardrobe);
   else if (!d.wardrobe) setWardrobe("men");
   hideFormError();
@@ -425,6 +427,7 @@ function countUp(node, target) {
   requestAnimationFrame(tick);
 }
 
+const OCCASION_TEXT = { date: "Date", birthday: "Birthday", "after-work": "After work", club: "Club night", dinner: "Dinner" };
 const CONF_TEXT = { high: "High confidence", medium: "Medium confidence", low: "Low confidence" };
 
 function replayTag(data) {
@@ -583,7 +586,7 @@ async function drawShareCard(data, items) {
 
   const venue = data.venue ? data.venue.name : req.venue || "";
   ctx.font = `500 22px ${sans}`; ctx.fillStyle = "#625c53";
-  ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
+  ctx.fillText([req.city, req.date ? `${prettyDate(req.date)}, ${req.start}–${req.end}` : "", OCCASION_TEXT[data.occasion] || ""].filter(Boolean).join("  ·  ").toUpperCase(), M, M + 120);
   ctx.fillStyle = "#141210"; ctx.font = `64px ${serif}`;
   let y = wrapText(ctx, venue, M, M + 196, W - 2 * M, 74, 2);
 
@@ -717,6 +720,7 @@ function renderResult(data) {
 
   const metaBits = [venue ? venue.name : `${req.venue || ""} (not found on Google Maps)`];
   if (req.date) metaBits.push(`${prettyDate(req.date)}, ${req.start}–${req.end}`);
+  if (OCCASION_TEXT[data.occasion]) metaBits.push(OCCASION_TEXT[data.occasion]);
   const warnings = [];
   if (data.venue_mismatch) {
     warnings.push(`The place found is about ${Math.round(data.venue_mismatch.km)} km from ${data.venue_mismatch.city}. If it is not the right one, check the venue name.`);

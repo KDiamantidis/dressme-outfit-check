@@ -15,6 +15,23 @@ MAX_DAYS_AHEAD = 365
 FORECAST_DAYS = 16  # Open-Meteo forecast range; later dates get no weather (we say so)
 
 
+# Optional occasion: a hint for the advice. It never changes the research or the number of AI calls.
+OCCASIONS: dict[str, tuple[str, str]] = {
+    "date": ("A date", "look a little more polished than the crowd, as long as it stays comfortable"),
+    "birthday": ("A birthday", "festive is welcome: one statement piece is fine"),
+    "after-work": ("After work", "they come straight from work: work clothes are fine, suggest a change that "
+                   "works with what they already wear"),
+    "club": ("A club night", "the door matters most: check shoes and anything sporty"),
+    "dinner": ("A dinner", "they will mostly sit: the top half and the shoes matter most"),
+}
+
+
+def clean_occasion(value: str | None) -> str:
+    """A known occasion key, or '' (unknown values are ignored, not an error)."""
+    v = (value or "").strip().lower()
+    return v if v in OCCASIONS else ""
+
+
 class InputError(ValueError):
     """Bad form input. The message is shown to the user as is."""
 
