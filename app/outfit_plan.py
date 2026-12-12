@@ -756,7 +756,7 @@ def enrich_looks(looks: list[dict], facts: dict, items: dict[str, dict]) -> None
                            "swaps": [{"slot": s, "item_id": it["id"], "name": it.get("name", ""),
                                       "replaces": next((p.get("name", "") for p in lk["pieces"] if p["slot"] == s), "")}
                                      for s, it in swaps]})
-        lk["others"] = others
+        lk["others"] = sorted(others, key=lambda o: -o["score"])
 
 
 def look_item_ids(looks: list[dict]) -> set[str]:

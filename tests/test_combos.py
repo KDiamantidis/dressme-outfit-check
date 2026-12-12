@@ -66,6 +66,7 @@ def test_other_combinations_are_real_different_and_never_under_60_or_above_the_l
     outfit_plan.enrich_looks(looks, f, ITEMS)
     for lk in looks:
         assert 0 < len(lk["others"]) <= 3
+        assert [o["score"] for o in lk["others"]] == sorted((o["score"] for o in lk["others"]), reverse=True)
         seen = set()
         for o in lk["others"]:
             assert MIN <= o["score"] < lk["score"]
