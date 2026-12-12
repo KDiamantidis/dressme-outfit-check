@@ -141,6 +141,14 @@ function setDemoMode(on) {
   if (on) url.searchParams.set("demo", "1"); else url.searchParams.delete("demo");
   history.replaceState(null, "", url);
   updateWardrobeHint();
+  // Recorded runs were made without an occasion: do not offer a choice that would be ignored.
+  const occ = document.querySelector(".occasion");
+  if (occ) {
+    occ.querySelectorAll("input").forEach((i) => { i.disabled = on; });
+    occ.classList.toggle("is-off", on);
+    const note = document.getElementById("occasion-demo-note");
+    if (note) note.hidden = !on;
+  }
 }
 
 async function loadReplays() {
@@ -471,7 +479,7 @@ function scoreBreakdown(data) {
   }
   if (w && w.available && typeof w.min_feels_like_c === "number") {
     const t = Math.round(w.min_feels_like_c);
-    const outer = (o.garments || []).filter((x) => x.type === "outerwear").map((x) => x.name);
+    const outer = (Array.isArray(o.garments) ? o.garments : []).filter((x) => isObj(x) && x.type === "outerwear").map((x) => str(x.name)).filter(Boolean);
     const need = t < 12;
     const text = !need ? `Feels like ${t}° at its coldest: no extra layer needed.`
       : outer.length ? `Feels like ${t}° at ${hhmm(w.coldest_time)}. You have ${outer.join(", ")}: check it is warm enough.`
@@ -485,29 +493,31 @@ function scoreBreakdown(data) {
 function doorPolicy(data) {
   const p = data.profile || {};
   const notes = (p.dress_code_notes || []).filter((n) => typeof n === "string" && n.trim()).slice(0, 4);
-  if (!notes.length) return null;
+  if (!notes.length || data.venue_mismatch) return null; // notes of a different place would mislead
   return el("aside", { class: "door", "aria-label": "Door policy and dress code from reviews" },
     el("p", { class: "door-kicker", text: "At the door" }),
     el("ul", {}, notes.map((n) => el("li", { text: n }))),
-    el("p", { class: "door-source", text: `From ${p.reviews_mentioning_dress_code || notes.length} of ${p.reviews_checked || "the"} Google reviews we read. Rules change: check with the venue.` }),
+    el("p", { class: "door-source", text: (p.reviews_mentioning_dress_code > 0 && p.reviews_checked > 0
+      ? `From ${p.reviews_mentioning_dress_code} of ${p.reviews_checked} Google reviews we read.`
+      : "From the venue's Google reviews.") + " Rules change: check with the venue." }),
   );
 }
 
 function bringList(w) {
   if (!w || !w.available || !(w.hours || []).length) return [];
   const hours = w.hours;
-  const first = (test) => { const h = hours.find(test); return h ? hhmm(h.time) : ""; };
+  const first = (test) => { const h = hours.find((x) => typeof x.feels_like_c === "number" && test(x)); return h ? `from ${hhmm(h.time)}` : ""; };
   const items = [];
   const m = w.min_feels_like_c;
   if (typeof m === "number") {
     if (m < -5) {
       items.push({ what: "A warm winter coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
-      items.push({ what: "Hat and gloves", when: `from ${first((h) => h.feels_like_c < -5)}` });
+      items.push({ what: "Hat and gloves", when: first((h) => h.feels_like_c < -5) });
     } else if (m < 5) items.push({ what: "A warm coat", when: `feels like ${Math.round(m)}° at ${hhmm(w.coldest_time)}` });
-    else if (m < 12) items.push({ what: "A jacket or warm layer", when: `from ${first((h) => h.feels_like_c < 12)}` });
+    else if (m < 12) items.push({ what: "A jacket or warm layer", when: first((h) => h.feels_like_c < 12) });
   }
   const rainy = (w.max_rain_probability || 0) >= 50 || (w.total_precipitation_mm || 0) >= 1;
-  if (rainy) items.push({ what: "An umbrella or a water-resistant jacket", when: w.wettest_time ? `rain most likely at ${hhmm(w.wettest_time)} (${w.max_rain_probability}%)` : `${w.total_precipitation_mm} mm expected` });
+  if (rainy) items.push({ what: "An umbrella or a water-resistant jacket", when: w.wettest_time && (w.max_rain_probability || 0) >= 50 ? `rain most likely at ${hhmm(w.wettest_time)} (${w.max_rain_probability}%)` : `about ${w.total_precipitation_mm} mm expected` });
   if (rainy && typeof m === "number" && m < 3) items.push({ what: "Shoes with grip", when: "wet and near freezing" });
   if ((w.max_wind_kmh || 0) >= 30) items.push({ what: "A windproof outer layer", when: `wind up to ${Math.round(w.max_wind_kmh)} km/h` });
   return items;
@@ -534,7 +544,8 @@ function underTheHood(data) {
   if (p.photos_used) cells.push([String(p.photos_used), "venue photos looked at"]);
   if (p.reviews_checked) cells.push([String(p.reviews_checked), "reviews read"]);
   if (c.main !== undefined) cells.push([`${(c.fast || 0) + (c.main || 0)}`, `Gemini calls (${c.fast || 0} vision, ${c.main || 0} reasoning)`]);
-  if (p.place_id) cells.push([p.from_cache ? "Cached" : "Fresh", p.from_cache ? "crowd profile (kept 7 days)" : "crowd profile, researched now"]);
+  if (p.place_id) cells.push([p.from_cache ? "Cached" : "Fresh", data.replay ? (p.from_cache ? "crowd profile, at recording time" : "crowd profile, researched at recording time")
+    : p.from_cache ? "crowd profile (kept 7 days)" : "crowd profile, researched now"]);
   if (!cells.length) return null;
   return el("section", { class: "block hood" },
     el("h3", { class: "block-title", text: "Under the hood" }),
@@ -575,7 +586,9 @@ async function drawShareCard(data, items) {
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d");
-  try { await document.fonts.ready; } catch { /* system fonts are fine */ }
+  try {
+    await Promise.all(['40px "Bodoni Moda"', 'italic 40px "Bodoni Moda"', '20px Jost', '500 20px Jost'].map((f) => document.fonts.load(f)));
+  } catch { /* system fonts are fine */ }
   const serif = '"Bodoni Moda", Georgia, serif', sans = 'Jost, "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = "#F3EEE6"; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "#141210";
@@ -599,7 +612,7 @@ async function drawShareCard(data, items) {
   ctx.font = `italic 46px ${serif}`;
   y = wrapText(ctx, a.verdict, M, y + 266, W - 2 * M, 56, 2);
 
-  const item = items[a.main_change.wardrobe_item_id];
+  const item = Object.hasOwn(items, a.main_change.wardrobe_item_id) ? items[a.main_change.wardrobe_item_id] : null;
   const img = await loadImg(item && item.image);
   const top = y + 50;
   ctx.fillStyle = "#141210"; ctx.fillRect(M, top - 24, W - 2 * M, 1);
@@ -637,17 +650,24 @@ async function drawShareCard(data, items) {
   ctx.font = `20px ${sans}`; ctx.fillStyle = "#625c53";
   const conf = CONF_TEXT[a.confidence] || "";
   ctx.fillText([conf, data.replay ? "Demo replay" : ""].filter(Boolean).join("  ·  "), M, H - M);
-  ctx.textAlign = "right"; ctx.fillText("Venue data: Google Maps · Weather: Open-Meteo", W - M, H - M); ctx.textAlign = "left";
-  return new Promise((resolve) => cv.toBlob(resolve, "image/png"));
+  const credit = [data.places_used ? "Venue data: Google Maps" : "", data.weather && data.weather.available ? "Weather: Open-Meteo" : ""].filter(Boolean).join(" · ");
+  ctx.textAlign = "right"; ctx.fillText(credit, W - M, H - M); ctx.textAlign = "left";
+  return new Promise((resolve) => { try { cv.toBlob(resolve, "image/png"); } catch { resolve(null); } });
 }
 
 function shareRow(data, items) {
   const fileName = () => `dressme-${(data.venue ? data.venue.name : "check").toLowerCase().replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "")}.png`;
   const status = el("span", { class: "share-status", role: "status" });
+  // Draw once, a moment after the result appears, so Share can open the share sheet straight from the tap
+  // (iOS needs the tap and the share call close together).
+  let blobNow = null;
+  let drawing = null;
+  const draw = () => drawing || (drawing = drawShareCard(data, items).catch(() => null).then((b) => (blobNow = b)));
+  setTimeout(draw, 1200);
   const save = el("button", { type: "button", class: "ghost" }, "Save as image");
   save.addEventListener("click", async () => {
     status.textContent = "Drawing the card…";
-    const blob = await drawShareCard(data, items);
+    const blob = await draw();
     if (!blob) { status.textContent = "Could not draw the image in this browser."; return; }
     const url = URL.createObjectURL(blob);
     const link = el("a", { href: url, download: fileName() });
@@ -659,12 +679,20 @@ function shareRow(data, items) {
   if (navigator.canShare && navigator.share) {
     const share = el("button", { type: "button", class: "ghost" }, "Share");
     share.addEventListener("click", async () => {
-      const blob = await drawShareCard(data, items);
-      const file = blob && new File([blob], fileName(), { type: "image/png" });
+      if (!blobNow) {
+        status.textContent = "Getting the card ready…";
+        const b = await draw();
+        status.textContent = b ? "Ready: tap Share again." : "Could not draw the image in this browser.";
+        return;
+      }
+      const file = new File([blobNow], fileName(), { type: "image/png" });
+      if (!navigator.canShare({ files: [file] })) { status.textContent = "Sharing images is not supported here; use Save as image."; return; }
       try {
-        if (file && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "dressme Outfit Check" });
-        else status.textContent = "Sharing images is not supported here; use Save as image.";
-      } catch { /* the user closed the share sheet */ }
+        await navigator.share({ files: [file], title: "dressme Outfit Check" });
+        status.textContent = "";
+      } catch (err) {
+        if (err && err.name !== "AbortError") status.textContent = "Sharing did not work here; use Save as image.";
+      }
     });
     buttons.push(share);
   }
@@ -909,7 +937,7 @@ async function setupChat(data) {
     const alts = isObj(data.answer) && Array.isArray(data.answer.alternatives) ? data.answer.alternatives : [];
     const alt = alts.find((x) => isObj(x) && Array.isArray(x.wardrobe_item_ids) && x.wardrobe_item_ids.length);
     const altItem = alt && items[alt.wardrobe_item_ids[0]];
-    if (altItem && str(altItem.name)) questions.push(`What if I wear the ${altItem.name.toLowerCase()} instead?`);
+    if (altItem && str(altItem.name)) questions.push(`What if I wear the ${str(altItem.name).toLowerCase()} instead?`);
     questions.push("Is it OK if I skip the change?");
   }
   box.replaceChildren(...questions.slice(0, 3).map((q) => {

@@ -24,7 +24,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from app import llm
-from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, score_guide
+from app.answer import FinalAnswer, FollowUpAnswer, clean_answer, score_guide, strip_ids
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
 from app.prompts import FINAL_NUDGE, FOLLOWUP_NUDGE, system_prompt  # noqa: F401 - re-exported
@@ -458,7 +458,7 @@ def user_brief(req: CheckRequest, findings: dict) -> str:
     own_words = f"My outfit, in my words: {req.outfit_text}\n" if req.outfit_text else ""
     notes = "".join(f"Note: {n}\n" for n in req.notes)
     occ = OCCASIONS.get(req.occasion)
-    occasion = f"Occasion: {occ[0]} ({occ[1]}). It shapes the advice; the score is still the fit with this crowd.\n" if occ else ""
+    occasion = f"Occasion: {occ[0]} ({occ[1]}). It shapes the advice only: the score is still the fit with this crowd (keep it inside score_guide), and never invent a dress code or door policy that is not in the research.\n" if occ else ""
     return (
         f"Venue: {req.venue}\nCity: {req.city}\n"
         f"Time (venue local time): start {start}, end {end}\n{occasion}{own_words}{notes}\n"
@@ -473,7 +473,7 @@ def finalize(session: Session, answer: FinalAnswer, *, total_ms: int, usage: dic
     facts = session.facts
     hits: dict = facts.get("wardrobe_hits", {})
     all_items = {i.id: i.model_dump() for i in wardrobe_mod.load_wardrobe(wardrobe=session.request.wardrobe)}
-    adjustments = clean_answer(answer, facts, set(all_items))
+    adjustments = clean_answer(answer, facts, set(all_items), {i: v.get("name", "") for i, v in all_items.items()})
 
     used_ids = {answer.main_change.wardrobe_item_id} | {i for a in answer.alternatives for i in a.wardrobe_item_ids}
     used_ids.discard("")
@@ -557,7 +557,7 @@ def run_followup(session: Session, message: str, emit: Emit) -> dict:
     total_ms = int((time.perf_counter() - t0) * 1000)
     log.info("follow-up done in %.1fs | gemini main=%d fast=%d", total_ms / 1000, usage["main"], usage["fast"])
     payload = {
-        "reply": ans.reply, "updated_fit_score": score, "items": {i: all_items[i] for i in ids},
+        "reply": strip_ids(ans.reply, {i: v.get("name", "") for i, v in all_items.items()}), "updated_fit_score": score, "items": {i: all_items[i] for i in ids},
         "timing": {"total_ms": total_ms},
         "llm_calls": {"main": usage["main"], "fast": usage["fast"], "models": usage.get("models", {})},
     }

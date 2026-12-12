@@ -123,10 +123,10 @@ def run_scenario(sc: Scenario, mode: str, canned: dict | None) -> dict:
     captured: dict = {}
     real_clean = agent.clean_answer
 
-    def capture_clean(answer, facts, ids):
+    def capture_clean(answer, facts, ids, names=None):
         captured["raw"] = copy.deepcopy(answer.model_dump())
         captured["facts"] = copy.deepcopy(facts)
-        return real_clean(answer, facts, ids)
+        return real_clean(answer, facts, ids, names)
 
     with ExitStack() as stack:
         _stub_tools(stack, sc)

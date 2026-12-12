@@ -154,7 +154,10 @@ def fact_lines(facts: dict, req_city: str = "") -> list[str]:
         lines.append("Too few guests in the venue photos: the crowd style is general knowledge for this kind of "
                      "place, so confidence is low.")
     if profile.get("photo_season") == "summer":
-        lines.append("The venue photos look like summer: used for style and formality only, not for warmth, so confidence is lower.")
+        from app.tools.venue_style import confidence_for
+        lowered = not baseline and confidence_for(profile.get("photos_with_people", 0)) == "high"
+        lines.append("The venue photos look like summer: used for style and formality only, not for warmth"
+                     + (", so confidence is lower." if lowered else "."))
     guide = facts.get("score_guide")
     if guide:
         lines.append(f"Formality: your outfit {guide['outfit_formality']}/5, this crowd {guide['crowd_formality']}/5.")
@@ -196,7 +199,36 @@ def merge_evidence(facts_first: list[str], model_lines: list[str], limit: int = 
 
 # ---- the cleaner ---------------------------------------------------------------------
 
-def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str]) -> list[str]:
+def strip_ids(text: str, names: dict[str, str]) -> str:
+    """Wardrobe ids are for the id fields only: '(shoes-black-boots)' goes away, a bare id becomes the item's name."""
+    if not text or not names:
+        return text
+    out = text
+    for item_id in sorted(names, key=len, reverse=True):
+        if item_id not in out:
+            continue
+        out = re.sub(rf"\s*[\(\[]\s*{re.escape(item_id)}\s*[\)\]]", "", out)
+        out = re.sub(rf"(?<![\w-]){re.escape(item_id)}(?![\w-])", (names[item_id] or "that piece").lower(), out)
+    return out
+
+
+def strip_ids_everywhere(answer: FinalAnswer, names: dict[str, str]) -> bool:
+    """Apply strip_ids to every text the user reads. Returns True if anything changed."""
+    before = answer.model_dump_json()
+    answer.verdict = strip_ids(answer.verdict, names)
+    answer.reasons = [strip_ids(r, names) for r in answer.reasons]
+    answer.main_change.change = strip_ids(answer.main_change.change, names)
+    answer.main_change.why = strip_ids(answer.main_change.why, names)
+    for alt in answer.alternatives:
+        alt.title, alt.why = strip_ids(alt.title, names), strip_ids(alt.why, names)
+    answer.weather.summary = strip_ids(answer.weather.summary, names)
+    answer.weather.bring = strip_ids(answer.weather.bring, names)
+    answer.fit_notes = strip_ids(answer.fit_notes, names)
+    answer.evidence = [strip_ids(e, names) for e in answer.evidence]
+    return answer.model_dump_json() != before
+
+
+def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str], names: dict[str, str] | None = None) -> list[str]:
     """Make the model's answer follow the facts (in place). Returns notes on what was changed (for the log)."""
     changed: list[str] = []
 
@@ -267,6 +299,8 @@ def clean_answer(answer: FinalAnswer, facts: dict, wardrobe_ids: set[str]) -> li
         answer.fit_notes = ""
 
     answer.evidence = merge_evidence(fact_lines(facts), answer.evidence)
+    if names and strip_ids_everywhere(answer, names):
+        changed.append("wardrobe ids removed from the text")
     if changed:
         log.info("answer adjusted: %s", "; ".join(changed))
     return changed

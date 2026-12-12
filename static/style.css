@@ -329,6 +329,8 @@ button:disabled { opacity: 0.55; cursor: progress; }
 
 /* ---------- occasion chips ---------- */
 .occasion { margin-top: 20px; }
+.occasion.is-off .occasion-chips { opacity: 0.45; }
+.occasion.is-off label { cursor: not-allowed; }
 .occasion .optional { text-transform: none; letter-spacing: 0; color: var(--muted); }
 .occasion-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .occasion-chips label { position: relative; cursor: pointer; }

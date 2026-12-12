@@ -207,3 +207,27 @@ def test_summer_photos_lower_high_confidence_to_medium():
     assert evidence_confidence(facts) == "medium"
     facts["profile"]["photo_season"] = "winter"
     assert evidence_confidence(facts) == "high"
+
+
+def test_wardrobe_ids_never_reach_the_text():
+    from app.answer import strip_ids
+    names = {"shoes-black-boots": "Black leather boots", "coat": "Navy wool coat"}
+    assert strip_ids("Swapping to your black boots (shoes-black-boots) is a great idea.", names) == \
+        "Swapping to your black boots is a great idea."
+    assert strip_ids("Wear shoes-black-boots tonight [coat]", names) == "Wear black leather boots tonight"
+    assert strip_ids("A raincoat is good", names) == "A raincoat is good"  # 'coat' inside a word stays
+    a = answer(reasons=["Add coat for the cold"], main_change={"change": "Wear the coat (coat)", "why": "warm",
+                                                              "wardrobe_item_id": "coat"})
+    notes = clean_answer(a, facts(), IDS, {"coat": "Navy wool coat"})
+    assert a.main_change.change == "Wear the navy wool coat"
+    assert a.reasons[0] == "Add navy wool coat for the cold"
+    assert a.main_change.wardrobe_item_id == "coat"  # the id field itself is kept
+    assert "wardrobe ids removed from the text" in notes
+
+
+def test_summer_line_only_claims_lower_confidence_when_it_was_lowered():
+    from app.answer import fact_lines
+    hi = fact_lines(facts(profile={"photos_used": 10, "photos_with_people": 8, "photo_season": "summer"}))
+    lo = fact_lines(facts(profile={"photos_used": 10, "photos_with_people": 4, "photo_season": "summer"}))
+    assert any("so confidence is lower" in x for x in hi)
+    assert not any("so confidence is lower" in x for x in lo) and any("look like summer" in x for x in lo)
