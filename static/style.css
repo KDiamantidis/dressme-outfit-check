@@ -633,7 +633,7 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .score { display: flex; flex-direction: column; align-items: flex-start; }
 .looks-est { margin-top: 14px; font-size: 14px; font-style: italic; color: var(--muted); }
 .looks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 36px; }
-.look-card { padding-top: 22px; border-top: 1px solid var(--line); }
+.look-card { min-width: 0; padding-top: 22px; border-top: 1px solid var(--line); } /* min-width: lets the pieces row scroll on phones instead of widening the page */
 .look-card.is-best { border-top-color: var(--ink); }
 .look-head { display: flex; align-items: center; gap: 16px; }
 .look-n { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }

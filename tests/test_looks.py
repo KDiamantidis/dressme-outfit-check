@@ -270,3 +270,8 @@ def test_form_asks_about_you_before_the_outfit_and_has_no_photo_cap_text():
     assert where < when < about < wear
     assert "Up to 4" not in html and "Worn, or laid out flat." in html
     assert 'id="night-note"' not in html
+
+
+def test_look_cards_can_shrink_so_the_pieces_row_scrolls_on_phones():
+    css = client.get("/static/style.css").text
+    assert ".look-card { min-width: 0;" in css  # else the scroller widens the whole page on a 390 px phone
