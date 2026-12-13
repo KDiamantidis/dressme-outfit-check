@@ -6,39 +6,39 @@
    "id": "01",
    "title": "hero",
    "start": 0,
-   "end": 9.7,
+   "end": 9.01,
    "planned": [
     0,
     9
    ],
-   "late": 0.7
+   "late": 0.01
   },
   {
    "id": "02",
    "title": "where",
-   "start": 9.7,
-   "end": 24.01,
+   "start": 9.01,
+   "end": 24,
    "planned": [
     9,
     24
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "03",
    "title": "when-and-trip",
-   "start": 24.01,
-   "end": 38,
+   "start": 24,
+   "end": 38.01,
    "planned": [
     24,
     38
    ],
-   "late": 0
+   "late": 0.01
   },
   {
    "id": "04",
    "title": "about-you",
-   "start": 38,
+   "start": 38.01,
    "end": 46.01,
    "planned": [
     38,
@@ -50,28 +50,28 @@
    "id": "05",
    "title": "outfit",
    "start": 46.01,
-   "end": 62,
+   "end": 62.01,
    "planned": [
     46,
     62
    ],
-   "late": 0
+   "late": 0.01
   },
   {
    "id": "06",
    "title": "research",
-   "start": 62,
-   "end": 84,
+   "start": 62.01,
+   "end": 84.01,
    "planned": [
     62,
     84
    ],
-   "late": 0
+   "late": 0.01
   },
   {
    "id": "07",
    "title": "looks",
-   "start": 84,
+   "start": 84.01,
    "end": 120.01,
    "planned": [
     84,
@@ -83,34 +83,34 @@
    "id": "08",
    "title": "weather-and-why",
    "start": 120.01,
-   "end": 134,
+   "end": 134.01,
    "planned": [
     120,
     134
    ],
-   "late": 0
+   "late": 0.01
   },
   {
    "id": "09",
    "title": "compare",
-   "start": 134,
-   "end": 162.01,
+   "start": 134.01,
+   "end": 162,
    "planned": [
     134,
     162
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "10",
    "title": "closing",
-   "start": 162.01,
-   "end": 172.01,
+   "start": 162,
+   "end": 172,
    "planned": [
     162,
     172
    ],
-   "late": 0.01
+   "late": 0
   }
  ],
  "errors": []

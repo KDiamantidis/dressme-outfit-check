@@ -125,7 +125,7 @@ def main() -> None:
     ap.add_argument("--live-url", default="[live URL]")
     ap.add_argument("--repo-url", default="[GitHub URL]")
     ap.add_argument("--ww", default="work-work-walk")
-    ap.add_argument("--vog", default="vog-club-men")  # same wardrobe as the Work-Work run, like the page's comparison
+    ap.add_argument("--vog", default="vog-club-men-picked")  # the same three pieces as the Work-Work run, like the page's comparison
     ap.add_argument("--seconds", help="override the check time shown (e.g. '5–30 s')")
     ap.add_argument("--pdf", action="store_true", help="only combine docs/submission/slides/*.png into slides.pdf")
     args = ap.parse_args()

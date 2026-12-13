@@ -27,7 +27,7 @@ You pick the city, then the venue, from suggestions as you type, and the hours w
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence; looks checked in code: real pieces only, no duplicates, clearly different, none under 60, look 1 never below your score
-- 8-scenario evaluation + 659 tests; recorded demo replay with no AI calls
+- 8-scenario evaluation + 660 tests; recorded demo replay with no AI calls
 - A check takes usually 5–30 seconds, up to about a minute when the AI is busy
 - Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*

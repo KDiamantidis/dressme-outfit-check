@@ -23,7 +23,7 @@ const page = await browser.newPage({ deviceScaleFactor: 1 });
 // cover
 await page.setViewportSize({ width: 1600, height: 900 });
 // Served from the app's origin: fonts are only loaded same-origin.
-await page.route(`${base}/__cover.html`, (r) => r.fulfill({ body: readFileSync(`${sub}/cover.html`), contentType: "text/html" }));
+await page.route(`${base}/__cover.html`, (r) => r.fulfill({ body: readFileSync(`${sub}/cover.html`, "utf8").replaceAll("http://localhost:8000", base), contentType: "text/html" }));
 await page.goto(`${base}/__cover.html`);
 await page.evaluate(async () => { await document.fonts.ready; });
 await page.waitForTimeout(800);

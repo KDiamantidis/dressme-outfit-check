@@ -107,7 +107,7 @@ in any of them:
   look 1, a coat only when the trip or the weather needs one, at most one accessory, scores 0–100, look 1
   never below your score, looks clearly different from each other, none under 60. Still ONE reasoning call
   per check.
-- **Tested.** 659 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Tested.** 660 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
