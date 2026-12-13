@@ -286,7 +286,7 @@ About 2½ hours in total. Do it in this order.
 
 ### 3. Video assembly (about 30 min)
 1. Open `docs/submission/video/full-silent.mp4` in your editor (Clipchamp on Windows is fine). It is 2:52 and already follows the script times.
-2. Put each audio block at its start time: 0:00, 0:09, 0:24, 0:38, 0:46, 1:02, 1:24, 2:00, 2:14, 2:42. If a block runs long, move the next one a second later; the screen holds at the end of each scene.
+2. Put each audio block at its start time: 0:00, 0:09, 0:24, 0:32, 0:46, 1:02, 1:24, 2:00, 2:14, 2:42. If a block runs long, move the next one a second later; the screen holds at the end of each scene.
 3. Optional: soft music at −25 dB. Export 1080p MP4 (under 3:00). The scene clips `scene-XX-*.mp4` are there if you want to cut or reorder.
 4. Upload (YouTube unlisted, or where the form wants it) and copy the link.
    Without an editor, one voice file `voice.mp3` for the whole text: `ffmpeg -i docs/submission/video/full-silent.mp4 -i voice.mp3 -c:v copy -c:a aac -shortest final.mp4`
@@ -318,4 +318,4 @@ About 2½ hours in total. Do it in this order.
 - Outfit photos: up to 10 (accessories fit too), still ONE fast-model call; one constant `MAX_OUTFIT_PHOTOS` in `app/images.py` for server, analysis, session and recorder. The drop zone says "Add photos. Worn, or laid out flat." Size limits unchanged (8 MB each, shrunk to 1024 px).
 - Form order: Where, When, **About you**, Getting there, What you plan to wear: the wardrobe panel follows the style before the outfit is picked.
 - Pitch: "A plug-in AI stylist agent: any fashion, wardrobe or try-on app can add venue-aware advice through our API." and "We found no app that researches the real venue, the weather for the whole night and your trip, with your own wardrobe." in the description, slides 6–7, README, About page and video scenes 02 and 10 (same timings and word counts). README documents `POST /api/check` as a simple API (fields, curl, SSE JSON from the real Work-Work run, errors, limits); nothing new was built for it.
-- Note: the recorded video clips still show the old form order and the old night note in scene 03 (the voice-over for 03 does not mention it).
+- Video recorded again with the current form. Scenes 03 and 04 swapped to follow the form: 03 About you (0:24–0:32), 04 When + Getting there (0:32–0:46); every other scene and time unchanged. `video_script.md`, `voiceover.txt` and `scripts/record_video.mjs` follow the new order.

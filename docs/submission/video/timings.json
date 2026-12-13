@@ -1,22 +1,22 @@
 {
  "replay": "work-work-walk",
- "offset_s": 1.81,
+ "offset_s": 1.84,
  "scenes": [
   {
    "id": "01",
    "title": "hero",
    "start": 0,
-   "end": 9.01,
+   "end": 10.12,
    "planned": [
     0,
     9
    ],
-   "late": 0.01
+   "late": 1.12
   },
   {
    "id": "02",
    "title": "where",
-   "start": 9.01,
+   "start": 10.12,
    "end": 24,
    "planned": [
     9,
@@ -26,74 +26,74 @@
   },
   {
    "id": "03",
-   "title": "when-and-trip",
+   "title": "about-you",
    "start": 24,
-   "end": 38.01,
+   "end": 32,
    "planned": [
     24,
-    38
+    32
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "04",
-   "title": "about-you",
-   "start": 38.01,
-   "end": 46.01,
+   "title": "when-and-trip",
+   "start": 32,
+   "end": 46,
    "planned": [
-    38,
+    32,
     46
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "05",
    "title": "outfit",
-   "start": 46.01,
-   "end": 62.01,
+   "start": 46,
+   "end": 62,
    "planned": [
     46,
     62
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "06",
    "title": "research",
-   "start": 62.01,
-   "end": 84.01,
+   "start": 62,
+   "end": 84,
    "planned": [
     62,
     84
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "07",
    "title": "looks",
-   "start": 84.01,
-   "end": 120.01,
+   "start": 84,
+   "end": 120,
    "planned": [
     84,
     120
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "08",
    "title": "weather-and-why",
-   "start": 120.01,
-   "end": 134.01,
+   "start": 120,
+   "end": 134,
    "planned": [
     120,
     134
    ],
-   "late": 0.01
+   "late": 0
   },
   {
    "id": "09",
    "title": "compare",
-   "start": 134.01,
+   "start": 134,
    "end": 162,
    "planned": [
     134,

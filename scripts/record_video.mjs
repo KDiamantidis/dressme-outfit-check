@@ -25,8 +25,8 @@ mkdirSync(RAW, { recursive: true });
 export const SCENES = [
   ["01", "hero", 0, 9],
   ["02", "where", 9, 24],
-  ["03", "when-and-trip", 24, 38],
-  ["04", "about-you", 38, 46],
+  ["03", "about-you", 24, 32],
+  ["04", "when-and-trip", 32, 46],
   ["05", "outfit", 46, 62],
   ["06", "research", 62, 84],
   ["07", "looks", 84, 120],
@@ -155,18 +155,19 @@ await scene(1, async () => {
 });
 
 await scene(2, async () => {
+  await scrollTo(page.locator("#style-label"));
+  const style = req.style || (req.wardrobe === "women" ? "womenswear" : "menswear");
+  await point(page.locator(`label:has(input[name="style"][value="${style}"])`), { click: true, pause: 500 });
+  await point(page.locator(`label:has(input[name="age"][value="${req.age || "25-34"}"])`), { click: true, pause: 500 });
+});
+
+await scene(3, async () => {
+  await scrollTo(page.locator("#start-h"));
   await point(page.locator("#start-h"), { pause: 900 });
   await point(page.locator("#end-h"), { pause: 900 });
   await scrollTo(page.locator("#trip"));
   await point(page.locator("#origin-text"), { pause: 1200, dx: 0.3 });
   await point(page.locator('#trip label:has(input:checked)').first(), { pause: 1200 });
-});
-
-await scene(3, async () => {
-  await scrollTo(page.locator("#style-label"));
-  const style = req.style || (req.wardrobe === "women" ? "womenswear" : "menswear");
-  await point(page.locator(`label:has(input[name="style"][value="${style}"])`), { click: true, pause: 500 });
-  await point(page.locator(`label:has(input[name="age"][value="${req.age || "25-34"}"])`), { click: true, pause: 500 });
 });
 
 await scene(4, async () => {

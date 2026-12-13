@@ -7,11 +7,11 @@ A black hoodie, black jeans, white sneakers. Is that right for tonight? It depen
 [02] 0:09 - 0:24  (30 words in 15 s)
 dressme is a stylist agent that any fashion, wardrobe or try-on app can plug in. It starts with the place. I pick the city, then the venue: Work-Work, in Trondheim.
 
-[03] 0:24 - 0:38  (25 words in 14 s)
-I'm out from eleven until three. I walk there from Bakklandet. So the walk home matters too, in the cold, at three in the morning.
-
-[04] 0:38 - 0:46  (16 words in 8 s)
+[03] 0:24 - 0:32  (16 words in 8 s)
 A few words about me. This stays in my browser, and it only tunes the advice.
+
+[04] 0:32 - 0:46  (25 words in 14 s)
+I'm out from eleven until three. I walk there from Bakklandet. So the walk home matters too, in the cold, at three in the morning.
 
 [05] 0:46 - 1:02  (31 words in 16 s)
 Now my outfit. I tap three pieces in my wardrobe. Each piece has a photo and real details: material, sleeves, length, fit. I can also add photos, or just describe it.
