@@ -438,6 +438,17 @@ def _core_sig(pieces: list[dict]) -> frozenset:
     return frozenset((p["slot"], p["item_id"] or f"keep:{p['name'].lower()}") for p in pieces if p["slot"] in CORE)
 
 
+def short_label(text: str, limit: int = 80) -> str:
+    """Cut a label at a word, never in the middle of one ('… boots with sh')."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    words = text[: limit + 1].rsplit(" ", 1)[0].split(" ")
+    while len(words) > 1 and words[-1].lower().strip("+,:;-") in {"", "with", "and", "a", "the", "of", "in", "+"}:
+        words.pop()
+    return " ".join(words).rstrip(" +,:;-") + "…"
+
+
 def intention_for(pieces: list[dict], ref: list[dict]) -> str:
     """Plain words for a look built in code: what it does compared with `ref`, then its new key pieces,
     e.g. 'Dressier and bolder: red dress + black pointed pumps'."""
@@ -458,7 +469,7 @@ def intention_for(pieces: list[dict], ref: list[dict]) -> str:
         words.append("sleek")
     head = " and ".join(words[:2]) or "another way"
     names = " + ".join(p["name"][:1].lower() + p["name"][1:] for p in new[:2])
-    return f"{head[:1].upper()}{head[1:]}: {names}"[:80] if names else f"{head[:1].upper()}{head[1:]}"
+    return short_label(f"{head[:1].upper()}{head[1:]}: {names}") if names else f"{head[:1].upper()}{head[1:]}"
 
 
 def build_looks(answer: dict, facts: dict, items: dict[str, dict], candidates: dict, *,
@@ -510,7 +521,7 @@ def build_looks(answer: dict, facts: dict, items: dict[str, dict], candidates: d
                 break
             continue
         ref = looks[0]["pieces"] if looks else [{**g, "slot": g["type"]} for g in kept_garments(facts)]
-        intention = " ".join(str(r.get("intention") or "").split())[:80] or intention_for(pieces, ref)
+        intention = short_label(" ".join(str(r.get("intention") or "").split())) or intention_for(pieces, ref)
         looks.append({"intention": intention, "score": s, "pieces": pieces, "by": plan["suggested_by"]})
     if enrich:
         enrich_looks(looks, facts, items)
@@ -628,6 +639,10 @@ def _warmth_of(it: dict) -> tuple[int, int, int, int]:
 def _cold_where(nt: dict, facts: dict) -> str:
     """'for the walk home at −12°C' / 'for a −12°C night' / '' (no forecast)."""
     trip = facts.get("travel") or {}
+    if trip.get("available"):
+        legs = [x for x in (trip.get("home"), trip.get("there")) if isinstance(x, dict)]
+        if trip.get("mode") == "taxi" or (legs and all(x.get("minutes", 0) <= 5 for x in legs)):
+            return ""  # door to door: warmth is not a reason to pick a piece
     if trip.get("available") and trip.get("mode") in ("walk", "transit"):
         legs = [x for x in (trip.get("home"), trip.get("there")) if isinstance(x, dict) and x.get("minutes", 0) > 5
                 and isinstance(x.get("feels_like_c"), (int, float))]

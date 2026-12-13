@@ -201,16 +201,20 @@ def test_check_payload_has_the_full_outfit_and_both_scores(monkeypatch):
 
 
 def test_recordings_without_a_full_outfit_get_one_in_code():
+    # an older recording has only the answer: take a real one and remove what newer runs add
     r = replays.find("work-work-walk")
-    data = [e for e in replays.check_events(r) if e["event"]["type"] == "result"][0]["event"]["data"]
-    assert data["suggested_by"] == "code"
-    pieces = data["outfit_plan"]
-    assert [p["slot"] for p in pieces] == ["outerwear", "top", "bottom", "shoes"]
-    assert pieces[0]["main"] and pieces[0]["name"] == "Navy wool overcoat"
-    assert data["answer"]["suggested_score"] >= data["answer"]["fit_score"]
-    assert all(i in data["items"] for p in pieces for i in p["also_works"])
-    vog = [e for e in replays.check_events(replays.find("vog-club-men")) if e["event"]["type"] == "result"][0]["event"]["data"]
-    assert vog["answer"]["suggested_score"] > vog["answer"]["fit_score"]  # the shirt lifts the formality
+    data = [e for e in r["events"] if e["event"]["type"] == "result"][0]["event"]["data"]
+    old = {k: v for k, v in data.items() if k not in ("looks", "outfit_plan", "suggested_by")}
+    old["answer"] = {k: v for k, v in data["answer"].items() if k != "suggested_score"}
+    up = replays.with_outfit_plan(old, "men")
+    assert up["suggested_by"] == "code"
+    pieces = up["outfit_plan"]
+    assert pieces and pieces[0]["main"] and pieces[0]["item_id"] == data["answer"]["main_change"]["wardrobe_item_id"]
+    assert {"top", "bottom", "shoes"} <= {p["slot"] for p in pieces}
+    assert up["answer"]["suggested_score"] >= up["answer"]["fit_score"]
+    assert all(i in up["items"] for p in pieces for i in p["also_works"])
+    # a recording that already has looks is left as it is
+    assert replays.with_outfit_plan(data, "men") is data
 
 
 def test_page_shows_the_fit_badges_and_the_looks():

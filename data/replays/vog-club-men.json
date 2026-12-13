@@ -1,18 +1,23 @@
 {
  "id": "vog-club-men",
- "title": "VOG CLUB, Thessaloniki (men)",
+ "title": "VOG CLUB, Thessaloniki (men, taxi)",
  "order": 30,
- "recorded_at": "2026-12-12T11:40+00:00",
+ "recorded_at": "2026-12-13T09:08+00:00",
  "note": "Recorded real run (real Google Maps, Open-Meteo and Gemini calls), with its real timing.",
  "request": {
   "venue": "VOG CLUB Thessaloniki",
   "city": "Thessaloniki",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "start": "23:00",
   "end": "03:00",
   "outfit_text": "black jeans, white sneakers, grey hoodie",
   "wardrobe": "men",
-  "photo": false
+  "photo": false,
+  "photos": 0,
+  "style": "menswear",
+  "age": "25-34",
+  "travel_mode": "taxi",
+  "origin_text": "Kalamaria"
  },
  "events": [
   {
@@ -30,7 +35,7 @@
    }
   },
   {
-   "t": 4,
+   "t": 5,
    "event": {
     "type": "step",
     "tool": "analyze_outfit",
@@ -38,17 +43,17 @@
    }
   },
   {
-   "t": 451,
+   "t": 523,
    "event": {
     "type": "step",
     "tool": "find_venue",
     "text": "Found VOG CLUB Thessaloniki — 26is Oktovriou 23, Thessaloniki 564 27, Greece",
     "done": true,
-    "ms": 448
+    "ms": 519
    }
   },
   {
-   "t": 452,
+   "t": 524,
    "event": {
     "type": "step",
     "tool": "build_venue_style_profile",
@@ -56,7 +61,7 @@
    }
   },
   {
-   "t": 453,
+   "t": 524,
    "event": {
     "type": "step",
     "tool": "get_weather_window",
@@ -64,7 +69,7 @@
    }
   },
   {
-   "t": 454,
+   "t": 526,
    "event": {
     "type": "step",
     "tool": "build_venue_style_profile",
@@ -74,7 +79,7 @@
    }
   },
   {
-   "t": 454,
+   "t": 526,
    "event": {
     "type": "step",
     "tool": "build_venue_style_profile",
@@ -84,102 +89,391 @@
    }
   },
   {
-   "t": 743,
+   "t": 777,
    "event": {
     "type": "step",
     "tool": "get_weather_window",
-    "text": "Coldest moment: 4°C, feels like -2°C at 01:00",
+    "text": "Coldest moment: 1°C, feels like -2°C at 01:00",
     "done": true,
-    "ms": 290
+    "ms": 252
    }
   },
   {
-   "t": 6211,
+   "t": 1402,
    "event": {
     "type": "step",
     "tool": "analyze_outfit",
-    "text": "Your outfit (your description): casual, comfortable, everyday streetwear, formality 1/5",
+    "text": "Your outfit (your description): casual everyday comfort, formality 2/5",
     "done": true,
-    "ms": 6206
+    "ms": 1397
    }
   },
   {
-   "t": 6212,
+   "t": 1403,
+   "event": {
+    "type": "step",
+    "tool": "travel",
+    "text": "Counting your time outside on the way…"
+   }
+  },
+  {
+   "t": 1665,
+   "event": {
+    "type": "step",
+    "tool": "travel",
+    "text": "≈ 2 min outside by taxi home at 03:00, feels like −2°C → no coat needed.",
+    "done": true,
+    "ms": 262
+   }
+  },
+  {
+   "t": 1667,
    "event": {
     "type": "step",
     "tool": "search_wardrobe",
-    "text": "Searching your wardrobe for outerwear, shoes, top…"
+    "text": "Searching your wardrobe for shoes, top, bottom, accessory…"
    }
   },
   {
-   "t": 6213,
+   "t": 1670,
    "event": {
     "type": "step",
     "tool": "search_wardrobe",
-    "text": "Found 9 options in your wardrobe",
+    "text": "Found 12 options in your wardrobe",
     "done": true,
-    "ms": 1
+    "ms": 3
    }
   },
   {
-   "t": 6215,
+   "t": 1673,
    "event": {
     "type": "step",
     "text": "Comparing your outfit with the crowd and the weather…"
    }
   },
   {
-   "t": 27572,
+   "t": 4663,
    "event": {
     "type": "result",
     "data": {
-     "session_id": "50328c2c94f24ae799ee6556375b7cd9",
+     "session_id": "81b7dbcaa25249e087dacda126026709",
      "answer": {
-      "verdict": "Too casual — swap your hoodie for a button-up shirt",
-      "fit_score": 40,
+      "verdict": "Elevate your outfit for a smart club",
+      "fit_score": 62,
       "reasons": [
-       "The crowd at VOG CLUB dresses in smart casual nightlife wear like dark shirts and blazers, while a hoodie is two steps too casual.",
-       "Your black jeans match the crowd's dark tones, but the overall look needs a smarter top to fit in.",
-       "White sporty sneakers read very casual for a upscale live venue at night."
+       "The crowd at VOG CLUB dresses in smart-casual dark tones like blazers and dark shirts.",
+       "Your grey hoodie and sporty white sneakers are a bit too casual for this venue."
       ],
       "main_change": {
-       "change": "Swap your grey hoodie for your dark striped button-up shirt.",
-       "why": "A dark button-up instantly lifts your formality to match the smart casual live music crowd.",
-       "wardrobe_item_id": "top-striped-shirt"
+       "change": "Swap the grey hoodie for your black V-neck sweater",
+       "why": "A black sweater elevates your formality level to match the smart-casual crowd in the venue.",
+       "wardrobe_item_id": "top-black-vneck-sweater"
       },
       "alternatives": [
        {
-        "title": "Upgrade your shoes to leather boots",
+        "title": "Upgrade your shoes",
         "wardrobe_item_ids": [
          "shoes-brown-chelsea-boots"
         ],
-        "why": "Swapping white sneakers for brown leather Chelsea boots adds polish and keeps the outfit sharp."
+        "why": "Replacing sneakers with leather Chelsea boots adds instant polish while keeping your black jeans."
        },
        {
-        "title": "Add a tailored warm coat for late night",
+        "title": "Switch to charcoal chinos",
         "wardrobe_item_ids": [
-         "outer-navy-wool-overcoat"
+         "bottom-charcoal-chinos"
         ],
-        "why": "Layering a navy wool overcoat over your outfit keeps you warm in sub-zero feels-like temperatures while looking smart."
+        "why": "Charcoal chinos offer a dressier bottom option that aligns nicely with the venue's vibe."
        }
       ],
       "weather": {
-       "summary": "3.6°C to 4.2°C, feels like -2.5°C around 01:00 with strong winds, dry",
-       "bring": "Wear a heavy wool coat over your indoor layers for protection against cold wind gusts."
+       "summary": "1.4°C, feels like -2.3°C at 01:00, dry",
+       "bring": "No heavy coat needed for a 2-minute door-to-door taxi trip, but keep warm inside."
       },
       "fit_notes": "",
       "evidence": [
        "7 of 10 venue photos show guests' clothing.",
        "0 of 5 guest reviews mention a dress code or the door.",
-       "Formality: your outfit 1/5, this crowd 3/5.",
+       "Formality: your outfit 2/5, this crowd 3/5.",
        "Your outfit is from your description (no photo).",
        "Hourly forecast for 23:00–03:00 from Open-Meteo.",
-       "The crowd's target formality is 3/5; your current outfit scores 1/5.",
-       "Temperatures will feel like -2.5°C with winds up to 25.8 km/h between 23:00 and 03:00."
+       "Travel is around 2 minutes outside by taxi, so an outer layer is optional."
       ],
-      "confidence": "high"
+      "confidence": "high",
+      "suggested_score": 85
      },
+     "looks": [
+      {
+       "intention": "Smart-casual dark tones: black sweater + black jeans",
+       "score": 85,
+       "pieces": [
+        {
+         "slot": "top",
+         "keep": false,
+         "main": true,
+         "name": "Black V-neck sweater",
+         "item_id": "top-black-vneck-sweater",
+         "color": "black",
+         "formality": 3,
+         "warmth": 3,
+         "why": "Black V-neck sweater: instantly matches the crowd's dark smart-casual style.",
+         "also_works": [
+          "top-striped-shirt",
+          "top-light-blue-sweater"
+         ],
+         "why_pick": "Wool: goes better with the rest of the look.",
+         "also": [
+          {
+           "id": "top-striped-shirt",
+           "score": 79
+          },
+          {
+           "id": "top-light-blue-sweater",
+           "score": 83
+          }
+         ]
+        },
+        {
+         "slot": "bottom",
+         "keep": true,
+         "main": false,
+         "name": "black jeans",
+         "item_id": "",
+         "color": "black",
+         "formality": 2,
+         "why": "Black jeans: versatile dark denim that fits well with the nightclub atmosphere.",
+         "also_works": [],
+         "why_pick": "",
+         "also": []
+        },
+        {
+         "slot": "shoes",
+         "keep": false,
+         "main": false,
+         "name": "Brown leather Chelsea boots",
+         "item_id": "shoes-brown-chelsea-boots",
+         "color": "dark brown",
+         "formality": 3,
+         "warmth": 3,
+         "why": "Brown Chelsea boots: elevates your footwear to a smart-casual level.",
+         "also_works": [
+          "shoes-black-work-boots",
+          "shoes-shearling-cuff-boots"
+         ],
+         "why_pick": "",
+         "also": [
+          {
+           "id": "shoes-black-work-boots",
+           "score": 68
+          },
+          {
+           "id": "shoes-shearling-cuff-boots",
+           "score": 67
+          }
+         ]
+        }
+       ],
+       "by": "agent",
+       "others": [
+        {
+         "score": 83,
+         "label": "Dressier and sleek: black tailored trousers",
+         "swaps": [
+          {
+           "slot": "bottom",
+           "item_id": "bottom-black-trousers",
+           "name": "Black tailored trousers",
+           "replaces": "black jeans"
+          }
+         ]
+        },
+        {
+         "score": 81,
+         "label": "Bolder: light blue sweater + charcoal chinos",
+         "swaps": [
+          {
+           "slot": "top",
+           "item_id": "top-light-blue-sweater",
+           "name": "Light blue sweater",
+           "replaces": "Black V-neck sweater"
+          },
+          {
+           "slot": "bottom",
+           "item_id": "bottom-charcoal-chinos",
+           "name": "Charcoal chinos",
+           "replaces": "black jeans"
+          }
+         ]
+        },
+        {
+         "score": 81,
+         "label": "Dressier and bolder: orange V-neck sweater + grey wool trousers",
+         "swaps": [
+          {
+           "slot": "top",
+           "item_id": "top-orange-vneck-sweater",
+           "name": "Orange V-neck sweater",
+           "replaces": "Black V-neck sweater"
+          },
+          {
+           "slot": "bottom",
+           "item_id": "bottom-grey-wool-trousers",
+           "name": "Grey wool trousers",
+           "replaces": "black jeans"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "outfit_plan": [
+      {
+       "slot": "top",
+       "keep": false,
+       "main": true,
+       "name": "Black V-neck sweater",
+       "item_id": "top-black-vneck-sweater",
+       "color": "black",
+       "formality": 3,
+       "warmth": 3,
+       "why": "Black V-neck sweater: instantly matches the crowd's dark smart-casual style.",
+       "also_works": [
+        "top-striped-shirt",
+        "top-light-blue-sweater"
+       ],
+       "why_pick": "Wool: goes better with the rest of the look.",
+       "also": [
+        {
+         "id": "top-striped-shirt",
+         "score": 79
+        },
+        {
+         "id": "top-light-blue-sweater",
+         "score": 83
+        }
+       ]
+      },
+      {
+       "slot": "bottom",
+       "keep": true,
+       "main": false,
+       "name": "black jeans",
+       "item_id": "",
+       "color": "black",
+       "formality": 2,
+       "why": "Black jeans: versatile dark denim that fits well with the nightclub atmosphere.",
+       "also_works": [],
+       "why_pick": "",
+       "also": []
+      },
+      {
+       "slot": "shoes",
+       "keep": false,
+       "main": false,
+       "name": "Brown leather Chelsea boots",
+       "item_id": "shoes-brown-chelsea-boots",
+       "color": "dark brown",
+       "formality": 3,
+       "warmth": 3,
+       "why": "Brown Chelsea boots: elevates your footwear to a smart-casual level.",
+       "also_works": [
+        "shoes-black-work-boots",
+        "shoes-shearling-cuff-boots"
+       ],
+       "why_pick": "",
+       "also": [
+        {
+         "id": "shoes-black-work-boots",
+         "score": 68
+        },
+        {
+         "id": "shoes-shearling-cuff-boots",
+         "score": 67
+        }
+       ]
+      }
+     ],
+     "suggested_by": "agent",
      "items": {
+      "shoes-shearling-cuff-boots": {
+       "id": "shoes-shearling-cuff-boots",
+       "name": "Dark winter boots with shearling cuff",
+       "type": "shoes",
+       "color": "charcoal",
+       "style": "boots, shearling cuff, warm, winter",
+       "formality": 2,
+       "warmth": 5,
+       "image": "/wardrobes/photos/px-3848277-boots.jpg",
+       "credit": "Alexas_Fotos / Pixabay",
+       "source_url": "https://pixabay.com/photos/winter-boots-womens-boots-3848277/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "",
+       "fit": ""
+      },
+      "top-light-blue-sweater": {
+       "id": "top-light-blue-sweater",
+       "name": "Light blue sweater",
+       "type": "top",
+       "color": "light blue",
+       "style": "soft knit, smart casual",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-blue-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "knit",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
+      },
+      "top-black-vneck-sweater": {
+       "id": "top-black-vneck-sweater",
+       "name": "Black V-neck sweater",
+       "type": "top",
+       "color": "black",
+       "style": "wool, v-neck, layering, smart",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-black-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "wool",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
+      },
+      "bottom-charcoal-chinos": {
+       "id": "bottom-charcoal-chinos",
+       "name": "Charcoal chinos",
+       "type": "bottom",
+       "color": "charcoal",
+       "style": "cotton twill, chino, smart casual",
+       "formality": 3,
+       "warmth": 2,
+       "image": "/wardrobes/photos/px-4768259.jpg",
+       "credit": "Jirreaux / Pixabay",
+       "source_url": "https://pixabay.com/photos/chino-jeans-clothes-denim-pants-4768259/",
+       "material": "cotton",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": "slim"
+      },
+      "shoes-black-work-boots": {
+       "id": "shoes-black-work-boots",
+       "name": "Black leather lace-up boots",
+       "type": "shoes",
+       "color": "black",
+       "style": "leather boots, lace-up, rugged, grip",
+       "formality": 2,
+       "warmth": 4,
+       "image": "/wardrobes/photos/px-7288665.jpg",
+       "credit": "dhila2021 / Pixabay",
+       "source_url": "https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": ""
+      },
       "shoes-brown-chelsea-boots": {
        "id": "shoes-brown-chelsea-boots",
        "name": "Brown leather Chelsea boots",
@@ -190,7 +484,59 @@
        "warmth": 3,
        "image": "/wardrobes/photos/px-2202191.jpg",
        "credit": "WikimediaImages / Pixabay",
-       "source_url": "https://pixabay.com/photos/brown-mens-boots-shoes-2202191/"
+       "source_url": "https://pixabay.com/photos/brown-mens-boots-shoes-2202191/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": ""
+      },
+      "bottom-black-trousers": {
+       "id": "bottom-black-trousers",
+       "name": "Black tailored trousers",
+       "type": "bottom",
+       "color": "black",
+       "style": "tailored, straight leg, smart",
+       "formality": 4,
+       "warmth": 2,
+       "image": "/wardrobes/photos/px-2685231-black.jpg",
+       "credit": "clangs / Pixabay",
+       "source_url": "https://pixabay.com/photos/trousers-clothing-mens-pants-2685231/",
+       "material": "",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": "regular"
+      },
+      "top-orange-vneck-sweater": {
+       "id": "top-orange-vneck-sweater",
+       "name": "Orange V-neck sweater",
+       "type": "top",
+       "color": "orange",
+       "style": "wool, v-neck, smart casual",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-orange-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "wool",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
+      },
+      "bottom-grey-wool-trousers": {
+       "id": "bottom-grey-wool-trousers",
+       "name": "Grey wool trousers",
+       "type": "bottom",
+       "color": "grey",
+       "style": "wool, tailored, pressed, smart",
+       "formality": 4,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-7047682.jpg",
+       "credit": "Servetphotograph / Pixabay",
+       "source_url": "https://pixabay.com/photos/fashion-outfit-belt-clothing-suit-7047682/",
+       "material": "wool",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": "regular"
       },
       "top-striped-shirt": {
        "id": "top-striped-shirt",
@@ -202,19 +548,11 @@
        "warmth": 2,
        "image": "/wardrobes/photos/px-524022.jpg",
        "credit": "stevepb / Pixabay",
-       "source_url": "https://pixabay.com/photos/mens-shirt-shirt-attire-clothing-524022/"
-      },
-      "outer-navy-wool-overcoat": {
-       "id": "outer-navy-wool-overcoat",
-       "name": "Navy wool overcoat",
-       "type": "outerwear",
-       "color": "navy",
-       "style": "coat, wool, knee length, winter",
-       "formality": 4,
-       "warmth": 5,
-       "image": null,
-       "credit": "",
-       "source_url": ""
+       "source_url": "https://pixabay.com/photos/mens-shirt-shirt-attire-clothing-524022/",
+       "material": "cotton",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
       }
      },
      "venue": {
@@ -271,119 +609,152 @@
       "from_cache": true
      },
      "baseline_used": false,
+     "nearby": null,
      "weather": {
       "available": true,
       "message": "",
       "timezone": "Europe/Athens",
-      "start": "2026-12-12T23:00",
-      "end": "2026-12-13T03:00",
+      "start": "2026-12-13T23:00",
+      "end": "2026-12-14T03:00",
       "hours": [
        {
-        "time": "2026-12-12T23:00",
-        "temp_c": 4.2,
+        "time": "2026-12-13T23:00",
+        "temp_c": 1.7,
         "feels_like_c": -1.9,
         "rain_probability": 0,
         "precipitation_mm": 0.0,
-        "wind_kmh": 24.6
+        "wind_kmh": 7.7
        },
        {
-        "time": "2026-12-13T00:00",
-        "temp_c": 3.9,
-        "feels_like_c": -2.1,
+        "time": "2026-12-14T00:00",
+        "temp_c": 1.5,
+        "feels_like_c": -2.0,
         "rain_probability": 0,
         "precipitation_mm": 0.0,
-        "wind_kmh": 24.6
+        "wind_kmh": 7.7
        },
        {
-        "time": "2026-12-13T01:00",
-        "temp_c": 3.8,
-        "feels_like_c": -2.5,
+        "time": "2026-12-14T01:00",
+        "temp_c": 1.4,
+        "feels_like_c": -2.3,
         "rain_probability": 0,
         "precipitation_mm": 0.0,
-        "wind_kmh": 25.8
+        "wind_kmh": 8.4
        },
        {
-        "time": "2026-12-13T02:00",
-        "temp_c": 3.6,
-        "feels_like_c": -2.4,
+        "time": "2026-12-14T02:00",
+        "temp_c": 1.4,
+        "feels_like_c": -2.2,
         "rain_probability": 0,
         "precipitation_mm": 0.0,
-        "wind_kmh": 24.2
+        "wind_kmh": 8.2
        },
        {
-        "time": "2026-12-13T03:00",
-        "temp_c": 3.6,
-        "feels_like_c": -2.5,
+        "time": "2026-12-14T03:00",
+        "temp_c": 1.4,
+        "feels_like_c": -2.2,
         "rain_probability": 0,
         "precipitation_mm": 0.0,
-        "wind_kmh": 24.6
+        "wind_kmh": 8.2
        }
       ],
-      "min_temp_c": 3.6,
-      "min_feels_like_c": -2.5,
-      "coldest_time": "2026-12-13T01:00",
+      "min_temp_c": 1.4,
+      "min_feels_like_c": -2.3,
+      "coldest_time": "2026-12-14T01:00",
       "max_rain_probability": 0,
       "wettest_time": null,
       "total_precipitation_mm": 0,
-      "max_wind_kmh": 25.8,
+      "max_wind_kmh": 8.4,
       "bring": "Feels like -2°C at 01:00: bring a warm coat or jacket."
      },
      "outfit": {
       "photo_kind": "text",
       "garments": [
        {
-        "type": "top",
-        "name": "grey hoodie",
-        "color": "grey",
-        "style": "casual, relaxed fit",
-        "formality": 1
-       },
-       {
         "type": "bottom",
         "name": "black jeans",
         "color": "black",
-        "style": "casual, standard fit",
+        "style": "casual denim pants",
         "formality": 2
        },
        {
         "type": "shoes",
         "name": "white sneakers",
         "color": "white",
-        "style": "sporty, low-top",
+        "style": "sporty athletic shoes",
+        "formality": 1
+       },
+       {
+        "type": "top",
+        "name": "grey hoodie",
+        "color": "grey",
+        "style": "casual hooded sweatshirt",
         "formality": 1
        }
       ],
-      "overall_formality": 1,
+      "overall_formality": 2,
       "colors": [
-       "grey",
        "black",
-       "white"
+       "white",
+       "grey"
       ],
-      "vibe": "casual, comfortable, everyday streetwear",
+      "vibe": "casual everyday comfort",
       "fit_notes": "",
       "missing": []
      },
      "venue_mismatch": null,
      "score_guide": {
-      "outfit_formality": 1,
+      "outfit_formality": 2,
       "crowd_formality": 3,
-      "gap": "2 steps LESS formal than the crowd",
+      "gap": "1 step LESS formal than the crowd",
       "expected_score_range": [
-       25,
-       49
+       50,
+       74
       ]
      },
      "notes": [],
      "occasion": "",
+     "travel": {
+      "available": true,
+      "note": "",
+      "mode": "taxi",
+      "mode_guessed": false,
+      "distance_km": 7.5,
+      "there": {
+       "direction": "there",
+       "at": "23:00",
+       "minutes": 2,
+       "walk_minutes": 2,
+       "wait_minutes": 0,
+       "queue_minutes": 0,
+       "feels_like_c": -1.9,
+       "temp_c": 1.7,
+       "outer_warmth": 0
+      },
+      "home": {
+       "direction": "home",
+       "at": "03:00",
+       "minutes": 2,
+       "walk_minutes": 2,
+       "wait_minutes": 0,
+       "queue_minutes": 0,
+       "feels_like_c": -2.2,
+       "temp_c": 1.4,
+       "outer_warmth": 0
+      },
+      "queue_reviews": 0,
+      "outer_warmth": 0,
+      "line": "≈ 2 min outside by taxi home at 03:00, feels like −2°C → no coat needed."
+     },
      "adjustments": [],
      "places_used": true,
      "tool_calls": 5,
      "timing": {
-      "total_ms": 27572,
+      "total_ms": 4658,
       "steps": [
        {
         "step": "find_venue",
-        "ms": 448
+        "ms": 519
        },
        {
         "step": "build_venue_style_profile",
@@ -391,15 +762,19 @@
        },
        {
         "step": "get_weather_window",
-        "ms": 290
+        "ms": 253
        },
        {
         "step": "analyze_outfit",
-        "ms": 6206
+        "ms": 1397
+       },
+       {
+        "step": "travel",
+        "ms": 262
        },
        {
         "step": "search_wardrobe",
-        "ms": 1
+        "ms": 4
        }
       ]
      },
@@ -415,7 +790,7 @@
    }
   },
   {
-   "t": 27573,
+   "t": 4664,
    "event": {
     "type": "done"
    }

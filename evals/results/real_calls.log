@@ -13,3 +13,10 @@
 2026-12-12 14:59 replay vog-club-women chat main=1 fast=0 models={'gemini-3.6-flash': 1} 11.5s
 2026-12-12 18:10 replay work-work-walk check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 32.9s
 2026-12-12 18:11 replay work-work-walk chat main=1 fast=0 models={'gemini-3.6-flash': 1} 51.0s
+2026-12-13 09:05 replay work-work-walk check main=1 fast=0 models={'gemini-3.6-flash': 1} 6.2s
+2026-12-13 09:05 replay work-work-walk chat main=1 fast=0 models={'gemini-3.6-flash': 1} 1.6s
+2026-12-13 09:08 replay vog-club-women check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 7.2s
+2026-12-13 09:08 replay vog-club-women chat main=1 fast=0 models={'gemini-3.6-flash': 1} 1.7s
+2026-12-13 09:08 replay vog-club-men check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 4.7s
+2026-12-13 09:12 replay vog-club-flatlay check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 7.5s
+2026-12-13 09:12 replay work-work-men check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 6.2s

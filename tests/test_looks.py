@@ -105,12 +105,12 @@ def test_code_intention_says_what_the_look_does():
     assert outfit_plan.intention_for(look, ref) == "Dressier and bolder: red dress + black heels"
 
 
-def test_demo_replays_get_looks_built_in_code_and_labelled_estimated():
+def test_demo_replays_have_valid_looks_from_the_agent_or_built_in_code():
     for rid, r in replays.all_replays().items():
         data = next(e["event"]["data"] for e in replays.check_events(r) if e["event"]["type"] == "result")
         looks = data["looks"]
         assert 1 <= len(looks) <= 3, rid
-        assert data["suggested_by"] == "code"
+        assert data["suggested_by"] in ("code", "agent")  # older recordings: looks built in code
         assert all(x["score"] >= 60 for x in looks) and looks[0]["score"] >= data["answer"]["fit_score"]
         assert all(x["score"] <= looks[0]["score"] for x in looks)
         sigs = [frozenset((p["slot"], p["item_id"] or p["name"]) for p in x["pieces"] if p["slot"] != "accessory")

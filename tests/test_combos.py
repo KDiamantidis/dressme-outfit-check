@@ -115,3 +115,19 @@ def test_a_wardrobe_piece_equal_to_what_you_wear_is_not_an_alternative():
     assert not outfit_plan.same_piece(kept, {"name": "Black tailored trousers", "color": "black"})
     # "white sneakers" said in words could be this pair: never offered as a change to themselves
     assert outfit_plan.same_piece({"name": "white sneakers", "color": "white"}, {"name": "White canvas sneakers with red trim", "color": "white"})
+
+
+def test_long_labels_are_cut_at_a_word():
+    long = "Warmer and sleek: navy and grey striped knit sweater + dark winter boots with shearling cuff"
+    out = outfit_plan.short_label(long)
+    assert len(out) <= 81 and out.endswith("…") and not out.endswith("sh…")
+    assert out == "Warmer and sleek: navy and grey striped knit sweater + dark winter boots…"
+    assert outfit_plan.short_label("Bolder: red puffer") == "Bolder: red puffer"
+
+
+def test_no_warmth_reason_when_going_door_to_door_by_taxi():
+    taxi = {"travel": {"available": True, "mode": "taxi",
+                       "home": {"direction": "home", "minutes": 2, "feels_like_c": -2.0},
+                       "there": {"direction": "there", "minutes": 2, "feels_like_c": 0.0}}}
+    assert outfit_plan._cold_where({"feels": -2.0}, taxi) == ""
+    assert outfit_plan._cold_where({"feels": -2.0}, {}) == "for a −2°C night"
