@@ -20,3 +20,4 @@
 2026-12-13 09:08 replay vog-club-men check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 4.7s
 2026-12-13 09:12 replay vog-club-flatlay check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 7.5s
 2026-12-13 09:12 replay work-work-men check main=1 fast=1 models={'gemini-3.5-flash-lite': 1, 'gemini-3.6-flash': 1} 6.2s
+2026-12-13 09:22 replay vog-club-men-picked check main=1 fast=0 models={'gemini-3.6-flash': 1} 52.8s

@@ -251,3 +251,62 @@ Started 23:56 Oslo. Rules kept: one dev server, one browser, two helper agents a
 | 4.1 | Docker | done | Built on the final code: 15 s, 318 MB; env vars only + `TZ=UTC`: health OK in 4.6 s; replayed check inside the container OK (3 looks, 3 combinations each); 68 MB; no `.env` in the image |
 | 4.2 | DEPLOY.md | done | 20-minute numbered checklist at the top with exact env values, open questions first, the old guide below |
 | — | Recorder | done | `scripts/record_replay.py`: `--pick` (tapped pieces), `--style`, `--age`, `--occasion`, up to 4 `--photo`; the demo page shows a recording's tapped pieces as Tonight's outfit |
+| — | Video recorder | done | `scripts/record_video.mjs`: one continuous take of a 1536×864 window, scaled to 1920×1080 by ffmpeg; a drawn cursor that moves smoothly, typing one key at a time; scenes paced to the script; never offers the piece you already wear as an alternative ("black jeans instead of black jeans" was shown) |
+| 3 | Real checks (Sun 13 Dec, 09:05–09:40 Oslo) | done | Gemini: **8 main + 4 fast** calls (budget 15 + 15), none failed (`evals/results/night2_calls.log`). Google Places: about 6 calls (one venue lookup per run; both venue studies came from the 7-day cache). Runs: **Work-Work walking from Bakklandet, 3 pieces tapped** (black graphic hoodie, black jeans, white canvas sneakers) → 72, look 1 (74) cream puffer jacket + black leather boots, ≈ 11 min outside at −11°C, 6.2 s; **VOG CLUB womenswear by taxi**, words + occasion → 62, look 1 (82), 7.2 s; **VOG CLUB menswear by taxi**, words → 62, look 1 (85), 4.7 s; **flat-lay photo** at VOG CLUB → 62, 7.5 s; Work-Work words (no trip) → 90, 6.2 s; **VOG CLUB menswear, the same 3 tapped pieces** → 40, 52.8 s (the AI was busy). Two follow-up questions recorded |
+| 3 | Fixes from the real runs | done | (1) a combination label was cut mid-word ("…boots with sh") → cut at a word; (2) "Wool: warmer for a −2°C night." when going door to door by taxi → no warmth reason for taxi trips; (3) every piece reason repeated the name ("Cream puffer jacket: Cream puffer jacket: …" on screen) → a leading name is dropped; (4) the demo compare played a recording of another outfit → it now prefers the recording of the same tapped pieces or words. No re-run was needed: the fixes are in code that runs after the AI answer, and they were applied to the recordings with that same code |
+| 3 | Demo replays | done | All six recordings are from today with the final code (looks are the agent's own; "Other combinations", "Also works", "why this one" from code). `/?demo=1` plays Work-Work walking; Compare → Thessaloniki → VOG CLUB plays the same outfit: **72 vs 40** |
+| 5 | Video | done | `docs/submission/video_script.md` (2:52, 10 scenes, real numbers), `docs/submission/video/voiceover.txt` (scene markers, times, about 120 words a minute), 10 scene clips + `full-silent.mp4` recorded from `/?demo=1` (exact timings, no page errors) |
+| 5 | Slides, cover, description, README | done | Screenshots retaken from the new recordings; slides 72 vs 40, 660 tests, "5–30 s"; cover re-rendered; PDF 8 pages; description and README numbers updated (−11°C, the V-neck sweater line, 660 tests) |
+
+**Where the video files are:** `C:\dev\dressme-outfit-check\docs\submission\video\` — `full-silent.mp4` (2:52, 1920×1080, about 25 MB), `scene-01-hero.mp4` … `scene-10-closing.mp4`, `timings.json`, `voiceover.txt`. All are in git (each under 50 MB, 62 MB together). The raw take (`video\raw\`, WebM) is deleted after cutting and kept out of git by `.gitignore`, as is any video file over ~50 MB. To record again: start the app, then `PLAYWRIGHT_PATH=<playwright folder> node scripts/record_video.mjs http://localhost:8000 work-work-walk` (about 4 minutes, needs ffmpeg).
+
+Tests: 660 passed. Docker and WSL were not started this morning (the image was checked last night, and the code changed since only in result wording and the demo compare).
+
+## Morning checklist (Sun 13 Dec, submission closes 16:00 Oslo)
+
+About 2½ hours in total. Do it in this order.
+
+### 1. Deploy (about 30 min) — `DEPLOY.md`, "20-minute checklist"
+1. Start Docker Desktop. In the project folder: `docker build -t dressme-outfit-check .`
+2. Optional quick test: `docker run --rm -p 8000:8000 --env-file .env -e TZ=UTC dressme-outfit-check` → http://localhost:8000/api/health shows `"status":"ok"`. Ctrl+C.
+3. `docker login`, `docker tag dressme-outfit-check YOURNAME/dressme-outfit-check:1`, `docker push YOURNAME/dressme-outfit-check:1`
+4. BoxLite console → New box → image `docker.io/YOURNAME/dressme-outfit-check:1`, Small, public access on, stop when idle 15 min, wake on access on.
+5. Environment variables exactly as in the table in `DEPLOY.md` step 6. **`MAX_REQUESTS_PER_IP_PER_DAY=10`** (not the 100 from your `.env`), `TZ=UTC`, the two keys from `.env`. Never `PIXABAY_API_KEY`, `GEMINI_CALL_LOG`, `GEMINI_CALL_BUDGET`.
+6. Start the box, open port 8000, copy the URL.
+7. Test: `<url>/api/health` (`gemini_key_set: true`), `<url>/?demo=1` → Check my outfit plays, then Compare → Thessaloniki → VOG CLUB shows 72 vs 40. One live check: Trondheim → Work-Work → walk from Bakklandet → tap 3 pieces → Check. One live check at VOG CLUB too, so both venues are cached.
+8. Phone on mobile data + laptop: both can run a check (else `TRUSTED_PROXY_HOPS=2`).
+9. Fill in the URLs and rebuild the docs (app running locally on :8000, or pass its address to `render_docs.mjs`):
+   `.venv\Scripts\python scripts\build_slides.py --live-url https://<url> --repo-url https://github.com/<you>/<repo> --seconds "5–30 s"`
+   `node scripts/render_docs.mjs http://localhost:8000` (with `PLAYWRIGHT_PATH` set to a Playwright 1.63 folder; the 1.66 one has no browser downloaded), then `python scripts\build_slides.py --pdf`. Commit and push.
+
+### 2. Voice-over (about 30 min)
+1. Open `docs/submission/video/voiceover.txt`. Each block has its start time and length.
+2. In your AI voice tool, choose a calm, warm English voice, about 140 words per minute (the text is written for about 120, so there is room).
+3. Make one audio file per block (`01.mp3` … `10.mp3`), or one file for the whole text if you will cut it in the editor. Listen once: the numbers are "seventy-two", "seventy-four", "forty", "minus eleven", "eleven minutes".
+
+### 3. Video assembly (about 30 min)
+1. Open `docs/submission/video/full-silent.mp4` in your editor (Clipchamp on Windows is fine). It is 2:52 and already follows the script times.
+2. Put each audio block at its start time: 0:00, 0:09, 0:24, 0:38, 0:46, 1:02, 1:24, 2:00, 2:14, 2:42. If a block runs long, move the next one a second later; the screen holds at the end of each scene.
+3. Optional: soft music at −25 dB. Export 1080p MP4 (under 3:00). The scene clips `scene-XX-*.mp4` are there if you want to cut or reorder.
+4. Upload (YouTube unlisted, or where the form wants it) and copy the link.
+   Without an editor, one voice file `voice.mp3` for the whole text: `ffmpeg -i docs/submission/video/full-silent.mp4 -i voice.mp3 -c:v copy -c:a aac -shortest final.mp4`
+
+### 4. Submission form (fields and the text to paste)
+- **Project name:** dressme — Outfit Check
+- **Track:** Specialized AI Agents
+- **One line / tagline:** Not "rate my outfit". dressme tells you if your outfit fits this venue tonight.
+- **Short description (206 characters):** An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather, your trip there and your wardrobe, then tells you if your outfit fits that place tonight, with one change.
+- **Long description:** paste `docs/submission/description.md` from "## Long description" to the end.
+- **Live demo URL:** `https://<url>` — and for judges without waiting: `https://<url>/?demo=1` (recorded real runs, no AI calls).
+- **Code repository:** `https://github.com/<you>/<repo>` (public; README explains running it and the demo).
+- **Video:** the link from step 3.
+- **Slides:** `docs/submission/slides.pdf` (8 pages). **Cover image:** `docs/submission/cover.png` (1600×900).
+- **Built with:** Gemini (vision and reasoning), Google Places API (New), Open-Meteo, FastAPI, Python, vanilla JavaScript, Docker, BoxLite.
+
+### 5. Check before you press Submit
+- The live URL works from your phone on mobile data, and `/?demo=1` plays (Work-Work 72, then VOG CLUB 40).
+- `/api/health` says `gemini_key_set: true`; the daily limit on the box is 10 per visitor.
+- The repo is public and has no secrets: `git grep -n "AIza"` finds nothing, and `.env` is not in git (`git ls-files .env` prints nothing).
+- Slides and cover show the real live URL and repo URL (no "[live URL]" left: `grep -c "\[live URL\]" docs/submission/slides.html` → 0).
+- The video plays, is under 3:00, and the voice matches the screen (72, 74, 40, −11°C).
+- Before 16:00 Oslo. Keep the box running after submitting (judging uses the live URL).
