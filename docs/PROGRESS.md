@@ -297,8 +297,8 @@ About 2½ hours in total. Do it in this order.
 - **One line / tagline:** Not "rate my outfit". dressme tells you if your outfit fits this venue tonight.
 - **Short description (200 characters):** A plug-in AI stylist agent: it studies a real venue's photos and reviews, the hourly weather, your trip and your wardrobe, and says if your outfit fits tonight. Any fashion app can add it via our API.
 - **Long description:** paste `docs/submission/description.md` from "## Long description" to the end.
-- **Live demo URL:** `https://<url>` — and for judges without waiting: `https://<url>/?demo=1` (recorded real runs, no AI calls).
-- **Code repository:** `https://github.com/<you>/<repo>` (public; README explains running it and the demo).
+- **Live demo URL:** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai — and for judges without waiting: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 (recorded real runs, no AI calls).
+- **Code repository:** https://github.com/KDiamantidis/dressme-outfit-check (public; README explains running it and the demo).
 - **Video:** the link from step 3.
 - **Slides:** `docs/submission/slides.pdf` (8 pages). **Cover image:** `docs/submission/cover.png` (1600×900).
 - **Built with:** Gemini (vision and reasoning), Google Places API (New), Open-Meteo, FastAPI, Python, vanilla JavaScript, Docker, BoxLite.
@@ -326,3 +326,10 @@ About 2½ hours in total. Do it in this order.
 - Public URL: https://8000-d-6f6e4d4873546c6e614c4553.proxy.boxlite.ai (no BoxLite preview page).
 - Tested: `/api/health` ok, `gemini_key_set` and `places_key_set` true, limit 10, 6 replays; `/?demo=1` on desktop and phone plays Work-Work 72 with 2 looks in ~6 s, no console errors. No live AI check was run.
 - Found on the phone: the look card was 416 px wide on a 390 px screen (the pieces scroller widened the page). Fixed in `static/style.css` (`.look-card { min-width: 0 }`), checked on phone (result, other combinations, compare) and desktop, with a test. **Not on the box yet:** image `:1` predates it; it needs a new image (`:2`) and a new box.
+
+## Live on BoxLite, image :2 (Sun 13 Dec 2026, 11:47 Oslo)
+
+- New box `dressme2` (id `DZqQJ2ZfgVHq`) from `docker.io/mpampeis/dressme-outfit-check:2` with the same settings and env vars; old box `dressme` (`onMHsTlnaLES`) deleted after the new one passed its tests. Final URL: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai
+- Tested: health ok (`gemini_key_set` true); `/?demo=1` desktop and phone (390 px): 72 with 2 looks, compare 72 vs 40, no sideways scroll, no console errors.
+- Cache warmed with one live check each (same three pieces, menswear, 23:00–03:00): **Work-Work 70** (173 s; walk from Bakklandet; 10 photos, 4 with guests; the answer came from the lite fallback model) and **VOG CLUB 38** (73 s; 10 photos, 8 with guests). No model was out of quota: the main models were just slow. Venue profiles are now cached for 7 days.
+- Live URL and GitHub URL filled into README, description, slides (HTML, PNG, PDF) and cover.
