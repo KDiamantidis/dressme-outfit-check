@@ -31,3 +31,7 @@ data/wardrobes/.cache/
 
 # Local browser QA scratch (Playwright MCP)
 .playwright-mcp/
+
+# Video: the raw take and any file over ~50 MB stay out of git (list big files here by name)
+docs/submission/video/raw/
+docs/submission/video/*.webm
