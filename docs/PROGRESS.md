@@ -297,7 +297,7 @@ About 2½ hours in total. Do it in this order.
 - **One line / tagline:** Not "rate my outfit". dressme tells you if your outfit fits this venue tonight.
 - **Short description (200 characters):** A plug-in AI stylist agent: it studies a real venue's photos and reviews, the hourly weather, your trip and your wardrobe, and says if your outfit fits tonight. Any fashion app can add it via our API.
 - **Long description:** paste `docs/submission/description.md` from "## Long description" to the end.
-- **Live demo URL:** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai — and for judges without waiting: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 (recorded real runs, no AI calls).
+- **Live demo URL:** https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai — and for judges without waiting: https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai/?demo=1 (recorded real runs, no AI calls).
 - **Code repository:** https://github.com/KDiamantidis/dressme-outfit-check (public; README explains running it and the demo).
 - **Video:** the link from step 3.
 - **Slides:** `docs/submission/slides.pdf` (8 pages). **Cover image:** `docs/submission/cover.png` (1600×900).
@@ -339,3 +339,9 @@ About 2½ hours in total. Do it in this order.
 - One wording everywhere (README, description, slides, About page, the research panel): "A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open /?demo=1 (recorded real runs)." Replaces "usually 5–30 seconds, up to about a minute" (today's first live checks on the box took 73 s and 173 s).
 - During a live check that runs longer than 30 s, the research panel shows one calm line: "The AI is busy right now — this can take up to 3 minutes." Not shown in the demo; both lines hide when the check ends. Checked in the browser with a stubbed check (no AI call), plus a test.
 - **Not on the box yet:** `static/` changed, so the live app needs image `:3`.
+
+## Live on BoxLite, image :3 (Sun 13 Dec 2026, 12:17 Oslo)
+
+- New box `dressme3` (id `1dI6OAu4JDJj`) from `docker.io/mpampeis/dressme-outfit-check:3`, same settings and env vars; `dressme2` deleted after the new box passed its tests. (A first try at 12:12 failed because `:3` was not on Docker Hub yet; its empty record was removed.) Final URL: https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai
+- Tested: health ok (`gemini_key_set` true), the timing lines in the page, script and About page; `/?demo=1` desktop and phone: 72 with 2 looks, compare, no sideways scroll, no console errors.
+- Cache warmed again (same request as before): **Work-Work 70** in 51 s (10 photos, 5 with guests), **VOG CLUB 40** in 23 s (10 photos, 7 with guests); main model answered both, none out of quota.

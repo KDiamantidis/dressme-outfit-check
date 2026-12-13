@@ -10,7 +10,7 @@ for every hour you are out, how long you will be outside on the way there and ho
 We found no app that researches the real venue, the weather for the whole night and your trip, with your own wardrobe.
 The app on this page is one front end for the agent; the same check is a simple HTTP endpoint (see *[Use it in your app](#use-it-in-your-app-the-check-api)*).
 
-**Live:** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai · **Recorded demo (no AI calls):** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 · **Code:** https://github.com/KDiamantidis/dressme-outfit-check
+**Live:** https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai · **Recorded demo (no AI calls):** https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai/?demo=1 · **Code:** https://github.com/KDiamantidis/dressme-outfit-check
 
 A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open `/?demo=1` (recorded real runs).
 
@@ -82,7 +82,7 @@ The venue list in `21-venue-suggestions` is a mocked answer in the shape of a re
 
 ## Try it without a key: demo replay
 
-**For judges: open `/?demo=1`** (live: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1, or locally `http://localhost:8000/?demo=1`). The main page has no demo buttons; the replay
+**For judges: open `/?demo=1`** (live: https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai/?demo=1, or locally `http://localhost:8000/?demo=1`). The main page has no demo buttons; the replay
 lives only at this link (and behind *Watch a recorded run* when the AI limit is reached). The form starts filled with the
 first recording (Work-Work, Trondheim, walking from Bakklandet), so **Check my outfit** plays it. Then **Compare with another
 place** → Thessaloniki → VOG CLUB plays the second recording side by side. In demo replay the city and venue suggestions come

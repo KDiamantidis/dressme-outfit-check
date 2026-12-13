@@ -159,8 +159,8 @@ about 200 m, used once for the distance, then dropped.
 
 ### Links
 
-- Live demo: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai
-- Recorded demo for judges (no AI calls, no key): https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 (the form starts filled: press
+- Live demo: https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai
+- Recorded demo for judges (no AI calls, no key): https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai/?demo=1 (the form starts filled: press
   **Check my outfit**, then **Compare with another place** → Thessaloniki → VOG CLUB)
 - Code: https://github.com/KDiamantidis/dressme-outfit-check
 - Video: [to add]

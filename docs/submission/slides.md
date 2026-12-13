@@ -50,5 +50,5 @@ A plug-in stylist agent for any app that dresses people.
 - **Cheap to run:** venue research is cached 7 days; a check is then usually 1 vision + 1 reasoning call
 
 ## 8. Try it
-Live: https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai · Recorded demo for judges (no key): https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 · Code: https://github.com/KDiamantidis/dressme-outfit-check
+Live: https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai · Recorded demo for judges (no key): https://8000-d-316449364f4175344a444a6a.proxy.boxlite.ai/?demo=1 · Code: https://github.com/KDiamantidis/dressme-outfit-check
 Not "rate my outfit". Does it fit **this** place tonight?
