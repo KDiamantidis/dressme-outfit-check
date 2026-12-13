@@ -244,15 +244,8 @@ function setTime(name, hhmm) {
   $(`#${name}-h`).value = pad(h);
   $(`#${name}-m`).value = pad(mi);
   form.elements[name].value = `${pad(h)}:${pad(mi)}`;
-  nightNote();
 }
 
-// The night can cross midnight: 23:00 -> 03:00 ends the next day.
-function nightNote() {
-  const a = form.elements.start.value;
-  const b = form.elements.end.value;
-  $("#night-note").textContent = a && b && b < a ? `Ends at ${b} the next day.` : "";
-}
 
 function dateLabel(iso, i) {
   const d = prettyDate(iso);
@@ -271,7 +264,6 @@ function setDate(iso) {
 document.querySelectorAll("select[data-time]").forEach((s) => s.addEventListener("change", () => {
   const name = s.dataset.time;
   form.elements[name].value = `${$(`#${name}-h`).value}:${$(`#${name}-m`).value}`;
-  nightNote();
   hideFormError();
 }));
 
@@ -1471,8 +1463,8 @@ async function addPhotos(files) {
 
 ["#my-upload", "#my-camera"].forEach((sel) => $(sel).addEventListener("change", (e) => addPhotos([...e.target.files])));
 
-// ---------- outfit photos: up to 4 (worn or laid flat), all in one analysis ----------
-const MAX_PHOTOS = 4;
+// ---------- outfit photos: up to 10 (worn or laid flat, accessories too), all in one analysis ----------
+const MAX_PHOTOS = 10;
 let photos = [];
 const photoInput = $("#photo-input");
 const photoList = $("#photo-list");
@@ -1504,7 +1496,7 @@ function renderPhotos(extra = "") {
   photoInput.disabled = full;
   drop.classList.toggle("is-full", full);
   $(".drop-title").textContent = full ? `${MAX_PHOTOS} photos added` : photos.length ? "Add another photo" : "Add photos";
-  $("#photo-count").textContent = (photos.length ? `${photos.length} of ${MAX_PHOTOS}. ` : `Up to ${MAX_PHOTOS}. `)
+  $("#photo-count").textContent = (photos.length ? `${photos.length} of ${MAX_PHOTOS}. ` : "")
     + "Worn, or laid out flat." + (extra ? ` ${extra}` : "");
 }
 function clearPhoto() { photos = []; renderPhotos(); }

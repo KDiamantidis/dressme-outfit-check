@@ -86,7 +86,7 @@ Most loved
 
 ## 6. Gap analysis
 
-What nobody I found does, and dressme does
+What no app we found does, and dressme does (we found no app that researches the real venue, the weather for the whole night and your trip, with your own wardrobe)
 - Research of one named venue: Places details, review text and Gemini vision on the venue's own photos to learn how its crowd dresses. Every competitor uses an occasion dropdown or a general prompt. A general chat assistant could do this only if the user pastes in venue facts.
 - Hour-by-hour weather for the whole night window, with "coldest hour". Whering, Cladwell, Style AA and Daily Dress Me use weather, but for the day or the current moment, not tied to a venue and a time window.
 - Honest confidence level plus the evidence used. Raters give a reason, not a confidence or a source list.

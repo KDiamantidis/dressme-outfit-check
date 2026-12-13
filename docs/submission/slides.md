@@ -20,19 +20,20 @@ Same outfit, two venues, compared on request ("Compare with another place" under
 ## 4. How it decides
 1. Venue photos and reviews on Google Maps → how this crowd dresses; too few guests → similar places nearby
 2. Weather for every hour out, and minutes outside on the way → coat or no coat
-3. Your outfit: tapped pieces, up to 4 photos, words → the formality gap
+3. Your outfit: tapped pieces, up to 10 photos, words → the formality gap
 4. Your wardrobe → pieces ranked in code, top 3 per type → up to 3 complete looks
 You pick the city, then the venue, from suggestions as you type, and the hours with 24-hour pickers. The occasion can be in your own words; About you (style, age range) is optional and stays in your browser. Shown live, step by step. The result: your fit badge (red → yellow → green), the verdict, up to 3 looks with an intention, an estimated fit badge and one reason per piece, the weather with a bring-tonight checklist, and one "Based on …" line with a Why? toggle.
 
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence; looks checked in code: real pieces only, no duplicates, clearly different, none under 60, look 1 never below your score
-- 8-scenario evaluation + 660 tests; recorded demo replay with no AI calls
+- 8-scenario evaluation + 661 tests; recorded demo replay with no AI calls
 - A check takes usually 5–30 seconds, up to about a minute when the AI is busy
 - Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*
 
 ## 6. How we are different
+We found no app that does all of this: the real venue, the weather for the whole night and your trip, with your own wardrobe.
 | | Outfit raters | Wardrobe planners | dressme |
 |---|---|---|---|
 | The real venue | occasion menu at most | no | that venue's photos + reviews |
@@ -42,9 +43,10 @@ You pick the city, then the venue, from suggestions as you type, and the hours w
 *Facts only, from our research in `docs/COMPETITION.md`; no product named on the slide.*
 
 ## 7. Business value
-- **Who:** travellers, people new to a city, first visits (clubs abroad, dates, work dinners)
-- **Missing piece:** when your wardrobe cannot close the gap, the agent knows exactly what is missing, where and when: a high-intent moment for a retail partner (after your own clothes, never instead)
-- **B2B:** "what people wear here" as an API for city guides, hotel concierge and ticketing apps
+A plug-in stylist agent for any app that dresses people.
+- **Plug in:** any fashion, wardrobe or try-on app can add venue-aware advice through our API: one request, the same one this app uses
+- **They have the clothes, we add the place:** shops, wardrobe apps and try-on apps know the pieces; the agent says if they fit tonight's venue, weather and trip
+- **Missing piece:** when your wardrobe cannot close the gap, the agent knows exactly what is missing, where and when: a shop partner's moment (after your own clothes, never instead)
 - **Cheap to run:** venue research is cached 7 days; a check is then usually 1 vision + 1 reasoning call
 
 ## 8. Try it

@@ -575,7 +575,6 @@ button:disabled { opacity: 0.55; cursor: progress; }
 .hm { display: flex; align-items: center; gap: 6px; }
 .hm .pick-select { flex: 1; min-width: 0; }
 .hm-sep { font-size: 19px; padding-top: 4px; }
-.night-note { margin-top: 8px; font-size: 15px; color: var(--muted); min-height: 1.4em; }
 
 /* ---------- what you plan to wear: photos and picked pieces ---------- */
 .wear-help { margin-top: 10px; font-size: 16px; color: var(--ink-soft); }

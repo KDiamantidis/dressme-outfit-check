@@ -12,6 +12,7 @@ log = logging.getLogger(__name__)
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MAX_SIDE_PX = 1024
+MAX_OUTFIT_PHOTOS = 10  # photos of one outfit (clothes, shoes, accessories), all analysed in ONE fast call
 # A phone photo is ~12-50 MP. Anything far bigger is a mistake or a "decompression bomb".
 MAX_PIXELS = 80_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS

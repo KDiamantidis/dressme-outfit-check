@@ -295,7 +295,7 @@ About 2½ hours in total. Do it in this order.
 - **Project name:** dressme — Outfit Check
 - **Track:** Specialized AI Agents
 - **One line / tagline:** Not "rate my outfit". dressme tells you if your outfit fits this venue tonight.
-- **Short description (206 characters):** An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather, your trip there and your wardrobe, then tells you if your outfit fits that place tonight, with one change.
+- **Short description (200 characters):** A plug-in AI stylist agent: it studies a real venue's photos and reviews, the hourly weather, your trip and your wardrobe, and says if your outfit fits tonight. Any fashion app can add it via our API.
 - **Long description:** paste `docs/submission/description.md` from "## Long description" to the end.
 - **Live demo URL:** `https://<url>` — and for judges without waiting: `https://<url>/?demo=1` (recorded real runs, no AI calls).
 - **Code repository:** `https://github.com/<you>/<repo>` (public; README explains running it and the demo).
@@ -310,3 +310,12 @@ About 2½ hours in total. Do it in this order.
 - Slides and cover show the real live URL and repo URL (no "[live URL]" left: `grep -c "\[live URL\]" docs/submission/slides.html` → 0).
 - The video plays, is under 3:00, and the voice matches the screen (72, 74, 40, −11°C).
 - Before 16:00 Oslo. Keep the box running after submitting (judging uses the live URL).
+
+
+## Review fixes (Sun 13 Dec 2026)
+
+- The "Ends at … the next day." line under the date is gone: the pickers already show the times.
+- Outfit photos: up to 10 (accessories fit too), still ONE fast-model call; one constant `MAX_OUTFIT_PHOTOS` in `app/images.py` for server, analysis, session and recorder. The drop zone says "Add photos. Worn, or laid out flat." Size limits unchanged (8 MB each, shrunk to 1024 px).
+- Form order: Where, When, **About you**, Getting there, What you plan to wear: the wardrobe panel follows the style before the outfit is picked.
+- Pitch: "A plug-in AI stylist agent: any fashion, wardrobe or try-on app can add venue-aware advice through our API." and "We found no app that researches the real venue, the weather for the whole night and your trip, with your own wardrobe." in the description, slides 6–7, README, About page and video scenes 02 and 10 (same timings and word counts). README documents `POST /api/check` as a simple API (fields, curl, SSE JSON from the real Work-Work run, errors, limits); nothing new was built for it.
+- Note: the recorded video clips still show the old form order and the old night note in scene 03 (the voice-over for 03 does not mention it).

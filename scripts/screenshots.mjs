@@ -131,7 +131,7 @@ async function walkthrough(page) {
   await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector("#form-title").scrollIntoView({ behavior: "instant" }));
   await el("#tonight", "26-tonight-outfit");
-  await el("#check-form fieldset:nth-of-type(4)", "28-what-you-wear");
+  await el("#wear", "28-what-you-wear");
   await el(".wardrobe, aside", "29-wardrobe-picked");
   await page.evaluate(() => localStorage.removeItem("dressme-about"));
 

@@ -99,7 +99,6 @@
                 <input type="hidden" name="end" value="03:00">
               </div>
             </div>
-            <p id="night-note" class="night-note" aria-live="polite"></p>
             <div class="occasion-field" id="occasion">
               <label class="field">
                 <span class="field-label">What's the occasion? <span class="optional">(optional)</span></span>
@@ -115,6 +114,29 @@
                 <button type="button" class="idea" data-occasion="Dinner">Dinner</button>
               </div>
             </div>
+          </fieldset>
+
+          <fieldset class="about" id="about">
+            <legend>About you <span class="optional">(optional)</span></legend>
+            <p class="about-note">Saved only in this browser. It goes with a check to tune the advice, and is never stored or logged on our server. We never guess it from photos.</p>
+            <div class="occasion" role="radiogroup" aria-labelledby="style-label">
+              <span class="field-label" id="style-label">Style</span>
+              <div class="occasion-chips">
+                <label><input type="radio" name="style" value="menswear"><span>Menswear</span></label>
+                <label><input type="radio" name="style" value="womenswear"><span>Womenswear</span></label>
+                <label><input type="radio" name="style" value="both"><span>Both</span></label>
+              </div>
+            </div>
+            <div class="occasion" role="radiogroup" aria-labelledby="age-label">
+              <span class="field-label" id="age-label">Age range</span>
+              <div class="occasion-chips">
+                <label><input type="radio" name="age" value="18-24"><span>18–24</span></label>
+                <label><input type="radio" name="age" value="25-34"><span>25–34</span></label>
+                <label><input type="radio" name="age" value="35-44"><span>35–44</span></label>
+                <label><input type="radio" name="age" value="45+"><span>45+</span></label>
+              </div>
+            </div>
+            <button type="button" id="about-clear" class="link-button about-clear" hidden>Clear</button>
           </fieldset>
 
           <fieldset class="trip" id="trip">
@@ -142,7 +164,7 @@
             </div>
           </fieldset>
 
-          <fieldset>
+          <fieldset id="wear">
             <legend>What you plan to wear</legend>
             <p class="wear-help">Tap pieces in your wardrobe, add photos, or describe it. Any mix works.
               <button type="button" id="go-wardrobe" class="link-button">Pick from the wardrobe</button></p>
@@ -152,7 +174,7 @@
                        aria-describedby="photo-count">
                 <span class="drop-text" id="drop-text">
                   <span class="drop-title">Add photos</span>
-                  <span class="drop-sub" id="photo-count">Up to 4. Worn, or laid out flat.</span>
+                  <span class="drop-sub" id="photo-count">Worn, or laid out flat.</span>
                 </span>
               </label>
               <ul id="photo-list" class="photo-list" aria-label="Your outfit photos" hidden></ul>
@@ -162,29 +184,6 @@
                           placeholder="Black jeans, white sneakers, grey hoodie"></textarea>
               </label>
             </div>
-          </fieldset>
-
-          <fieldset class="about" id="about">
-            <legend>About you <span class="optional">(optional)</span></legend>
-            <p class="about-note">Saved only in this browser. It goes with a check to tune the advice, and is never stored or logged on our server. We never guess it from photos.</p>
-            <div class="occasion" role="radiogroup" aria-labelledby="style-label">
-              <span class="field-label" id="style-label">Style</span>
-              <div class="occasion-chips">
-                <label><input type="radio" name="style" value="menswear"><span>Menswear</span></label>
-                <label><input type="radio" name="style" value="womenswear"><span>Womenswear</span></label>
-                <label><input type="radio" name="style" value="both"><span>Both</span></label>
-              </div>
-            </div>
-            <div class="occasion" role="radiogroup" aria-labelledby="age-label">
-              <span class="field-label" id="age-label">Age range</span>
-              <div class="occasion-chips">
-                <label><input type="radio" name="age" value="18-24"><span>18–24</span></label>
-                <label><input type="radio" name="age" value="25-34"><span>25–34</span></label>
-                <label><input type="radio" name="age" value="35-44"><span>35–44</span></label>
-                <label><input type="radio" name="age" value="45+"><span>45+</span></label>
-              </div>
-            </div>
-            <button type="button" id="about-clear" class="link-button about-clear" hidden>Clear</button>
           </fieldset>
 
           <div class="submit-row">

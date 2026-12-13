@@ -6,10 +6,12 @@
 
 Not "rate my outfit". dressme tells you if your outfit fits **this venue tonight**.
 
+A plug-in AI stylist agent: any fashion, wardrobe or try-on app can add venue-aware advice through our API.
+
 ## Short description (for the form, under 255 characters)
 
-An AI stylist agent that studies a real venue's Google Maps photos and reviews, the hourly weather, your
-trip there and your wardrobe, then tells you if your outfit fits that place tonight, with one change.
+A plug-in AI stylist agent: it studies a real venue's photos and reviews, the hourly weather, your trip and
+your wardrobe, and says if your outfit fits tonight. Any fashion app can add it via our API.
 
 ## Long description
 
@@ -19,8 +21,9 @@ They do not know where you are going.
 
 dressme is a specialized agent for one question: *does my outfit fit the place I am going tonight?*
 
-You give the venue, the city, the hours you will be out (24-hour pickers; a night can run past midnight), and
-your outfit in any mix: pieces you tap in your wardrobe, up to 4 photos (worn or laid flat), and a few words.
+You give the venue, the city, the hours you will be out (24-hour pickers; a night can run past midnight), a
+few optional words about you, and your outfit in any mix: pieces you tap in your wardrobe, up to 10 photos (worn
+or laid flat, so shoes, bags and jewellery fit too), and a few words.
 Your wardrobe is your own clothes, added by photo (upload or phone camera), or a sample wardrobe (82 menswear and
 90 womenswear pieces, labelled by hand, with close pieces on purpose: six black dresses). **About you** (optional, saved only in your browser): style (Menswear, Womenswear or Both) picks
 the sample wardrobe, and an age range tunes the advice. It is never stored or logged on our server, and
@@ -83,8 +86,9 @@ Also on the page:
 ### How we are different
 
 We looked at outfit raters, occasion stylists, wardrobe planners and try-on apps (see `docs/COMPETITION.md`).
-They are good at what they do: rating a look, organising a closet, trying clothes on. What we did not find
-in any of them:
+They are good at what they do: rating a look, organising a closet, trying clothes on. We found no app that
+researches the real venue, the weather for the whole night and your trip, with your own wardrobe. That is why
+dressme is built to plug into those apps, not to replace them:
 
 | | Outfit raters | Wardrobe planners | dressme |
 |---|---|---|---|
@@ -107,7 +111,7 @@ in any of them:
   look 1, a coat only when the trip or the weather needs one, at most one accessory, scores 0–100, look 1
   never below your score, looks clearly different from each other, none under 60. Still ONE reasoning call
   per check.
-- **Tested.** 660 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Tested.** 661 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 
@@ -121,18 +125,25 @@ so a cached check usually needs 2 Gemini calls), vanilla HTML/CSS/JS. Runs in on
 
 ### Business value
 
-**Who needs it.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
+**A plug-in AI stylist agent: any fashion, wardrobe or try-on app can add venue-aware advice through our API.**
+Fashion shops, wardrobe apps and virtual try-on apps already know the clothes. What they cannot say is whether
+those clothes fit the place you are going tonight. dressme's agent adds exactly that, with one request: the
+check endpoint this app itself uses (`POST /api/check`, documented with a JSON example and its limits in the
+README). Today it is open and capped per visitor; API keys for partners are the next step.
+
+**Who it helps.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
 scrolling a venue's photos by hand. dressme does that research for you: usually 5–30 seconds, up to about a minute when the AI is busy.
 
 **How it makes money (next steps, not built yet):**
-1. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly
+1. **Per-check pricing for partner apps.** A shop, wardrobe or try-on app pays per check it runs through the API.
+2. **The missing piece.** When nothing in your wardrobe closes the gap, dressme already knows exactly
    what is missing ("dark, dressier shoes, for VOG CLUB, tonight, it is 7°"). That is a very high-intent
    moment for a retail partner link, shown *after* your own clothes, never instead of them.
-2. **B2B "dress code" layer.** Venue crowd profiles (built from public photos, stored only as our own
-   short text) can be sold as an API to city guides, hotel concierge apps, event and ticketing platforms:
-   "what people wear here" is information no listing has today.
-3. **Premium for regulars:** your wardrobe synced across devices, saved venues, trip packing for several nights.
+3. **"Dress code" layer for other apps.** Venue crowd profiles (built from public photos, stored only as our
+   own short text) can also help city guides, hotel concierge apps, event and ticketing platforms: we did not
+   find "what people wear here" in the listings we looked at.
+4. **Premium for regulars:** your wardrobe synced across devices, saved venues, trip packing for several nights.
 
 **Why it can be cheap.** The expensive part (studying a venue's photos) runs once and is cached for
 7 days. After that a check needs one fast vision call (your outfit) and usually one reasoning call. Adding a

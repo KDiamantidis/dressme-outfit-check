@@ -1,4 +1,4 @@
-"""Tool 4: analyze_outfit — what is the user wearing? Photos (up to 4), a short text, or pieces picked
+"""Tool 4: analyze_outfit — what is the user wearing? Photos (up to 10), a short text, or pieces picked
 from the wardrobe, in any mix.
 
 Accepts two kinds of photo: (a) a person wearing the outfit (mirror selfie), and
@@ -16,6 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app import llm
+from app.images import MAX_OUTFIT_PHOTOS
 
 
 class Garment(BaseModel):
@@ -61,12 +62,12 @@ class NoOutfit(ValueError):
     pass
 
 
-MAX_PHOTOS = 4
+MAX_PHOTOS = MAX_OUTFIT_PHOTOS
 
 
 def analyze_outfit(image_jpeg: bytes | None = None, text: str | None = None, *,
                    images: list[bytes] | None = None) -> OutfitAnalysis:
-    """Structured description of the outfit from photos (up to 4), a text, or both: ONE fast-model call."""
+    """Structured description of the outfit from photos (up to 10), a text, or both: ONE fast-model call."""
     text = (text or "").strip()
     photos = [i for i in (images or ([image_jpeg] if image_jpeg else [])) if i][:MAX_PHOTOS]
     if not photos and not text:
@@ -89,7 +90,7 @@ def analyze_outfit(image_jpeg: bytes | None = None, text: str | None = None, *,
     return result
 
 
-SEVERAL = ("These photos all show the SAME outfit (for example one worn, one of the shoes, one laid flat). "
+SEVERAL = ("These photos all show the SAME outfit (for example one worn, one of the shoes, one of a bag or jewellery, one laid flat). "
            "List each garment once, with no duplicates. photo_kind is 'worn' if any photo shows it worn.")
 
 CORE_TYPES = ("top", "bottom", "dress", "shoes")

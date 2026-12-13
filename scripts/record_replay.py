@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app import agent  # noqa: E402
-from app.images import to_jpeg  # noqa: E402
+from app.images import MAX_OUTFIT_PHOTOS, to_jpeg  # noqa: E402
 from app.replays import REPLAY_DIR  # noqa: E402
 from app.tools.wardrobe import picked_items  # noqa: E402
 from app.validation import validate_check  # noqa: E402
@@ -64,7 +64,7 @@ def main() -> None:
     ap.add_argument("--start", default="23:00")
     ap.add_argument("--end", default="03:00")
     ap.add_argument("--text", default="")
-    ap.add_argument("--photo", action="append", default=[], help="Outfit photo (worn or flat lay); up to 4")
+    ap.add_argument("--photo", action="append", default=[], help="Outfit photo (worn or flat lay); up to 10")
     ap.add_argument("--pick", default="", help="Sample wardrobe ids tapped as tonight's outfit, comma separated")
     ap.add_argument("--style", default="", choices=["", "menswear", "womenswear", "both"], help="About you: style")
     ap.add_argument("--age", default="", choices=["", "18-24", "25-34", "35-44", "45+"], help="About you: age range")
@@ -77,7 +77,7 @@ def main() -> None:
     args = ap.parse_args()
 
     form = validate_check(args.venue, args.city, args.date, args.start, args.end, args.text)
-    imgs = [to_jpeg(Path(p).read_bytes()) for p in args.photo[:4]]
+    imgs = [to_jpeg(Path(p).read_bytes()) for p in args.photo[:MAX_OUTFIT_PHOTOS]]
     picked = picked_items(json.dumps([x.strip() for x in args.pick.split(",") if x.strip()]))
     session = agent.new_session(agent.CheckRequest(
         form.venue, form.city, form.date, form.start, form.end, form.outfit_text, images=imgs, picked=picked,

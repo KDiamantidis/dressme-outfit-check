@@ -5,7 +5,7 @@ Read calmly, about 140 words per minute. Each block starts at the time shown; pa
 A black hoodie, black jeans, white sneakers. Is that right for tonight? It depends on where you are going.
 
 [02] 0:09 - 0:24  (30 words in 15 s)
-Most outfit apps give you one score, the same everywhere. dressme starts with the place. I pick the city, then the exact venue. Here: Work-Work, an arcade bar in Trondheim.
+dressme is a stylist agent that any fashion, wardrobe or try-on app can plug in. It starts with the place. I pick the city, then the venue: Work-Work, in Trondheim.
 
 [03] 0:24 - 0:38  (25 words in 14 s)
 I'm out from eleven until three. I walk there from Bakklandet. So the walk home matters too, in the cold, at three in the morning.
@@ -29,6 +29,6 @@ The weather, hour by hour. Eleven minutes walking home at three, feeling like mi
 What if I go somewhere else? I compare with VOG CLUB in Thessaloniki. Same outfit, one more check. Seventy-two against forty. At VOG CLUB the crowd dresses up, so the one change there is a black V-neck sweater instead of the hoodie.
 
 [10] 2:42 - 2:52  (14 words in 10 s)
-dressme. Not 'rate my outfit'. Does it fit the place you are going tonight?
+dressme. A stylist agent any fashion app can plug in. Does it fit tonight?
 
 Total: 317 words.

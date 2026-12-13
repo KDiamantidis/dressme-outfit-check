@@ -23,7 +23,7 @@ from app import agent, db, replays
 from app.config import DATA_DIR, STATIC_DIR, get_settings
 from app.errors import UserFacingError
 from app.http import ExternalError, QuotaError
-from app.images import MAX_UPLOAD_BYTES, BadImage, to_jpeg
+from app.images import MAX_OUTFIT_PHOTOS, MAX_UPLOAD_BYTES, BadImage, to_jpeg
 from app.llm import LLMConfigError, exhausted_models
 from app.tools import garment, suggest
 from app.tools.wardrobe import DEFAULT_WARDROBE, load_wardrobe, own_items, picked_items
@@ -86,7 +86,7 @@ SAMPLE_WARDROBES = ("men", "women", "both")
 SAMPLE_NAMES = {"men": "men's", "women": "women's", "both": "mixed"}
 STYLES = {"menswear": "men", "womenswear": "women", "both": "both"}  # About you -> sample wardrobe
 AGE_RANGES = ("18-24", "25-34", "35-44", "45+")
-MAX_PHOTOS = 4
+MAX_PHOTOS = MAX_OUTFIT_PHOTOS
 MAX_OWN_ITEMS_PER_DAY = 10  # photos of your own clothes analysed per visitor per day
 THUMB_SIDE = 320
 
@@ -281,7 +281,7 @@ async def check(
 ):
     """Start an outfit check; streams research steps and the result (SSE).
 
-    The outfit: up to 4 photos (field `photo`, repeated), words, and/or pieces picked in the wardrobe
+    The outfit: up to 10 photos (field `photo`, repeated), words, and/or pieces picked in the wardrobe
     (`picked`, JSON), in any mix; all photos and words go into ONE fast-model call.
     The optional starting point (origin_*) is rounded to ~200 m, used once for the distance and dropped;
     it is never stored or logged. About you (`style`, `age`) only tunes the advice: kept in this check's

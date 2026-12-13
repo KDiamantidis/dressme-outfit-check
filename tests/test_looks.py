@@ -195,9 +195,9 @@ def test_several_photos_go_into_one_fast_call(monkeypatch):
 
     monkeypatch.setattr(outfit_mod.llm, "generate_structured", fake)
     monkeypatch.setattr(outfit_mod.llm, "image_part", lambda b: f"IMG:{b.decode()}")
-    outfit_mod.analyze_outfit(text="black jeans", images=[b"1", b"2", b"3", b"4", b"5"])
+    outfit_mod.analyze_outfit(text="black jeans", images=[str(i).encode() for i in range(1, 13)])
     assert len(seen) == 1
-    assert [p for p in seen[0] if str(p).startswith("IMG:")] == ["IMG:1", "IMG:2", "IMG:3", "IMG:4"]  # max 4
+    assert [p for p in seen[0] if str(p).startswith("IMG:")] == [f"IMG:{i}" for i in range(1, 11)]  # max 10
     assert any("SAME outfit" in str(p) for p in seen[0])
 
 
@@ -207,7 +207,7 @@ def _png():
     return buf.getvalue()
 
 
-def test_check_takes_up_to_4_photos_and_picked_pieces_and_about_you(monkeypatch, caplog):
+def test_check_takes_up_to_10_photos_and_picked_pieces_and_about_you(monkeypatch, caplog):
     got = []
 
     def capture(session, emit):
@@ -215,18 +215,18 @@ def test_check_takes_up_to_4_photos_and_picked_pieces_and_about_you(monkeypatch,
         return fake_run_check(session, emit)
 
     monkeypatch.setattr(agent, "run_check", capture)
-    files = [("photo", (f"p{i}.png", _png(), "image/png")) for i in range(4)]
+    files = [("photo", (f"p{i}.png", _png(), "image/png")) for i in range(10)]
     with caplog.at_level(logging.DEBUG):
         res = client.post("/api/check", files=files, data={**FORM, "outfit_text": "", "age": "25-34",
                                                            "style": "womenswear", "wardrobe": "both",
                                                            "picked": json.dumps(["shoes-black-pumps"])})
     assert res.status_code == 200
     req = got[-1]
-    assert len(req.photos()) == 4 and [i.id for i in req.picked] == ["shoes-black-pumps"]
+    assert len(req.photos()) == 10 and [i.id for i in req.picked] == ["shoes-black-pumps"]
     assert req.age == "25-34" and req.style == "womenswear" and req.wardrobe == "both"
     assert "25-34" not in caplog.text and "womenswear" not in caplog.text  # never logged
-    five = [("photo", (f"p{i}.png", _png(), "image/png")) for i in range(5)]
-    assert client.post("/api/check", files=five, data=FORM).status_code == 400
+    eleven = [("photo", (f"p{i}.png", _png(), "image/png")) for i in range(11)]
+    assert client.post("/api/check", files=eleven, data=FORM).status_code == 400
     odd = client.post("/api/check", data={**FORM, "age": "99", "style": "robot"})
     assert odd.status_code == 200 and got[-1].age == "" and got[-1].style == ""
 
@@ -262,3 +262,11 @@ def test_both_wardrobe_joins_men_and_women_once_each():
     assert navy.image and navy.image.endswith("px-9488191.jpg")
     women_types = [i.type for i in women]
     assert women_types.count("dress") >= 6 and women_types.count("bottom") >= 4
+
+
+def test_form_asks_about_you_before_the_outfit_and_has_no_photo_cap_text():
+    html = client.get("/").text
+    where, when, about, wear = (html.index(f"<legend>{t}") for t in ("Where", "When", "About you", "What you plan to wear"))
+    assert where < when < about < wear
+    assert "Up to 4" not in html and "Worn, or laid out flat." in html
+    assert 'id="night-note"' not in html

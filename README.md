@@ -6,6 +6,10 @@ A venue-aware AI stylist agent. Tell it where you are going, when, and what you 
 It studies what guests really wear at that place (from its Google Maps photos and reviews), the weather
 for every hour you are out, how long you will be outside on the way there and home, and your wardrobe (your own clothes from photos, or a sample one). Then it gives you **one** clear change.
 
+**A plug-in AI stylist agent: any fashion, wardrobe or try-on app can add venue-aware advice through our API.**
+We found no app that researches the real venue, the weather for the whole night and your trip, with your own wardrobe.
+The app on this page is one front end for the agent; the same check is a simple HTTP endpoint (see *[Use it in your app](#use-it-in-your-app-the-check-api)*).
+
 Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 
 ---
@@ -14,10 +18,10 @@ Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 
 You give:
 - **Where:** the city first, then the venue, each picked from suggestions as you type (for example Oslo, then Blå)
-- **When:** date, start time and end time with our own pickers: always 24-hour (00–23 : 00/15/30/45) and English, whatever the phone's language. A night can cross midnight: 23:00 → 03:00 says *"Ends at 03:00 the next day."*
-- **Your outfit, in any mix:** tap pieces in the wardrobe panel (a checkmark, and a removable *Tonight's outfit* row above the form), up to 4 photos (worn or laid flat), and/or a short text. All photos and words go into **one** fast analysis call; tapped pieces need none (they are already known).
+- **When:** date, start time and end time with our own pickers: always 24-hour (00–23 : 00/15/30/45) and English, whatever the phone's language. A night can cross midnight (23:00 → 03:00).
+- **About you (optional, saved only in your browser):** style (Menswear / Womenswear / Both) picks the sample wardrobe; an age range (18–24, 25–34, 35–44, 45+) tunes the advice. Sent with a check, never stored or logged on the server, never guessed from photos. It comes right after *When*, so the wardrobe panel and its suggestions follow the chosen style before you pick your outfit.
+- **Your outfit, in any mix:** tap pieces in the wardrobe panel (a checkmark, and a removable *Tonight's outfit* row above the form), up to 10 photos (worn or laid flat, so shoes, bags and jewellery fit too), and/or a short text. All photos and words go into **one** fast analysis call; tapped pieces need none (they are already known).
 - **Your wardrobe:** add your own clothes by photo (upload, or the phone camera), or use a sample wardrobe (82 menswear and 90 womenswear pieces, each photo labelled by hand with type, colour, formality, warmth, material, sleeves, length and fit; several close pieces on purpose, e.g. six black dresses)
-- **About you (optional, saved only in your browser):** style (Menswear / Womenswear / Both) picks the sample wardrobe; an age range (18–24, 25–34, 35–44, 45+) tunes the advice. Sent with a check, never stored or logged on the server, never guessed from photos.
 - **Occasion (optional):** in your own words, for example *"my friend's birthday at a cocktail bar"*, or tap an idea (Night out, Date, Birthday, After work, Club night, Dinner) to fill the field
 - **Getting there (optional):** where you are coming from (*Use my location*, or an address or area picked from suggestions) and how: walk, taxi or car, public transport
 
@@ -191,11 +195,76 @@ mentions, and compares your outfit with that. If the photos show too few guests,
 knowledge, keeps its confidence low, and says so: *"Based on what people usually wear at places like …"*.
 
 We compared dressme with outfit raters, occasion stylists, wardrobe planners and try-on apps
-([docs/COMPETITION.md](docs/COMPETITION.md)). We found none that studies the real venue you are going to,
-plans for every hour of your night, and says plainly what its advice is based on.
+([docs/COMPETITION.md](docs/COMPETITION.md)). We found no app that researches the real venue, the weather for
+the whole night and your trip, with your own wardrobe. Those apps are good at other things (organising a closet,
+trying clothes on), which is why dressme is built to plug into them rather than replace them.
 
 You see the research happen live: *"Finding the venue…", "10 venue photos checked — 6 show people",
 "Crowd here: relaxed indie, sneakers", "Checking weather 23:00–03:00…"*.
+
+## Use it in your app: the check API
+
+dressme's agent is meant to be built into apps that already dress people: fashion shops, wardrobe apps,
+virtual try-on apps. They have the clothes; the agent adds *"does this fit the place you are going tonight?"*.
+The page in this repo uses exactly the same endpoint, so there is nothing extra to run.
+
+**`POST /api/check`** · `multipart/form-data` · answers with Server-Sent Events (`text/event-stream`).
+Call it from your server (the app sets no CORS headers).
+
+| Field | Required | What |
+|---|---|---|
+| `venue`, `city` | yes | Venue name (max 120 characters) and city (max 80) |
+| `date`, `start`, `end` | yes | `YYYY-MM-DD`, `HH:MM`, `HH:MM` (24-hour; `end` before `start` means after midnight). Weather covers the next 16 days |
+| `outfit_text` | one of these three | The outfit in words (max 1000 characters) |
+| `photo` | one of these three | Outfit photos, repeat the field: up to 10, JPG/PNG/WebP (no HEIC yet), max 8 MB each. All go into one fast vision call |
+| `picked` | one of these three | JSON list of wardrobe piece ids worn tonight (max 8): no AI needed for them |
+| `wardrobe`, `my_items` | no | `men`, `women` or `both` (sample wardrobes), or `mine` with `my_items`: a JSON list of your pieces, up to 60, e.g. `{"id": "my-a1b2c3", "type": "shoes", "name": "Black loafers", "color": "black", "style": "leather", "formality": 4, "warmth": 2}` (`type`: top, bottom, dress, shoes, outerwear, accessory; formality and warmth 1–5) |
+| `style`, `age` | no | `menswear` / `womenswear` / `both`; `18-24` / `25-34` / `35-44` / `45+`. Never stored or logged |
+| `occasion` | no | Free text, max 120 characters |
+| `travel_mode`, `origin_text` or `origin_lat` + `origin_lng` | no | `walk` / `taxi` / `transit` and a starting point: an address or area, or a point (rounded to ~200 m, used once, never stored) |
+| `place_id` | no | A Google place id, to skip the text search |
+
+```bash
+curl -N https://<your-host>/api/check \
+  -F venue=Work-Work -F city=Trondheim -F date=2026-12-13 -F start=23:00 -F end=03:00 \
+  -F wardrobe=men -F style=menswear -F travel_mode=walk -F origin_text=Bakklandet \
+  -F 'picked=["top-black-graphic-hoodie","bottom-black-jeans","shoes-white-canvas-sneakers"]'
+```
+
+The stream is one JSON object per `data:` line: `start`, then `step` events (the live research), then one
+`result`, then `done`. A failure is an `error` event. Shortened from the real run recorded on 13 Dec 2026
+(`data/replays/work-work-walk.json`):
+
+```json
+{"type": "step", "tool": "find_venue", "text": "Found Work-Work — Munkegata 58, 7011 Trondheim, Norway"}
+{"type": "result", "data": {
+  "session_id": "63967494f61147449d866574c72b4735",
+  "answer": {
+    "fit_score": 72,
+    "verdict": "Great casual vibe — just add a warm coat and sturdy boots for the freezing walk",
+    "main_change": {"change": "Add your cream puffer jacket for the 11-minute walk in sub-zero weather",
+                    "wardrobe_item_id": "outer-cream-puffer"},
+    "weather": {"summary": "-7°C, feels like -11°C at 23:00, dry",
+                "bring": "Feels like -11°C for your 11-minute walk: bring a warm coat, scarf, and winter boots."},
+    "evidence": ["4 of 10 venue photos show guests' clothing.", "Formality: your outfit 1/5, this crowd 2/5."],
+    "confidence": "medium"
+  },
+  "looks": [{"intention": "Warm and stylish: current outfit + cream puffer + black boots", "score": 74,
+             "pieces": [{"slot": "outerwear", "keep": false, "main": true, "item_id": "outer-cream-puffer",
+                         "why": "Essential warmth for the 11-minute walk in feels-like -11°C weather."}]}],
+  "weather": {"hours": [{"time": "2026-12-13T23:00", "temp_c": -7.1, "feels_like_c": -11.3, "rain_probability": 0}]},
+  "travel": {"mode": "walk", "there": {"at": "23:00", "minutes": 11, "feels_like_c": -11.3}}
+}}
+```
+
+`session_id` lets you ask follow-ups: `POST /api/chat` with JSON `{"session_id": "...", "message": "What if I wear the boots?"}` (same SSE stream, max 500 characters, 10 per check, kept for 1 hour).
+
+**Errors** are JSON with an HTTP status: `{"error": "Please give the venue name and the city.", "code": "input"}`
+(400 input, 413 photo too big, 429 `limit` or `quota` when a daily cap is reached).
+
+**Limits** (the same as on the page): 10 checks per IP a day and 300 in all (`MAX_REQUESTS_PER_IP_PER_DAY`,
+`MAX_CHECKS_PER_DAY`), a check usually takes 5–30 seconds, up to about a minute when the AI is busy. There are no
+API keys or accounts yet: for a partner this would be the next step, not something built today.
 
 ## Architecture
 

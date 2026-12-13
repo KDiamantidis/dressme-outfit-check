@@ -13,6 +13,8 @@ from typing import Any
 
 from google.genai import types
 
+from app.images import MAX_OUTFIT_PHOTOS
+
 from app.answer import FinalAnswer
 from app.tools.wardrobe import DEFAULT_WARDROBE, WardrobeItem
 
@@ -31,7 +33,7 @@ class CheckRequest:
     end_time: str  # HH:MM
     outfit_text: str = ""
     image_jpeg: bytes | None = None  # one photo (older callers); joins `images`
-    images: list[bytes] = field(default_factory=list)  # up to 4 photos, all dropped as soon as the research is done
+    images: list[bytes] = field(default_factory=list)  # up to 10 photos, all dropped as soon as the research is done
     # Pieces tapped in the wardrobe as tonight's outfit: already known, so no photo analysis for them.
     picked: list[WardrobeItem] = field(default_factory=list)
     # About you (optional, from the visitor's browser): only tunes the advice; never stored or logged.
@@ -56,7 +58,7 @@ class CheckRequest:
 
     def photos(self) -> list[bytes]:
         """All outfit photos of this check (at most 4)."""
-        return (self.images or ([self.image_jpeg] if self.image_jpeg else []))[:4]
+        return (self.images or ([self.image_jpeg] if self.image_jpeg else []))[:MAX_OUTFIT_PHOTOS]
 
     def drop_photos(self) -> None:
         self.images, self.image_jpeg = [], None

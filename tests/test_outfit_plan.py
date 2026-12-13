@@ -223,8 +223,9 @@ def test_page_shows_the_fit_badges_and_the_looks():
     from app.main import app
     js = TestClient(app).get("/static/app.js").text
     for s in ("Look scores are estimated.", "looks for tonight", "Look 1 · Best fit", "Also works", "Other combinations", "op-pick", "The one change",
-              "Your outfit", "fitBadge", "hsl(", "from tonight's outfit", "Ends at ", "the next day."):
+              "Your outfit", "fitBadge", "hsl(", "from tonight's outfit"):
         assert s in js
+    assert "Ends at " not in js and "the next day." not in js  # the pickers show the times: no extra note
 
 
 def test_analysis_garment_model_still_validates():
