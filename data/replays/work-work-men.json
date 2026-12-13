@@ -196,7 +196,7 @@
          "color": "cream",
          "formality": 2,
          "warmth": 4,
-         "why": "Cream puffer jacket: essential protection against freezing -11°C temperatures.",
+         "why": "Essential protection against freezing -11°C temperatures.",
          "also_works": [
           "outer-red-puffer",
           "outer-black-wool-coat"
@@ -221,7 +221,7 @@
          "item_id": "",
          "color": "grey",
          "formality": 1,
-         "why": "Grey hoodie: matches the laid-back arcade bar vibe perfectly.",
+         "why": "Matches the laid-back arcade bar vibe perfectly.",
          "also_works": [],
          "why_pick": "",
          "also": []
@@ -234,7 +234,7 @@
          "item_id": "",
          "color": "black",
          "formality": 2,
-         "why": "Black jeans: comfortable, neutral, and fits right in with the crowd.",
+         "why": "Comfortable, neutral, and fits right in with the crowd.",
          "also_works": [],
          "why_pick": "",
          "also": []
@@ -248,7 +248,7 @@
          "color": "black",
          "formality": 2,
          "warmth": 4,
-         "why": "Black leather lace-up boots: keep your feet warm and grippy on cold streets while matching the casual style.",
+         "why": "Keep your feet warm and grippy on cold streets while matching the casual style.",
          "also_works": [
           "shoes-brown-shearling-boots",
           "shoes-shearling-cuff-boots"
@@ -337,7 +337,7 @@
          "color": "cream",
          "formality": 2,
          "warmth": 4,
-         "why": "Cream puffer jacket: keeps the cold out during travel.",
+         "why": "Keeps the cold out during travel.",
          "also_works": [
           "outer-red-puffer",
           "outer-black-wool-coat"
@@ -363,7 +363,7 @@
          "color": "cream",
          "formality": 2,
          "warmth": 3,
-         "why": "Off-white textured sweater: adds extra warmth indoors while staying relaxed.",
+         "why": "Adds extra warmth indoors while staying relaxed.",
          "also_works": [
           "top-striped-knit",
           "top-grey-ribbed-sweater"
@@ -388,7 +388,7 @@
          "item_id": "",
          "color": "black",
          "formality": 2,
-         "why": "Black jeans: versatile dark base.",
+         "why": "Versatile dark base.",
          "also_works": [],
          "why_pick": "",
          "also": []
@@ -402,7 +402,7 @@
          "color": "black",
          "formality": 2,
          "warmth": 4,
-         "why": "Black leather lace-up boots: durable and warm for winter nights.",
+         "why": "Durable and warm for winter nights.",
          "also_works": [
           "shoes-brown-shearling-boots",
           "shoes-shearling-cuff-boots"
@@ -489,7 +489,7 @@
        "color": "cream",
        "formality": 2,
        "warmth": 4,
-       "why": "Cream puffer jacket: essential protection against freezing -11°C temperatures.",
+       "why": "Essential protection against freezing -11°C temperatures.",
        "also_works": [
         "outer-red-puffer",
         "outer-black-wool-coat"
@@ -514,7 +514,7 @@
        "item_id": "",
        "color": "grey",
        "formality": 1,
-       "why": "Grey hoodie: matches the laid-back arcade bar vibe perfectly.",
+       "why": "Matches the laid-back arcade bar vibe perfectly.",
        "also_works": [],
        "why_pick": "",
        "also": []
@@ -527,7 +527,7 @@
        "item_id": "",
        "color": "black",
        "formality": 2,
-       "why": "Black jeans: comfortable, neutral, and fits right in with the crowd.",
+       "why": "Comfortable, neutral, and fits right in with the crowd.",
        "also_works": [],
        "why_pick": "",
        "also": []
@@ -541,7 +541,7 @@
        "color": "black",
        "formality": 2,
        "warmth": 4,
-       "why": "Black leather lace-up boots: keep your feet warm and grippy on cold streets while matching the casual style.",
+       "why": "Keep your feet warm and grippy on cold streets while matching the casual style.",
        "also_works": [
         "shoes-brown-shearling-boots",
         "shoes-shearling-cuff-boots"
@@ -577,37 +577,69 @@
        "length": "",
        "fit": ""
       },
-      "top-cream-textured-sweater": {
-       "id": "top-cream-textured-sweater",
-       "name": "Off-white textured sweater",
-       "type": "top",
-       "color": "cream",
-       "style": "textured knit, soft, relaxed",
+      "shoes-brown-shearling-boots": {
+       "id": "shoes-brown-shearling-boots",
+       "name": "Brown shearling ankle boots",
+       "type": "shoes",
+       "color": "brown",
+       "style": "boots, faux fur lined, warm",
        "formality": 2,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-3558930.jpg",
-       "credit": "Cnippato78 / Pixabay",
-       "source_url": "https://pixabay.com/photos/shirt-vintage-fabric-white-linen-3558930/",
-       "material": "knit",
-       "sleeves": "long",
-       "length": "hip",
-       "fit": "relaxed"
+       "warmth": 5,
+       "image": "/wardrobes/photos/px-5324169.jpg",
+       "credit": "ds_30 / Pixabay",
+       "source_url": "https://pixabay.com/photos/shoes-boots-objects-heat-winter-5324169/",
+       "material": "suede",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": ""
       },
-      "outer-red-puffer": {
-       "id": "outer-red-puffer",
-       "name": "Red puffer jacket",
+      "outer-cream-puffer": {
+       "id": "outer-cream-puffer",
+       "name": "Cream puffer jacket",
        "type": "outerwear",
-       "color": "red",
+       "color": "cream",
        "style": "puffer, quilted, warm, casual",
        "formality": 2,
        "warmth": 4,
-       "image": "/wardrobes/photos/px-1281699-red-puffer.jpg",
+       "image": "/wardrobes/photos/px-1281699-white-puffer.jpg",
        "credit": "Pexels / Pixabay",
        "source_url": "https://pixabay.com/photos/down-jackets-clothes-shopping-store-1281699/",
        "material": "down",
        "sleeves": "long",
        "length": "hip",
        "fit": "regular"
+      },
+      "bottom-charcoal-jeans": {
+       "id": "bottom-charcoal-jeans",
+       "name": "Faded charcoal jeans",
+       "type": "bottom",
+       "color": "charcoal",
+       "style": "denim, five-pocket, washed",
+       "formality": 2,
+       "warmth": 2,
+       "image": "/wardrobes/photos/px-3523448-grey.jpg",
+       "credit": "ReadyElements / Pixabay",
+       "source_url": "https://pixabay.com/photos/blue-bottom-casual-cloth-clothing-3523448/",
+       "material": "denim",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": "regular"
+      },
+      "shoes-black-work-boots": {
+       "id": "shoes-black-work-boots",
+       "name": "Black leather lace-up boots",
+       "type": "shoes",
+       "color": "black",
+       "style": "leather boots, lace-up, rugged, grip",
+       "formality": 2,
+       "warmth": 4,
+       "image": "/wardrobes/photos/px-7288665.jpg",
+       "credit": "dhila2021 / Pixabay",
+       "source_url": "https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": ""
       },
       "bottom-dark-jeans": {
        "id": "bottom-dark-jeans",
@@ -657,53 +689,21 @@
        "length": "hip",
        "fit": "relaxed"
       },
-      "outer-cream-puffer": {
-       "id": "outer-cream-puffer",
-       "name": "Cream puffer jacket",
-       "type": "outerwear",
+      "top-cream-textured-sweater": {
+       "id": "top-cream-textured-sweater",
+       "name": "Off-white textured sweater",
+       "type": "top",
        "color": "cream",
-       "style": "puffer, quilted, warm, casual",
+       "style": "textured knit, soft, relaxed",
        "formality": 2,
-       "warmth": 4,
-       "image": "/wardrobes/photos/px-1281699-white-puffer.jpg",
-       "credit": "Pexels / Pixabay",
-       "source_url": "https://pixabay.com/photos/down-jackets-clothes-shopping-store-1281699/",
-       "material": "down",
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-3558930.jpg",
+       "credit": "Cnippato78 / Pixabay",
+       "source_url": "https://pixabay.com/photos/shirt-vintage-fabric-white-linen-3558930/",
+       "material": "knit",
        "sleeves": "long",
        "length": "hip",
-       "fit": "regular"
-      },
-      "shoes-black-work-boots": {
-       "id": "shoes-black-work-boots",
-       "name": "Black leather lace-up boots",
-       "type": "shoes",
-       "color": "black",
-       "style": "leather boots, lace-up, rugged, grip",
-       "formality": 2,
-       "warmth": 4,
-       "image": "/wardrobes/photos/px-7288665.jpg",
-       "credit": "dhila2021 / Pixabay",
-       "source_url": "https://pixabay.com/photos/boots-shoes-foot-wear-brown-shoes-7288665/",
-       "material": "leather",
-       "sleeves": "",
-       "length": "ankle",
-       "fit": ""
-      },
-      "bottom-charcoal-jeans": {
-       "id": "bottom-charcoal-jeans",
-       "name": "Faded charcoal jeans",
-       "type": "bottom",
-       "color": "charcoal",
-       "style": "denim, five-pocket, washed",
-       "formality": 2,
-       "warmth": 2,
-       "image": "/wardrobes/photos/px-3523448-grey.jpg",
-       "credit": "ReadyElements / Pixabay",
-       "source_url": "https://pixabay.com/photos/blue-bottom-casual-cloth-clothing-3523448/",
-       "material": "denim",
-       "sleeves": "",
-       "length": "ankle",
-       "fit": "regular"
+       "fit": "relaxed"
       },
       "top-grey-ribbed-sweater": {
        "id": "top-grey-ribbed-sweater",
@@ -721,21 +721,21 @@
        "length": "hip",
        "fit": "relaxed"
       },
-      "shoes-brown-shearling-boots": {
-       "id": "shoes-brown-shearling-boots",
-       "name": "Brown shearling ankle boots",
-       "type": "shoes",
-       "color": "brown",
-       "style": "boots, faux fur lined, warm",
+      "outer-red-puffer": {
+       "id": "outer-red-puffer",
+       "name": "Red puffer jacket",
+       "type": "outerwear",
+       "color": "red",
+       "style": "puffer, quilted, warm, casual",
        "formality": 2,
-       "warmth": 5,
-       "image": "/wardrobes/photos/px-5324169.jpg",
-       "credit": "ds_30 / Pixabay",
-       "source_url": "https://pixabay.com/photos/shoes-boots-objects-heat-winter-5324169/",
-       "material": "suede",
-       "sleeves": "",
-       "length": "ankle",
-       "fit": ""
+       "warmth": 4,
+       "image": "/wardrobes/photos/px-1281699-red-puffer.jpg",
+       "credit": "Pexels / Pixabay",
+       "source_url": "https://pixabay.com/photos/down-jackets-clothes-shopping-store-1281699/",
+       "material": "down",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
       }
      },
      "venue": {

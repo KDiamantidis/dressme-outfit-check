@@ -131,3 +131,12 @@ def test_no_warmth_reason_when_going_door_to_door_by_taxi():
                        "there": {"direction": "there", "minutes": 2, "feels_like_c": 0.0}}}
     assert outfit_plan._cold_where({"feels": -2.0}, taxi) == ""
     assert outfit_plan._cold_where({"feels": -2.0}, {}) == "for a −2°C night"
+
+
+def test_a_reason_does_not_repeat_the_piece_name():
+    pw = outfit_plan.plain_why
+    assert pw("Cream puffer jacket", "Cream puffer jacket: essential warmth for the walk.") == "Essential warmth for the walk."
+    assert pw("Black leather ankle boots with side zip", "Black zip boots: comfortable yet polished.") == "Comfortable yet polished."
+    assert pw("Black wool overcoat", "Black wool coat: keeps you warm.") == "Keeps you warm."
+    assert pw("Black jeans", "Keep them: they fit the room.") == "Keep them: they fit the room."
+    assert pw("Black jeans", "Warmth: not needed indoors.") == "Warmth: not needed indoors."

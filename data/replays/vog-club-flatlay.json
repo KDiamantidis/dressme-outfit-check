@@ -189,7 +189,7 @@
          "color": "black",
          "formality": 4,
          "warmth": 5,
-         "why": "Black wool coat: keeps you warm in freezing late-night temperatures.",
+         "why": "Keeps you warm in freezing late-night temperatures.",
          "also_works": [
           "outer-black-leather-jacket",
           "outer-camel-overcoat"
@@ -215,7 +215,7 @@
          "color": "black",
          "formality": 3,
          "warmth": 3,
-         "why": "Black sweater: adds a sleek, dark layer that fits the club's vibe.",
+         "why": "Adds a sleek, dark layer that fits the club's vibe.",
          "also_works": [
           "top-light-blue-sweater",
           "top-orange-vneck-sweater"
@@ -240,7 +240,7 @@
          "item_id": "",
          "color": "grey",
          "formality": 2,
-         "why": "Grey jeans: kept from your choices to balance casual and smart styling.",
+         "why": "Kept from your choices to balance casual and smart styling.",
          "also_works": [],
          "why_pick": "",
          "also": []
@@ -254,7 +254,7 @@
          "color": "black",
          "formality": 4,
          "warmth": 3,
-         "why": "Black heeled boots: lifts the formality and fits in with the night crowd better than sneakers.",
+         "why": "Lifts the formality and fits in with the night crowd better than sneakers.",
          "also_works": [
           "shoes-black-knee-boots",
           "shoes-black-zip-ankle-boots"
@@ -343,7 +343,7 @@
          "color": "black",
          "formality": 4,
          "warmth": 5,
-         "why": "Black wool coat: provides essential warmth while keeping the chic monochrome look.",
+         "why": "Provides essential warmth while keeping the chic monochrome look.",
          "also_works": [
           "outer-black-leather-jacket",
           "outer-camel-overcoat"
@@ -369,7 +369,7 @@
          "color": "black",
          "formality": 3,
          "warmth": 3,
-         "why": "Black sweater: builds a clean tone-on-tone base.",
+         "why": "Builds a clean tone-on-tone base.",
          "also_works": [
           "top-light-blue-sweater",
           "top-orange-vneck-sweater"
@@ -395,7 +395,7 @@
          "color": "black",
          "formality": 4,
          "warmth": 2,
-         "why": "Black trousers: tailored fit creates a sharper nightlife profile than denim.",
+         "why": "Tailored fit creates a sharper nightlife profile than denim.",
          "also_works": [
           "bottom-black-jeans",
           "bottom-tartan-skirt"
@@ -421,7 +421,7 @@
          "color": "black",
          "formality": 4,
          "warmth": 3,
-         "why": "Black zip boots: comfortable yet polished leather footwear.",
+         "why": "Comfortable yet polished leather footwear.",
          "also_works": [
           "shoes-black-heeled-boots",
           "shoes-black-knee-boots"
@@ -508,7 +508,7 @@
        "color": "black",
        "formality": 4,
        "warmth": 5,
-       "why": "Black wool coat: keeps you warm in freezing late-night temperatures.",
+       "why": "Keeps you warm in freezing late-night temperatures.",
        "also_works": [
         "outer-black-leather-jacket",
         "outer-camel-overcoat"
@@ -534,7 +534,7 @@
        "color": "black",
        "formality": 3,
        "warmth": 3,
-       "why": "Black sweater: adds a sleek, dark layer that fits the club's vibe.",
+       "why": "Adds a sleek, dark layer that fits the club's vibe.",
        "also_works": [
         "top-light-blue-sweater",
         "top-orange-vneck-sweater"
@@ -559,7 +559,7 @@
        "item_id": "",
        "color": "grey",
        "formality": 2,
-       "why": "Grey jeans: kept from your choices to balance casual and smart styling.",
+       "why": "Kept from your choices to balance casual and smart styling.",
        "also_works": [],
        "why_pick": "",
        "also": []
@@ -573,7 +573,7 @@
        "color": "black",
        "formality": 4,
        "warmth": 3,
-       "why": "Black heeled boots: lifts the formality and fits in with the night crowd better than sneakers.",
+       "why": "Lifts the formality and fits in with the night crowd better than sneakers.",
        "also_works": [
         "shoes-black-knee-boots",
         "shoes-black-zip-ankle-boots"
@@ -593,70 +593,6 @@
      ],
      "suggested_by": "agent",
      "items": {
-      "shoes-black-heeled-boots": {
-       "id": "shoes-black-heeled-boots",
-       "name": "Black heeled ankle boots",
-       "type": "shoes",
-       "color": "black",
-       "style": "leather ankle boots, stiletto heel, dressy",
-       "formality": 4,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-506826.jpg",
-       "credit": "ddalki3003 / Pixabay",
-       "source_url": "https://pixabay.com/photos/shoe-heel-fashion-shoes-bootee-506826/",
-       "material": "leather",
-       "sleeves": "",
-       "length": "ankle",
-       "fit": ""
-      },
-      "top-light-blue-sweater": {
-       "id": "top-light-blue-sweater",
-       "name": "Light blue sweater",
-       "type": "top",
-       "color": "light blue",
-       "style": "soft knit, smart casual",
-       "formality": 3,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-428616-blue-sweater.jpg",
-       "credit": "jarmoluk / Pixabay",
-       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
-       "material": "knit",
-       "sleeves": "long",
-       "length": "hip",
-       "fit": "regular"
-      },
-      "top-black-vneck-sweater": {
-       "id": "top-black-vneck-sweater",
-       "name": "Black V-neck sweater",
-       "type": "top",
-       "color": "black",
-       "style": "wool, v-neck, layering, smart",
-       "formality": 3,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-428616-black-sweater.jpg",
-       "credit": "jarmoluk / Pixabay",
-       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
-       "material": "wool",
-       "sleeves": "long",
-       "length": "hip",
-       "fit": "regular"
-      },
-      "outer-black-wool-coat": {
-       "id": "outer-black-wool-coat",
-       "name": "Black wool overcoat",
-       "type": "outerwear",
-       "color": "black",
-       "style": "wool, long, tailored, warm, winter",
-       "formality": 4,
-       "warmth": 5,
-       "image": "/wardrobes/photos/px-9488191-black.jpg",
-       "credit": "Surprising_Media / Pixabay",
-       "source_url": "https://pixabay.com/photos/man-asiatic-eyeglasses-casual-9488191/",
-       "material": "wool",
-       "sleeves": "long",
-       "length": "long",
-       "fit": "regular"
-      },
       "outer-camel-overcoat": {
        "id": "outer-camel-overcoat",
        "name": "Camel wool overcoat",
@@ -705,6 +641,38 @@
        "length": "ankle",
        "fit": "regular"
       },
+      "outer-black-leather-jacket": {
+       "id": "outer-black-leather-jacket",
+       "name": "Black leather jacket",
+       "type": "outerwear",
+       "color": "black",
+       "style": "leather, biker, edgy",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-947395.jpg",
+       "credit": "Ben_Kerckx / Pixabay",
+       "source_url": "https://pixabay.com/photos/coat-leather-coat-clothing-hatstand-947395/",
+       "material": "leather",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "fitted"
+      },
+      "bottom-tartan-skirt": {
+       "id": "bottom-tartan-skirt",
+       "name": "Navy tartan mini skirt",
+       "type": "bottom",
+       "color": "navy",
+       "style": "wool, tartan check, mini skirt",
+       "formality": 3,
+       "warmth": 2,
+       "image": "/wardrobes/photos/px-1470613.jpg",
+       "credit": "Alba_Benavides / Pixabay",
+       "source_url": "https://pixabay.com/photos/skirt-tartan-pictures-rock-1470613/",
+       "material": "wool",
+       "sleeves": "",
+       "length": "mini",
+       "fit": "regular"
+      },
       "bottom-grey-trousers": {
        "id": "bottom-grey-trousers",
        "name": "Grey tailored trousers",
@@ -721,37 +689,37 @@
        "length": "ankle",
        "fit": "regular"
       },
-      "shoes-black-knee-boots": {
-       "id": "shoes-black-knee-boots",
-       "name": "Black leather knee-high boots",
-       "type": "shoes",
+      "top-black-vneck-sweater": {
+       "id": "top-black-vneck-sweater",
+       "name": "Black V-neck sweater",
+       "type": "top",
        "color": "black",
-       "style": "leather boots, knee-high, sleek",
-       "formality": 4,
-       "warmth": 4,
-       "image": "/wardrobes/photos/px-506830.jpg",
-       "credit": "ddalki3003 / Pixabay",
-       "source_url": "https://pixabay.com/photos/boots-shoes-shoe-fashion-506830/",
-       "material": "leather",
-       "sleeves": "",
-       "length": "knee-high",
-       "fit": ""
-      },
-      "outer-black-leather-jacket": {
-       "id": "outer-black-leather-jacket",
-       "name": "Black leather jacket",
-       "type": "outerwear",
-       "color": "black",
-       "style": "leather, biker, edgy",
+       "style": "wool, v-neck, layering, smart",
        "formality": 3,
        "warmth": 3,
-       "image": "/wardrobes/photos/px-947395.jpg",
-       "credit": "Ben_Kerckx / Pixabay",
-       "source_url": "https://pixabay.com/photos/coat-leather-coat-clothing-hatstand-947395/",
-       "material": "leather",
+       "image": "/wardrobes/photos/px-428616-black-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "wool",
        "sleeves": "long",
        "length": "hip",
-       "fit": "fitted"
+       "fit": "regular"
+      },
+      "top-light-blue-sweater": {
+       "id": "top-light-blue-sweater",
+       "name": "Light blue sweater",
+       "type": "top",
+       "color": "light blue",
+       "style": "soft knit, smart casual",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-blue-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "knit",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
       },
       "shoes-black-zip-ankle-boots": {
        "id": "shoes-black-zip-ankle-boots",
@@ -769,6 +737,38 @@
        "length": "ankle",
        "fit": ""
       },
+      "shoes-black-knee-boots": {
+       "id": "shoes-black-knee-boots",
+       "name": "Black leather knee-high boots",
+       "type": "shoes",
+       "color": "black",
+       "style": "leather boots, knee-high, sleek",
+       "formality": 4,
+       "warmth": 4,
+       "image": "/wardrobes/photos/px-506830.jpg",
+       "credit": "ddalki3003 / Pixabay",
+       "source_url": "https://pixabay.com/photos/boots-shoes-shoe-fashion-506830/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "knee-high",
+       "fit": ""
+      },
+      "outer-black-wool-coat": {
+       "id": "outer-black-wool-coat",
+       "name": "Black wool overcoat",
+       "type": "outerwear",
+       "color": "black",
+       "style": "wool, long, tailored, warm, winter",
+       "formality": 4,
+       "warmth": 5,
+       "image": "/wardrobes/photos/px-9488191-black.jpg",
+       "credit": "Surprising_Media / Pixabay",
+       "source_url": "https://pixabay.com/photos/man-asiatic-eyeglasses-casual-9488191/",
+       "material": "wool",
+       "sleeves": "long",
+       "length": "long",
+       "fit": "regular"
+      },
       "bottom-black-trousers": {
        "id": "bottom-black-trousers",
        "name": "Black tailored trousers",
@@ -785,21 +785,21 @@
        "length": "ankle",
        "fit": "regular"
       },
-      "bottom-tartan-skirt": {
-       "id": "bottom-tartan-skirt",
-       "name": "Navy tartan mini skirt",
-       "type": "bottom",
-       "color": "navy",
-       "style": "wool, tartan check, mini skirt",
-       "formality": 3,
-       "warmth": 2,
-       "image": "/wardrobes/photos/px-1470613.jpg",
-       "credit": "Alba_Benavides / Pixabay",
-       "source_url": "https://pixabay.com/photos/skirt-tartan-pictures-rock-1470613/",
-       "material": "wool",
+      "shoes-black-heeled-boots": {
+       "id": "shoes-black-heeled-boots",
+       "name": "Black heeled ankle boots",
+       "type": "shoes",
+       "color": "black",
+       "style": "leather ankle boots, stiletto heel, dressy",
+       "formality": 4,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-506826.jpg",
+       "credit": "ddalki3003 / Pixabay",
+       "source_url": "https://pixabay.com/photos/shoe-heel-fashion-shoes-bootee-506826/",
+       "material": "leather",
        "sleeves": "",
-       "length": "mini",
-       "fit": "regular"
+       "length": "ankle",
+       "fit": ""
       }
      },
      "venue": {

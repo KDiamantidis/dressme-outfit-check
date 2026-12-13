@@ -66,7 +66,7 @@ Also on the page:
 - **Share card:** save the result as a clean image (venue, score, verdict, the one change, the coldest hour). It
   never contains a photo of you.
 - **Getting there (optional):** *Use my location*, or an address or area picked from suggestions, and how you travel. One line on the result:
-  *"≈ 11 min outside walking home at 03:00, feels like −12°C → bring the coat."* A queue in the reviews adds time.
+  *"≈ 11 min outside walking home at 03:00, feels like −11°C → bring the coat."* A queue in the reviews adds time.
   No extra AI call; your location is rounded to about 200 m, used once and never stored or sent to the AI.
 - **City first, then the venue,** picked from suggestions as you type: cities from Open-Meteo's free geocoder,
   venues from Google Places Autocomplete near that city, with the name and a short address so you know it is the
@@ -75,7 +75,7 @@ Also on the page:
   Birthday, Dinner…) to fill the field. It goes into the same single reasoning call and shapes the advice, not the score.
 - **Compare with another place (on request):** a button under the result asks for a second venue, runs one more
   check and shows both side by side: *"Which place fits your outfit better?"* with one line on top, e.g. *"Your
-  outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt."*
+  outfit fits Work-Work better. For VOG CLUB, swap your black graphic hoodie for your black V-neck sweater."*
 - It can also be installed on a phone like an app.
 - **How it works** (a separate page): the research steps and the numbers of your last check (time, photos and
   reviews looked at, AI calls, cache).
@@ -107,7 +107,7 @@ in any of them:
   look 1, a coat only when the trip or the weather needs one, at most one accessory, scores 0–100, look 1
   never below your score, looks clearly different from each other, none under 60. Still ONE reasoning call
   per check.
-- **Tested.** 650 automated tests (including contract tests on recorded Google Places and Open-Meteo
+- **Tested.** 659 automated tests (including contract tests on recorded Google Places and Open-Meteo
   responses, 20 parallel visitors, DST and midnight nights) and an evaluation of 8 scenarios (casual vs dressy venue,
   flat-lay photo, −14 °C night, rain, summer photos, no guests in photos) that checks properties of each answer.
 

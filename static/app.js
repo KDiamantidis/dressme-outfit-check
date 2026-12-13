@@ -151,7 +151,13 @@ async function loadReplays() {
 function replayFor(venue, wardrobeName) {
   const v = (venue || "").toLowerCase();
   const matches = replayList.filter((r) => (r.request.venue || "").toLowerCase().includes(v) && v);
-  return matches.find((r) => r.request.wardrobe === wardrobeName) || matches[0] || null;
+  // prefer the recording of the same outfit (the same tapped pieces, or the same words)
+  const ids = [...picked.keys()].sort().join(",");
+  const text = (form.elements.outfit_text?.value || "").trim().toLowerCase();
+  const same = (r) => ids ? (r.request.picked || []).map((x) => x.id).sort().join(",") === ids
+    : !(r.request.picked || []).length && (r.request.outfit_text || "").trim().toLowerCase() === text;
+  const mine = matches.filter((r) => r.request.wardrobe === wardrobeName);
+  return mine.find(same) || mine[0] || matches[0] || null;
 }
 
 // ---------- form helpers ----------

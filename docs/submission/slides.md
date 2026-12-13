@@ -13,9 +13,9 @@ Does your outfit fit the place you are going tonight?
 
 ## 3. Which place fits your outfit better?
 Same outfit, two venues, compared on request ("Compare with another place" under the result):
-*"Your outfit fits Work-Work better. For VOG CLUB, swap your grey hoodie for your dark striped button-up shirt."*
-- **Work-Work, Trondheim** (casual crowd): your outfit 74; look 1 (74, estimated) — style fits, add the warm coat: ≈ 11 min outside walking home at 03:00, feels like −12°C (a coat does not change the fit).
-- **VOG CLUB, Thessaloniki** (dressier crowd): your outfit 40; look 1 (65, estimated) — one change: swap the grey hoodie for the dark striped button-up shirt. Look 2 (62): "Bolder: light blue oxford shirt".
+*"Your outfit fits Work-Work better. For VOG CLUB, swap your black graphic hoodie for your black V-neck sweater."*
+- **Work-Work, Trondheim** (casual crowd): your outfit 72 (black graphic hoodie, black jeans, white sneakers, tapped in the wardrobe); look 1 (74, estimated) — the vibe fits, add the cream puffer jacket and boots: ≈ 11 min outside walking home at 03:00, feels like −11°C.
+- **VOG CLUB, Thessaloniki** (dressier crowd): your outfit 40; look 1 (74, estimated) — one change: the black V-neck sweater instead of the hoodie, with brown Chelsea boots. Look 2 (74): "Refined contrast: light blue sweater + charcoal chinos".
 
 ## 4. How it decides
 1. Venue photos and reviews on Google Maps → how this crowd dresses; too few guests → similar places nearby
@@ -27,7 +27,7 @@ You pick the city, then the venue, from suggestions as you type, and the hours w
 ## 5. Built to be trusted
 - Architecture: research tools run in parallel, orchestrated in code → one Gemini reasoning call (it may call tools for extra searches) with a strict answer schema → guardrails in code
 - Score band set by the evidence; confidence capped by the evidence; looks checked in code: real pieces only, no duplicates, clearly different, none under 60, look 1 never below your score
-- 8-scenario evaluation + 650 tests; recorded demo replay with no AI calls
+- 8-scenario evaluation + 659 tests; recorded demo replay with no AI calls
 - A check takes usually 5–30 seconds, up to about a minute when the AI is busy
 - Privacy: instructed to look at clothing only; Google data and your photos never written to disk; your wardrobe stays in your browser
 *Diagram: the mermaid chart from the README.*

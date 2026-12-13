@@ -1,8 +1,8 @@
 dressme Outfit Check - voice-over (2:52)
 Read calmly, about 140 words per minute. Each block starts at the time shown; pause between blocks.
 
-[01] 0:00 - 0:09  (18 words in 9 s)
-Black jeans, a hoodie, white sneakers. Is that right for tonight? It depends on where you are going.
+[01] 0:00 - 0:09  (19 words in 9 s)
+A black hoodie, black jeans, white sneakers. Is that right for tonight? It depends on where you are going.
 
 [02] 0:09 - 0:24  (30 words in 15 s)
 Most outfit apps give you one score, the same everywhere. dressme starts with the place. I pick the city, then the exact venue. Here: Work-Work, an arcade bar in Trondheim.
@@ -13,22 +13,22 @@ I'm out from eleven until three. I walk there from Bakklandet. So the walk home 
 [04] 0:38 - 0:46  (16 words in 8 s)
 A few words about me. This stays in my browser, and it only tunes the advice.
 
-[05] 0:46 - 1:02  (30 words in 16 s)
-Now my outfit. I tap pieces in my wardrobe. Each piece has a photo and real details: material, sleeves, length, fit. I can also add photos or just describe it.
+[05] 0:46 - 1:02  (31 words in 16 s)
+Now my outfit. I tap three pieces in my wardrobe. Each piece has a photo and real details: material, sleeves, length, fit. I can also add photos, or just describe it.
 
 [06] 1:02 - 1:24  (43 words in 22 s)
 Now the agent does real research. It finds the venue. It looks at photos of guests and reads reviews, to see how people really dress there. It checks the weather for every hour I'm out. Then it compares my outfit with the crowd.
 
 [07] 1:24 - 2:00  (70 words in 36 s)
-Here is my score, and one clear sentence. Then three looks for tonight, each with a fit score. Look one keeps what fits and changes one piece. It says why this piece, and not a similar one. Also works: two more pieces, with their scores. Other combinations show more ways to wear it, never below sixty percent. Looks two and three are other good ways to dress for this place.
+Seventy-two. The vibe is right, but the walk is cold. Then two looks for tonight, each with a fit score. Look one keeps the hoodie and jeans. The one change: a warm puffer jacket, plus boots for the icy street. Every piece says why. Also works: two other coats, with their scores. Other combinations show more ways to wear it, never below sixty. Look two is a cozy knit look.
 
-[08] 2:00 - 2:14  (26 words in 14 s)
-The weather, hour by hour. The walk home at three feels like minus twelve, so: bring the coat. And Why? shows the reasons, in plain words.
+[08] 2:00 - 2:14  (27 words in 14 s)
+The weather, hour by hour. Eleven minutes walking home at three, feeling like minus eleven. So: bring the coat. And Why? shows the reasons, in plain words.
 
 [09] 2:14 - 2:42  (42 words in 28 s)
-What if I go somewhere else? I compare with VOG CLUB in Thessaloniki. Same outfit, one more check. Work-Work fits much better. At VOG CLUB the crowd dresses up, so the one change there is a dark shirt instead of the hoodie.
+What if I go somewhere else? I compare with VOG CLUB in Thessaloniki. Same outfit, one more check. Seventy-two against forty. At VOG CLUB the crowd dresses up, so the one change there is a black V-neck sweater instead of the hoodie.
 
 [10] 2:42 - 2:52  (14 words in 10 s)
 dressme. Not 'rate my outfit'. Does it fit the place you are going tonight?
 
-Total: 314 words.
+Total: 317 words.

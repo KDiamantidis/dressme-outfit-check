@@ -56,7 +56,7 @@ def test_three_looks_each_complete_with_a_reason_per_piece():
     assert [p["slot"] for p in looks[0]["pieces"]] == ["dress", "shoes"]  # a dress replaces top and bottom
     assert looks[0]["pieces"][0]["main"]  # the one change is in look 1 and marked
     assert not any(p["main"] for x in looks[1:] for p in x["pieces"])
-    assert looks[0]["pieces"][1]["why"] == "Black heels: make you look taller."
+    assert looks[0]["pieces"][1]["why"] == "Make you look taller."  # the name is not repeated
     assert all(p["why"] for x in looks for p in x["pieces"])  # kept pieces get a line too
     kept = next(p for p in looks[2]["pieces"] if p["keep"])
     assert kept["name"] == "black jeans" and kept["why"].startswith("Yours already")

@@ -215,7 +215,7 @@
          "color": "black",
          "formality": 3,
          "warmth": 3,
-         "why": "Black V-neck sweater: instantly matches the crowd's dark smart-casual style.",
+         "why": "Instantly matches the crowd's dark smart-casual style.",
          "also_works": [
           "top-striped-shirt",
           "top-light-blue-sweater"
@@ -240,7 +240,7 @@
          "item_id": "",
          "color": "black",
          "formality": 2,
-         "why": "Black jeans: versatile dark denim that fits well with the nightclub atmosphere.",
+         "why": "Versatile dark denim that fits well with the nightclub atmosphere.",
          "also_works": [],
          "why_pick": "",
          "also": []
@@ -254,7 +254,7 @@
          "color": "dark brown",
          "formality": 3,
          "warmth": 3,
-         "why": "Brown Chelsea boots: elevates your footwear to a smart-casual level.",
+         "why": "Elevates your footwear to a smart-casual level.",
          "also_works": [
           "shoes-black-work-boots",
           "shoes-shearling-cuff-boots"
@@ -335,7 +335,7 @@
        "color": "black",
        "formality": 3,
        "warmth": 3,
-       "why": "Black V-neck sweater: instantly matches the crowd's dark smart-casual style.",
+       "why": "Instantly matches the crowd's dark smart-casual style.",
        "also_works": [
         "top-striped-shirt",
         "top-light-blue-sweater"
@@ -360,7 +360,7 @@
        "item_id": "",
        "color": "black",
        "formality": 2,
-       "why": "Black jeans: versatile dark denim that fits well with the nightclub atmosphere.",
+       "why": "Versatile dark denim that fits well with the nightclub atmosphere.",
        "also_works": [],
        "why_pick": "",
        "also": []
@@ -374,7 +374,7 @@
        "color": "dark brown",
        "formality": 3,
        "warmth": 3,
-       "why": "Brown Chelsea boots: elevates your footwear to a smart-casual level.",
+       "why": "Elevates your footwear to a smart-casual level.",
        "also_works": [
         "shoes-black-work-boots",
         "shoes-shearling-cuff-boots"
@@ -394,6 +394,38 @@
      ],
      "suggested_by": "agent",
      "items": {
+      "top-orange-vneck-sweater": {
+       "id": "top-orange-vneck-sweater",
+       "name": "Orange V-neck sweater",
+       "type": "top",
+       "color": "orange",
+       "style": "wool, v-neck, smart casual",
+       "formality": 3,
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-orange-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "wool",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
+      },
+      "top-striped-shirt": {
+       "id": "top-striped-shirt",
+       "name": "Dark striped button-up shirt",
+       "type": "top",
+       "color": "black",
+       "style": "pinstripe, button-up, smart casual",
+       "formality": 3,
+       "warmth": 2,
+       "image": "/wardrobes/photos/px-524022.jpg",
+       "credit": "stevepb / Pixabay",
+       "source_url": "https://pixabay.com/photos/mens-shirt-shirt-attire-clothing-524022/",
+       "material": "cotton",
+       "sleeves": "long",
+       "length": "hip",
+       "fit": "regular"
+      },
       "shoes-shearling-cuff-boots": {
        "id": "shoes-shearling-cuff-boots",
        "name": "Dark winter boots with shearling cuff",
@@ -410,37 +442,21 @@
        "length": "",
        "fit": ""
       },
-      "top-light-blue-sweater": {
-       "id": "top-light-blue-sweater",
-       "name": "Light blue sweater",
-       "type": "top",
-       "color": "light blue",
-       "style": "soft knit, smart casual",
+      "shoes-brown-chelsea-boots": {
+       "id": "shoes-brown-chelsea-boots",
+       "name": "Brown leather Chelsea boots",
+       "type": "shoes",
+       "color": "dark brown",
+       "style": "leather boots, chelsea, smart casual",
        "formality": 3,
        "warmth": 3,
-       "image": "/wardrobes/photos/px-428616-blue-sweater.jpg",
-       "credit": "jarmoluk / Pixabay",
-       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
-       "material": "knit",
-       "sleeves": "long",
-       "length": "hip",
-       "fit": "regular"
-      },
-      "top-black-vneck-sweater": {
-       "id": "top-black-vneck-sweater",
-       "name": "Black V-neck sweater",
-       "type": "top",
-       "color": "black",
-       "style": "wool, v-neck, layering, smart",
-       "formality": 3,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-428616-black-sweater.jpg",
-       "credit": "jarmoluk / Pixabay",
-       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
-       "material": "wool",
-       "sleeves": "long",
-       "length": "hip",
-       "fit": "regular"
+       "image": "/wardrobes/photos/px-2202191.jpg",
+       "credit": "WikimediaImages / Pixabay",
+       "source_url": "https://pixabay.com/photos/brown-mens-boots-shoes-2202191/",
+       "material": "leather",
+       "sleeves": "",
+       "length": "ankle",
+       "fit": ""
       },
       "bottom-charcoal-chinos": {
        "id": "bottom-charcoal-chinos",
@@ -474,21 +490,21 @@
        "length": "ankle",
        "fit": ""
       },
-      "shoes-brown-chelsea-boots": {
-       "id": "shoes-brown-chelsea-boots",
-       "name": "Brown leather Chelsea boots",
-       "type": "shoes",
-       "color": "dark brown",
-       "style": "leather boots, chelsea, smart casual",
-       "formality": 3,
+      "bottom-grey-wool-trousers": {
+       "id": "bottom-grey-wool-trousers",
+       "name": "Grey wool trousers",
+       "type": "bottom",
+       "color": "grey",
+       "style": "wool, tailored, pressed, smart",
+       "formality": 4,
        "warmth": 3,
-       "image": "/wardrobes/photos/px-2202191.jpg",
-       "credit": "WikimediaImages / Pixabay",
-       "source_url": "https://pixabay.com/photos/brown-mens-boots-shoes-2202191/",
-       "material": "leather",
+       "image": "/wardrobes/photos/px-7047682.jpg",
+       "credit": "Servetphotograph / Pixabay",
+       "source_url": "https://pixabay.com/photos/fashion-outfit-belt-clothing-suit-7047682/",
+       "material": "wool",
        "sleeves": "",
        "length": "ankle",
-       "fit": ""
+       "fit": "regular"
       },
       "bottom-black-trousers": {
        "id": "bottom-black-trousers",
@@ -506,15 +522,15 @@
        "length": "ankle",
        "fit": "regular"
       },
-      "top-orange-vneck-sweater": {
-       "id": "top-orange-vneck-sweater",
-       "name": "Orange V-neck sweater",
+      "top-black-vneck-sweater": {
+       "id": "top-black-vneck-sweater",
+       "name": "Black V-neck sweater",
        "type": "top",
-       "color": "orange",
-       "style": "wool, v-neck, smart casual",
+       "color": "black",
+       "style": "wool, v-neck, layering, smart",
        "formality": 3,
        "warmth": 3,
-       "image": "/wardrobes/photos/px-428616-orange-sweater.jpg",
+       "image": "/wardrobes/photos/px-428616-black-sweater.jpg",
        "credit": "jarmoluk / Pixabay",
        "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
        "material": "wool",
@@ -522,34 +538,18 @@
        "length": "hip",
        "fit": "regular"
       },
-      "bottom-grey-wool-trousers": {
-       "id": "bottom-grey-wool-trousers",
-       "name": "Grey wool trousers",
-       "type": "bottom",
-       "color": "grey",
-       "style": "wool, tailored, pressed, smart",
-       "formality": 4,
-       "warmth": 3,
-       "image": "/wardrobes/photos/px-7047682.jpg",
-       "credit": "Servetphotograph / Pixabay",
-       "source_url": "https://pixabay.com/photos/fashion-outfit-belt-clothing-suit-7047682/",
-       "material": "wool",
-       "sleeves": "",
-       "length": "ankle",
-       "fit": "regular"
-      },
-      "top-striped-shirt": {
-       "id": "top-striped-shirt",
-       "name": "Dark striped button-up shirt",
+      "top-light-blue-sweater": {
+       "id": "top-light-blue-sweater",
+       "name": "Light blue sweater",
        "type": "top",
-       "color": "black",
-       "style": "pinstripe, button-up, smart casual",
+       "color": "light blue",
+       "style": "soft knit, smart casual",
        "formality": 3,
-       "warmth": 2,
-       "image": "/wardrobes/photos/px-524022.jpg",
-       "credit": "stevepb / Pixabay",
-       "source_url": "https://pixabay.com/photos/mens-shirt-shirt-attire-clothing-524022/",
-       "material": "cotton",
+       "warmth": 3,
+       "image": "/wardrobes/photos/px-428616-blue-sweater.jpg",
+       "credit": "jarmoluk / Pixabay",
+       "source_url": "https://pixabay.com/photos/sweater-sweaters-shirts-exhibition-428616/",
+       "material": "knit",
        "sleeves": "long",
        "length": "hip",
        "fit": "regular"

@@ -714,10 +714,27 @@ def _sig(pieces: list[dict]) -> frozenset:
                      for p in pieces if p["slot"] in SWAP_SLOTS)
 
 
+def plain_why(name: str, why: str) -> str:
+    """'Cream puffer jacket: essential warmth…' under the name 'Cream puffer jacket' → 'Essential warmth…'.
+    Only a short prefix whose words are all in the piece's name is dropped."""
+    head, sep, rest = why.partition(":")
+    if not sep or not rest.strip() or len(head) > 48 or "." in head:
+        return why
+    names = _words(name)  # 'coat' counts for 'overcoat'
+    if not _words(head) or not all(any(n == w or n.endswith(w) for n in names) for w in _words(head)):
+        return why
+    rest = rest.strip()
+    return rest[:1].upper() + rest[1:]
+
+
 def enrich_looks(looks: list[dict], facts: dict, items: dict[str, dict]) -> None:
     """Add "others", per-piece "also" and "why_pick" to each look (in place). Never changes the looks."""
     if not looks:
         return
+    for lk in looks:
+        for p in lk["pieces"]:
+            if p.get("why"):
+                p["why"] = plain_why(str(p.get("name") or ""), str(p["why"]))
     nt = night(facts)
     kept = kept_garments(facts)
     table = _rank_table(items, facts)
