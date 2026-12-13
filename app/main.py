@@ -515,13 +515,13 @@ MAX_DEMO_STREAMS = 30
 _demo_streams = 0
 
 
-async def stream_replay(events: list[dict]) -> AsyncIterator[str]:
+async def stream_replay(events: list[dict], speed: float = 1.0) -> AsyncIterator[str]:
     """Recorded events as SSE, with the recorded timing. Async: waiting never holds a server thread."""
     global _demo_streams
     _demo_streams += 1
     try:
         yield sse({"type": "start", "replay": True})
-        async for event in replays.aplay(events):
+        async for event in replays.aplay(events, speed=speed):
             yield sse(event)
         yield sse({"type": "done"})
     finally:
@@ -540,15 +540,17 @@ def demo_replays() -> dict:
 
 
 @app.post("/api/demo/check")
-def demo_check(replay: str = Form(""), venue: str = Form(""), wardrobe: str = Form("")):
-    """Play back a recorded real check: by id, or the best match for the venue typed."""
+def demo_check(replay: str = Form(""), venue: str = Form(""), wardrobe: str = Form(""), speed: float = Form(1.0)):
+    """Play back a recorded real check: by id, or the best match for the venue typed.
+    speed (0.1-4, default 1) plays it slower or faster, for the demo video (?demo=1&speed=...)."""
     r = replays.find(replay or None, venue or None, wardrobe or None)
     if r is None:
         names = ", ".join(sorted({x["request"].get("venue", "") for x in map(replays.summary, replays.all_replays().values())}))
         return bad_request(f"There is no recorded demo for this venue. Recorded demos: {names or 'none yet'}.", 404, "demo")
     if _demo_streams >= MAX_DEMO_STREAMS:
         return demo_busy()
-    return StreamingResponse(stream_replay(replays.check_events(r)), media_type="text/event-stream", headers=SSE_HEADERS)
+    speed = min(max(speed, 0.1), 4.0) if speed == speed else 1.0  # NaN -> normal speed
+    return StreamingResponse(stream_replay(replays.check_events(r), speed), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 class DemoChatIn(BaseModel):

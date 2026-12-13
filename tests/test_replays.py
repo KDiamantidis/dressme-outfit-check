@@ -27,6 +27,22 @@ def test_play_keeps_recorded_timing_but_caps_long_gaps():
     assert out[-1]["data"]["replay"] is True
 
 
+def test_speed_slows_short_gaps_and_a_faster_replay_also_shortens_the_long_wait():
+    events = [{"t": 0, "event": {"type": "step"}}, {"t": 1000, "event": {"type": "step"}},
+              {"t": 30000, "event": {"type": "result", "data": {}}}]
+    slow = [g for g, _ in replays.timed(events, speed=0.5)]
+    assert slow == [0, 2.0, replays.MAX_GAP_MS / 1000]  # the cap never grows
+    fast = [g for g, _ in replays.timed(events, speed=4)]
+    assert fast == [0, 0.25, replays.MAX_GAP_MS / 4000]
+
+
+def test_demo_check_accepts_a_speed_and_lists_the_starting_point():
+    ev = events_of(client.post("/api/demo/check", data={"replay": "work-work-walk", "speed": "9"}))
+    assert ev[-1]["type"] == "done" and any(e["type"] == "result" for e in ev)
+    listed = {r["id"]: r for r in client.get("/api/demo/replays").json()["replays"]}
+    assert listed["work-work-walk"]["origin"] == "Bakklandet"
+
+
 def test_list_and_play_a_recorded_check():
     listed = client.get("/api/demo/replays").json()["replays"]
     assert any(r["id"] == "work-work-men" for r in listed)

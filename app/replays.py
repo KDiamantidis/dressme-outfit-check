@@ -63,7 +63,8 @@ def summary(r: dict) -> dict:
             "order": r.get("order", 99),
             # for the venue and city suggestions in demo replay (no Google call there)
             "venue_name": str(venue.get("name") or ""), "address": address,
-            "country": address.rsplit(",", 1)[-1].strip() if "," in address else ""}
+            "country": address.rsplit(",", 1)[-1].strip() if "," in address else "",
+            "origin": str(r.get("request", {}).get("origin_text") or "")}
 
 
 def find(replay_id: str | None = None, venue: str | None = None, wardrobe: str | None = None) -> dict | None:
@@ -85,7 +86,9 @@ def timed(events: list[dict], *, speed: float = 1.0) -> Iterator[tuple[float, di
     last = 0
     for item in events:
         t = int(item.get("t", last))
-        gap = min(max(0, t - last), MAX_GAP_MS) / 1000 / max(speed, 0.01)
+        speed = max(speed, 0.01)
+        # a faster replay also shortens the longest wait; a slower one never makes it longer
+        gap = min(max(0, t - last) / speed, MAX_GAP_MS / max(speed, 1.0)) / 1000
         last = t
         yield gap, _mark(item["event"])
 

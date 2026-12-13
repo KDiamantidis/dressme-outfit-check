@@ -1,55 +1,37 @@
-"""Mix the voice blocks (docs/submission/video/voice/01.mp3 ... 10.mp3) onto full-silent.mp4 -> dressme-final.mp4.
+"""Mix the voice blocks onto full-silent.mp4 -> dressme-final.mp4 (1920x1080 H.264 + AAC, voice at -16 LUFS).
 
-Each block starts at its scene start from timings.json (the files use the old block numbers: 03 = When + trip,
-04 = About you), with 0.3 s of silence and a 0.3 s fade on both ends; block 09 is split in its pause so
-"Seventy-two against forty" plays when 72 vs 40 is on screen. Voice normalised to -16 LUFS (two-pass loudnorm),
-no music. Run from the repo root: python scripts/mix_voice.py (needs ffmpeg).
+The voice comes from docs/submission/video/voice_tight/NN.wav (scripts/tighten_voice.py: pauses <= 0.6 s). Every
+scene lasts its voice block + 0.4 s (scripts/record_video.mjs), so each block starts 0.2 s into its scene
+(timings.json) with no fades or gaps to place by hand. Loudness: two-pass loudnorm to -16 LUFS, true peak -1.5 dB.
+Run from the repo root: python scripts/mix_voice.py (needs ffmpeg).
 """
-import json, subprocess, sys, re
-V = "docs/submission/video/"  # run from the repo root
+import json, re, subprocess, sys
+
+V = "docs/submission/video/"
 T = json.load(open(V + "timings.json"))
-start = {s["id"]: s["start"] for s in T["scenes"]}
-end = {s["id"]: s["end"] for s in T["scenes"]}
-# voice file -> scene it is spoken over (files use the old block numbers: 03 = When+trip, 04 = About you)
-SCENE_OF = {"01": "01", "02": "02", "03": "04", "04": "03", "05": "05", "06": "06", "07": "07", "08": "08", "09": "09", "10": "10"}
-PAD, FADE = 0.3, 0.3
-dur = lambda f: float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).decode())
-total = T["scenes"][-1]["end"]
-inputs, chains, plan = [], [], []
-# Block 09 is split in its pause after "one more check." (silence 6.96-7.47 s): the second half starts when the
-# side-by-side 72 vs 40 is on screen (from ~151.0 s), so "Seventy-two against forty" matches the picture.
-SPLIT, SECOND_AT = 7.22, 150.85
-segs = []
-for f, sc in sorted(SCENE_OF.items()):
-    path = f"{V}voice/{f}.mp3"; d = dur(path)
-    if f == "09":
-        segs += [(f + "a", sc, path, 0, SPLIT, start[sc]), (f + "b", sc, path, SPLIT, d, SECOND_AT)]
-    else:
-        segs.append((f, sc, path, 0, d, start[sc]))
-for i, (f, sc, path, a, b, at) in enumerate(segs):
-    d = b - a; L = d + 2 * PAD
-    assert at + L <= end[sc] + 1e-6, (f, sc, at + L, end[sc])
-    plan.append((f, sc, at, at + PAD, at + PAD + d, end[sc]))
-    inputs += ["-i", path]
-    chains.append(f"[{i}:a]atrim={a}:{b},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=mono,adelay={int(PAD*1000)},apad=pad_dur={PAD},"
-                  f"afade=t=in:st=0:d={FADE},afade=t=out:st={L-FADE:.3f}:d={FADE},adelay={int(round(at*1000))}[a{i}]")
+total, lead = T["total_s"], T["lead_s"]
+inputs, chains = [], []
+for i, s in enumerate(T["scenes"]):
+    at = s["planned"][0] + lead
+    inputs += ["-i", f"{V}voice_tight/{s['voice']}.wav"]
+    chains.append(f"[{i + 1}:a]aresample=48000,aformat=channel_layouts=mono,adelay={int(round(at * 1000))}[a{i}]")
+    print(f"scene {s['id']} {s['title']:16} voice {s['voice']} at {at:7.2f} s")
 mix = ";".join(chains) + ";" + "".join(f"[a{i}]" for i in range(len(chains))) + \
-      f"amix=inputs={len(chains)}:normalize=0:duration=longest,apad=whole_dur={total}"
-def run(extra, out):
-    return subprocess.run(["ffmpeg", "-y", "-hide_banner", *inputs, "-filter_complex", mix + extra, *out],
-                          capture_output=True, text=True)
-# pass 1: measure
-r = run(",loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json[out]", ["-map", "[out]", "-f", "null", "-"])
+      f"amix=inputs={len(chains)}:normalize=0:duration=longest,apad=whole_dur={total},pan=stereo|c0=c0|c1=c0"
+
+
+def ffmpeg(extra, out):
+    r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-i", V + "full-silent.mp4", *inputs,
+                        "-filter_complex", mix + extra, *out], capture_output=True, text=True)
+    if r.returncode:
+        print(r.stderr[-3000:]); sys.exit(1)
+    return r
+
+
+r = ffmpeg(",loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json[out]", ["-map", "[out]", "-f", "null", "-"])
 m = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr).group(0))
 ln = (f",loudnorm=I=-16:TP=-1.5:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
       f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']},aresample=48000[out]")
-out = V + "dressme-final.mp4"
-r = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-i", V + "full-silent.mp4", *inputs, "-filter_complex",
-                    ";".join(c.replace(f"[{i}:a]", f"[{i+1}:a]") for i, c in enumerate(chains)) + ";" +
-                    "".join(f"[a{i}]" for i in range(len(chains))) +
-                    f"amix=inputs={len(chains)}:normalize=0:duration=longest,apad=whole_dur={total}" + ln,
-                    "-map", "0:v", "-map", "[out]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", str(total),
-                    "-movflags", "+faststart", out], capture_output=True, text=True)
-if r.returncode: print(r.stderr[-3000:]); sys.exit(1)
-print("measured before:", m["input_i"], "LUFS")
-for p in plan: print("file %s -> scene %s: block %.2f, speech %.2f-%.2f, scene ends %.2f" % p)
+ffmpeg(ln, ["-map", "0:v", "-map", "[out]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-t", str(total), "-movflags", "+faststart", V + "dressme-final.mp4"])
+print("voice measured before:", m["input_i"], "LUFS -> -16; wrote", V + "dressme-final.mp4", total, "s")

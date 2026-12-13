@@ -1,117 +1,140 @@
 {
- "replay": "work-work-walk",
- "offset_s": 1.84,
+ "offset_s": 1.9,
+ "lead_s": 0.2,
+ "total_s": 129.712,
  "scenes": [
   {
    "id": "01",
    "title": "hero",
+   "voice": "01",
    "start": 0,
-   "end": 10.12,
+   "end": 7.4,
    "planned": [
     0,
-    9
+    7.389
    ],
-   "late": 1.12
+   "over": 0.01
   },
   {
    "id": "02",
    "title": "where",
-   "start": 10.12,
-   "end": 24,
+   "voice": "02",
+   "start": 7.4,
+   "end": 19.88,
    "planned": [
-    9,
-    24
+    7.389,
+    19.861
    ],
-   "late": 0
+   "over": 0.01
   },
   {
    "id": "03",
    "title": "about-you",
-   "start": 24,
-   "end": 32,
+   "voice": "04",
+   "start": 19.88,
+   "end": 25.67,
    "planned": [
-    24,
-    32
+    19.861,
+    25.67
    ],
-   "late": 0
+   "over": 0
   },
   {
    "id": "04",
    "title": "when-and-trip",
-   "start": 32,
-   "end": 46,
+   "voice": "03",
+   "start": 25.67,
+   "end": 35.7,
    "planned": [
-    32,
-    46
+    25.67,
+    35.693
    ],
-   "late": 0
+   "over": 0.01
   },
   {
    "id": "05",
    "title": "outfit",
-   "start": 46,
-   "end": 62,
+   "voice": "05",
+   "start": 35.7,
+   "end": 49.68,
    "planned": [
-    46,
-    62
+    35.693,
+    49.672
    ],
-   "late": 0
+   "over": 0.01
   },
   {
    "id": "06",
    "title": "research",
-   "start": 62,
-   "end": 84,
+   "voice": "06",
+   "start": 49.68,
+   "end": 65.43,
    "planned": [
-    62,
-    84
+    49.672,
+    65.425
    ],
-   "late": 0
+   "over": 0
   },
   {
    "id": "07",
    "title": "looks",
-   "start": 84,
-   "end": 120,
+   "voice": "07",
+   "start": 65.43,
+   "end": 94.04,
    "planned": [
-    84,
-    120
+    65.425,
+    94.033
    ],
-   "late": 0
+   "over": 0.01
   },
   {
    "id": "08",
    "title": "weather-and-why",
-   "start": 120,
-   "end": 134,
+   "voice": "08",
+   "start": 94.04,
+   "end": 107.29,
    "planned": [
-    120,
-    134
+    94.033,
+    107.286
    ],
-   "late": 0
+   "over": 0
   },
   {
    "id": "09",
    "title": "compare",
-   "start": 134,
-   "end": 162,
+   "voice": "09",
+   "start": 107.29,
+   "end": 123.65,
    "planned": [
-    134,
-    162
+    107.286,
+    123.641
    ],
-   "late": 0
+   "over": 0.01
   },
   {
    "id": "10",
    "title": "closing",
-   "start": 162,
-   "end": 172,
+   "voice": "10",
+   "start": 123.65,
+   "end": 129.72,
    "planned": [
-    162,
-    172
+    123.641,
+    129.712
    ],
-   "late": 0
+   "over": 0.01
   }
+ ],
+ "late": [
+  "4@2.05: 0.40 s late",
+  "4@4.1: 0.23 s late",
+  "4@4.7: 0.25 s late",
+  "5@2.15: 0.16 s late",
+  "5@3.15: 0.51 s late",
+  "5@4.4: 0.59 s late",
+  "5@7: 1.05 s late",
+  "5@8.4: 1.07 s late",
+  "5@12.5: 0.39 s late",
+  "8@2.75: 0.63 s late"
  ],
  "errors": []
 }

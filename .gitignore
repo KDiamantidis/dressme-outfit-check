@@ -34,4 +34,6 @@ data/wardrobes/.cache/
 
 # Video: the raw take and any file over ~50 MB stay out of git (list big files here by name)
 docs/submission/video/raw/
+docs/submission/video/voice_tight/
+docs/submission/video/frames/
 docs/submission/video/*.webm

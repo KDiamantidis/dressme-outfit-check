@@ -136,10 +136,12 @@ function setDemoMode(on) {
   occ.querySelectorAll("input, button").forEach((i) => { i.disabled = on; });
   occ.classList.toggle("is-off", on);
   if (typeof mainWhere !== "undefined") { mainWhere.syncVenue(); cmpWhere.syncVenue(); }
-  // The same for the trip: a recorded run shows the trip it was recorded with.
+  // The same for the trip: a recorded run shows the trip it was recorded with. With an empty form (&blank=1, the
+  // demo video) it can be typed in, and the recorded run's starting point is offered.
+  const tripOff = on && !new URLSearchParams(location.search).has("blank");
   const trip = $("#trip");
-  trip.querySelectorAll("input, button").forEach((i) => { i.disabled = on; });
-  trip.classList.toggle("is-off", on);
+  trip.querySelectorAll("input, button").forEach((i) => { i.disabled = tripOff; });
+  trip.classList.toggle("is-off", tripOff);
 }
 
 async function loadReplays() {
@@ -492,6 +494,8 @@ async function runCheck(opts = {}) {
     body.set("replay", r ? r.id : "");
     body.set("venue", req.venue);
     body.set("wardrobe", req.wardrobe);
+    const speed = new URLSearchParams(location.search).get("speed"); // slower or faster replay, for the demo video
+    if (speed) body.set("speed", speed);
     url = "/api/demo/check";
     if (r) {
       Object.assign(req, r.request);
@@ -1630,7 +1634,7 @@ function combo({ input, list, note, fetcher, label, onPick, onType, minChars = 2
   input.addEventListener("input", () => {
     clearTimeout(timer);
     if (onType) onType({ q: input.value.trim(), items: [], ok: true, settled: false });
-    timer = setTimeout(run, delay);
+    timer = setTimeout(run, demoMode ? 60 : delay); // demo replay: the suggestions are local, no call to save
   });
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") {
@@ -1823,7 +1827,18 @@ const originCombo = combo({
   input: originText, list: $("#origin-list"), note: originNote,
   fetcher: async (q) => {
     const city = mainWhere.state.city;
-    if (demoMode || !city) return []; // no city point: the typed words are looked up on the server
+    if (demoMode) { // the starting points of the recorded runs in this city (no Google call)
+      const c = fold(mainWhere.cityInput.value);
+      const seen = new Map();
+      for (const r of replayList) {
+        const name = r.origin || "";
+        if (name && (!c || fold(r.request.city) === c) && fold(name).includes(fold(q)) && !seen.has(name)) {
+          seen.set(name, { name, address: `${r.request.city} · recorded demo`, place_id: "" });
+        }
+      }
+      return [...seen.values()];
+    }
+    if (!city) return []; // no city point: the typed words are looked up on the server
     const res = await fetch("/api/suggest/start", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ q, lat: city.lat, lng: city.lng, session: originSession }) });
     if (!res.ok) throw new Error((await errorOf(res)).text);
@@ -1843,7 +1858,7 @@ const originCombo = combo({
   },
 });
 function applyOrigin(fd) {
-  if (originPick && originPick.name === originText.value && !form.elements.origin_lat.value) {
+  if (originPick && originPick.place_id && originPick.name === originText.value && !form.elements.origin_lat.value) {
     fd.set("origin_place_id", originPick.place_id);
     fd.set("origin_session", originSession);
   }
@@ -1871,9 +1886,11 @@ syncAbout();
 renderPhotos();
 setDemoMode(demoMode);
 loadWardrobe();
-// Demo replay (/?demo=1): the form starts filled with the first recorded run, so one tap plays it.
+// Demo replay (/?demo=1): the form starts filled with the first recorded run, so one tap plays it
+// (&blank=1: it starts empty, as for a new visitor; the demo video fills it in on screen).
 loadReplays().then(() => {
-  if (demoMode && replayList.length && !mainWhere.venueInput.value) fillForm({ ...replayList[0].request });
+  const blank = new URLSearchParams(location.search).has("blank");
+  if (demoMode && !blank && replayList.length && !mainWhere.venueInput.value) fillForm({ ...replayList[0].request });
 });
 
 // Install as an app (PWA). Network first, so it never serves an old version when online.
