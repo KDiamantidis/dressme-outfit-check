@@ -192,6 +192,9 @@ button:disabled { opacity: 0.55; cursor: progress; }
 /* ---------- research steps ---------- */
 .research-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; letter-spacing: 0.04em; }
+.research-note { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--muted); max-width: 60ch; }
+.research-note a { color: inherit; }
+.research-busy { color: var(--ink); }
 .steps { list-style: none; padding: 0; margin: 18px 0 0; border-top: 1px solid var(--ink); }
 .step {
   display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 12px; align-items: start;

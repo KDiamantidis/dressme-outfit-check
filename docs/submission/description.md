@@ -133,7 +133,7 @@ README). Today it is open and capped per visitor; API keys for partners are the 
 
 **Who it helps.** Travellers, people new to a city, and anyone going somewhere for the first time: a club
 abroad, a date, a work dinner. The question "what do people wear there?" today means asking a friend or
-scrolling a venue's photos by hand. dressme does that research for you: usually 5–30 seconds, up to about a minute when the AI is busy.
+scrolling a venue's photos by hand. dressme does that research for you. A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open /?demo=1 (recorded real runs).
 
 **How it makes money (next steps, not built yet):**
 1. **Per-check pricing for partner apps.** A shop, wardrobe or try-on app pays per check it runs through the API.

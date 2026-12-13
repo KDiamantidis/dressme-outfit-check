@@ -12,6 +12,8 @@ The app on this page is one front end for the agent; the same check is a simple 
 
 **Live:** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai · **Recorded demo (no AI calls):** https://8000-d-445a71514a325a6667564871.proxy.boxlite.ai/?demo=1 · **Code:** https://github.com/KDiamantidis/dressme-outfit-check
 
+A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open `/?demo=1` (recorded real runs).
+
 Built for **Agent Stack 48** (lablab.ai), track *Specialized AI Agents*.
 
 ---
@@ -265,7 +267,7 @@ The stream is one JSON object per `data:` line: `start`, then `step` events (the
 (400 input, 413 photo too big, 429 `limit` or `quota` when a daily cap is reached).
 
 **Limits** (the same as on the page): 10 checks per IP a day and 300 in all (`MAX_REQUESTS_PER_IP_PER_DAY`,
-`MAX_CHECKS_PER_DAY`), a check usually takes 5–30 seconds, up to about a minute when the AI is busy. There are no
+`MAX_CHECKS_PER_DAY`). A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open `/?demo=1` (recorded real runs). There are no
 API keys or accounts yet: for a partner this would be the next step, not something built today.
 
 ## Architecture

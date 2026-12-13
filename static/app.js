@@ -325,6 +325,17 @@ function startClock() {
 }
 function stopClock() { clearInterval(clockTimer); clockTimer = null; }
 
+// While a live check runs: the general timing line, and after 30 s one calm "busy" line. Not in the demo (recorded runs are fast).
+const BUSY_AFTER_MS = 30000;
+let busyTimer = null;
+function waitNotes(on) {
+  clearTimeout(busyTimer);
+  busyTimer = null;
+  $("#research-note").hidden = !on || demoMode;
+  $("#research-busy").hidden = true;
+  if (on && !demoMode) busyTimer = setTimeout(() => { $("#research-busy").hidden = false; }, BUSY_AFTER_MS);
+}
+
 function closeStep(li) { li.classList.remove("pending"); li.classList.add("done"); }
 
 function addStep(ev) {
@@ -494,6 +505,7 @@ async function runCheck(opts = {}) {
   }
 
   startClock();
+  waitNotes(true);
   let gotResult = false;
   try {
     const res = await fetch(url, { method: "POST", body });
@@ -511,6 +523,7 @@ async function runCheck(opts = {}) {
         gotResult = true;
         finishSteps();
         stopClock();
+        waitNotes(false);
         progress.append(el("li", { class: "step summary", text: timingLine(ev.data) }));
         try {
           if (cmp) renderCompare(mainEntry, entryOf(normalize(ev.data), req));
@@ -535,6 +548,7 @@ async function runCheck(opts = {}) {
   } finally {
     finishSteps();
     stopClock();
+    waitNotes(false);
     (cmp ? cmpWhere : mainWhere).endSession();
     originSession = newToken(); // its Place Details call ended the typing session
     compareRunning = false;

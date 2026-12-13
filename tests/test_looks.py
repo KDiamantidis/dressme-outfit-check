@@ -275,3 +275,13 @@ def test_form_asks_about_you_before_the_outfit_and_has_no_photo_cap_text():
 def test_look_cards_can_shrink_so_the_pieces_row_scrolls_on_phones():
     css = client.get("/static/style.css").text
     assert ".look-card { min-width: 0;" in css  # else the scroller widens the whole page on a 390 px phone
+
+
+def test_page_is_honest_about_how_long_a_live_check_takes():
+    html = client.get("/").text
+    js = client.get("/static/app.js").text
+    about = client.get("/about").text
+    sentence = "A live check takes from a few seconds to about 3 minutes when the AI models are busy."
+    assert sentence in html and sentence in about.replace("\n        ", " ")
+    assert "The AI is busy right now — this can take up to 3 minutes." in html
+    assert "BUSY_AFTER_MS = 30000" in js and "waitNotes(true)" in js and "waitNotes(false)" in js

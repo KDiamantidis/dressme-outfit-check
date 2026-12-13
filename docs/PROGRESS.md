@@ -333,3 +333,9 @@ About 2½ hours in total. Do it in this order.
 - Tested: health ok (`gemini_key_set` true); `/?demo=1` desktop and phone (390 px): 72 with 2 looks, compare 72 vs 40, no sideways scroll, no console errors.
 - Cache warmed with one live check each (same three pieces, menswear, 23:00–03:00): **Work-Work 70** (173 s; walk from Bakklandet; 10 photos, 4 with guests; the answer came from the lite fallback model) and **VOG CLUB 38** (73 s; 10 photos, 8 with guests). No model was out of quota: the main models were just slow. Venue profiles are now cached for 7 days.
 - Live URL and GitHub URL filled into README, description, slides (HTML, PNG, PDF) and cover.
+
+## Timing honesty (Sun 13 Dec 2026)
+
+- One wording everywhere (README, description, slides, About page, the research panel): "A live check takes from a few seconds to about 3 minutes when the AI models are busy. To see the full flow instantly, open /?demo=1 (recorded real runs)." Replaces "usually 5–30 seconds, up to about a minute" (today's first live checks on the box took 73 s and 173 s).
+- During a live check that runs longer than 30 s, the research panel shows one calm line: "The AI is busy right now — this can take up to 3 minutes." Not shown in the demo; both lines hide when the check ends. Checked in the browser with a stubbed check (no AI call), plus a test.
+- **Not on the box yet:** `static/` changed, so the live app needs image `:3`.
