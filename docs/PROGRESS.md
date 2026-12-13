@@ -306,7 +306,7 @@ About 2½ hours in total. Do it in this order.
 ### 5. Check before you press Submit
 - The live URL works from your phone on mobile data, and `/?demo=1` plays (Work-Work 72, then VOG CLUB 40).
 - `/api/health` says `gemini_key_set: true`; the daily limit on the box is 10 per visitor.
-- The repo is public and has no secrets: `git grep -n "AIza"` finds nothing, and `.env` is not in git (`git ls-files .env` prints nothing).
+- The repo is public and has no secrets: `git grep -nE "AIza[0-9A-Za-z_-]{30}"` finds nothing (only a real key matches), and `.env` is not in git (`git ls-files .env` prints nothing).
 - Slides and cover show the real live URL and repo URL (no "[live URL]" left: `grep -c "\[live URL\]" docs/submission/slides.html` → 0).
 - The video plays, is under 3:00, and the voice matches the screen (72, 74, 40, −11°C).
 - Before 16:00 Oslo. Keep the box running after submitting (judging uses the live URL).
