@@ -461,7 +461,7 @@ app/
 static/            index.html, about.html, style.css, app.js, conflict.js, about.js (no build step)
 data/              wardrobes/ (men, women + CREDITS.md), replays/, demo_venues.json
 evals/             8 scenarios, stub answers, results
-docs/              PROGRESS, VERIFICATION (what we tested), COMPETITION (market research), submission/
+docs/              VERIFICATION (what we tested), COMPETITION (market research), submission/
 scripts/           try_venue, try_agent, prewarm, import_wardrobe, run_evals, record_replay, screenshots, render_docs
 style_guide.md     general taste rules loaded into the system prompt (no country rules)
 tests/             pytest, all external calls mocked

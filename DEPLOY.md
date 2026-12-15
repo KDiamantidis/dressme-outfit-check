@@ -45,7 +45,7 @@ Do these in order. Everything in the image was tested locally (numbers below); n
    - `https://<url>/` → Trondheim → Work-Work → walk → tap 3 pieces → **Check my outfit**: steps appear, then the result with looks and %. The first check of a venue takes longer (it studies the photos; then cached 7 days).
    - Run one check for **VOG CLUB, Thessaloniki** too, so both demo venues are warm.
 9. **Proxy check:** open the app on your phone with Wi-Fi OFF and on the laptop. Both should be able to run a check. If the second one says the daily limit is used, set `TRUSTED_PROXY_HOPS=2` and restart the box.
-10. **Fill the URL in the docs:** `python scripts/build_slides.py --live-url https://<url> --repo-url https://github.com/<you>/<repo>`, then `node scripts/render_docs.mjs` and `python scripts/build_slides.py --pdf` (see PROGRESS.md, morning checklist).
+10. **Fill the URL in the docs:** `python scripts/build_slides.py --live-url https://<url> --repo-url https://github.com/<you>/<repo>`, then `node scripts/render_docs.mjs` and `python scripts/build_slides.py --pdf`.
 
 ## Measured locally
 

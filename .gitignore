@@ -37,3 +37,9 @@ docs/submission/video/raw/
 docs/submission/video/voice_tight/
 docs/submission/video/frames/
 docs/submission/video/*.webm
+
+# Internal working notes (never commit)
+CLAUDE_CODE_PROMPT.md
+*_PLAN.md
+docs/PROGRESS.md
+CLAUDE.md
